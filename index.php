@@ -90,7 +90,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="domain-live-v4">
+<meta name="crownstun-release" content="domain-free-v5">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
@@ -516,6 +516,7 @@
                             </div>
                             <div id="domainSuggestions" class="mt-3 hidden" aria-live="polite"></div>
                             <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection. Leave blank for a manual domain enquiry.</p>
+                            <p class="mt-1 text-xs text-crown-slate">Domain lookup by <a href="https://digmyname.com/" target="_blank" rel="noopener noreferrer" class="underline">DigMyName</a>. Final availability and registrar price must be confirmed.</p>
                         </div>
 
                         <!-- Optional Add-ons / Notes -->
@@ -841,7 +842,7 @@
             });
             categorySelect.addEventListener('change', updateLiveSummary);
 
-            // Live GoDaddy domain availability and offer eligibility.
+            // Live DigMyName domain availability and offer eligibility.
             let verifiedDomain = '', lookupVersion = 0;
             const suggestionsBox = document.getElementById('domainSuggestions');
             const supportedDomain = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(com|in|org)$/;
@@ -868,19 +869,19 @@
                 if(!supportedDomain.test(raw)){domainStatus('Use a valid .com, .in or .org domain','bad');return;}
                 const version=lookupVersion;
                 checkDomainBtn.disabled=true;checkDomainBtn.querySelector('span').textContent='Checking…';
-                domainStatus('Checking GoDaddy live…','neutral');
+                domainStatus('Checking domain availability…','neutral');
                 try{
                     const res=await fetch('check-domain.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="order-csrf"]').content},body:JSON.stringify({domain:raw})});
                     const result=await res.json();
                     if(version!==lookupVersion)return;
                     if(!res.ok)throw new Error(result.error||'Live verification unavailable');
                     if(result.domain!==raw)throw new Error('Domain response mismatch');
-                    if(result.status==='available'){verifiedDomain=raw;domainStatus('Available · eligible for free first year','good');}
+                    if(result.status==='available'){verifiedDomain=raw;domainStatus('Appears available · within estimated offer budget','good');}
                     else if(result.status==='unavailable'){domainStatus('Not available — choose another domain','bad');}
                     else if(result.status==='premium'||result.status==='over_budget'){domainStatus('Additional charges may apply — choose an eligible alternative','bad');}
-                    else {domainStatus('Availability or price not verified','neutral');}
+                    else {domainStatus('Availability or GoDaddy price not verified — manual confirmation needed','neutral');}
                     if(Array.isArray(result.suggestions)&&result.suggestions.length){
-                        const heading=document.createElement('p');heading.className='text-xs font-bold text-crown-navy mb-2';heading.textContent='Available alternatives within the offer budget';
+                        const heading=document.createElement('p');heading.className='text-xs font-bold text-crown-navy mb-2';heading.textContent='Available alternatives within estimated budget';
                         suggestionsBox.append(heading);
                         for(const suggestion of result.suggestions){
                             if(suggestion.status!=='available'||!supportedDomain.test(suggestion.domain))continue;
