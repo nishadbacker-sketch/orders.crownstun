@@ -1,0 +1,7 @@
+/config.php
+/.env
+/.env.*
+/check-setup.php
+/*.zip
+/*.log
+/*.csv
