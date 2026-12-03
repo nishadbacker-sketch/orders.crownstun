@@ -90,7 +90,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="application-submit-v6">
+<meta name="crownstun-release" content="optional-domain-v7">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
@@ -511,11 +511,11 @@
                                     Preview: <strong id="domainPreviewUrl" class="text-crown-deep font-mono">www.yourbusiness.com</strong>
                                 </span>
                                 <span id="domainStatusBadge" role="status" aria-live="polite" class="inline-flex items-center gap-1 text-crown-slate font-medium">
-                                    <i class="fa-regular fa-circle-dot text-[10px] text-crown-lightNavy"></i> Ready for live check
+                                    <i class="fa-regular fa-circle-dot text-[10px] text-crown-lightNavy"></i> Optional availability check
                                 </span>
                             </div>
                             <div id="domainSuggestions" class="mt-3 hidden" aria-live="polite"></div>
-                            <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection. Leave blank for a manual domain enquiry.</p>
+                            <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection. Checking availability is optional. You may submit your preferred domain without checking, or leave it blank for a suggestion.</p>
                         </div>
 
                         <!-- Optional Add-ons / Notes -->
@@ -736,6 +736,20 @@
     <!-- ===================================================================== -->
     <!-- TERMS & CONDITIONS MODAL (LIGHT NAVY & WHITE)                         -->
     <!-- ===================================================================== -->
+    <dialog id="applicationSuccessDialog" aria-labelledby="applicationSuccessTitle" aria-describedby="applicationDomainNotice" style="width:min(92vw,520px);max-width:520px;max-height:90vh;overflow:auto;padding:0;border:0;border-radius:22px;margin:auto;box-shadow:0 24px 80px rgba(14,34,71,.35);background:#fff;color:#0e2247">
+        <div style="padding:28px;text-align:center">
+            <div style="margin:0 auto 14px;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:#e8f6ee;color:#17834d;font-size:28px" aria-hidden="true">&#10003;</div>
+            <h2 id="applicationSuccessTitle" style="font-size:24px;font-weight:800;line-height:1.2;margin:0 0 10px">Application submitted successfully!</h2>
+            <p id="applicationSuccessReference" style="font-size:14px;font-weight:600;margin:0 0 18px"></p>
+            <div style="padding:16px;text-align:left;background:#f4f7fc;border:1px solid #d8e3f2;border-radius:12px;font-size:14px;line-height:1.65">
+                <p style="font-weight:700;margin:0 0 6px">Important domain registration notice</p>
+                <p id="applicationDomainNotice" style="margin:0">Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection.</p>
+            </div>
+            <p style="font-size:13px;line-height:1.5;margin:16px 0;color:#435777">Our team will contact you to confirm your application and next steps.</p>
+            <button id="applicationSuccessClose" type="button" autofocus style="display:block;width:100%;padding:14px 20px;border:0;border-radius:12px;background:#1a3a73;color:#fff;font-weight:700;cursor:pointer">OK</button>
+        </div>
+    </dialog>
+    <style>#applicationSuccessDialog::backdrop{background:rgba(14,34,71,.65);backdrop-filter:blur(3px)}</style>
     <div id="termsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-crown-deep/60 backdrop-blur-sm">
         <div class="bg-white border border-crown-iceBorder rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
             <div class="flex items-center justify-between pb-4 border-b border-crown-iceBorder">
@@ -856,7 +870,7 @@
                 lookupVersion++; verifiedDomain=''; checkDomainBtn.disabled=false;
                 checkDomainBtn.querySelector('span').textContent='Check Availability';
                 suggestionsBox.replaceChildren(); suggestionsBox.classList.add('hidden');
-                domainStatus('Ready for live check','neutral');
+                domainStatus('Optional availability check','neutral');
             }
             domainInput.addEventListener('input',clearVerification);
             async function checkDomain() {
@@ -879,8 +893,8 @@
                     if(!res.ok)throw new Error(result.error||'Live verification unavailable');
                     if(result.domain!==raw)throw new Error('Domain response mismatch');
                     if(result.status==='available'){verifiedDomain=raw;domainStatus('Appears available · within estimated offer budget','good');}
-                    else if(result.status==='unavailable'){domainStatus('Not available — choose another domain','bad');}
-                    else if(result.status==='premium'||result.status==='over_budget'){domainStatus('Additional charges may apply — choose an eligible alternative','bad');}
+                    else if(result.status==='unavailable'){domainStatus('Appears registered — you may request an alternative','bad');}
+                    else if(result.status==='premium'||result.status==='over_budget'){domainStatus('Additional charges may apply — final confirmation required','bad');}
                     else {domainStatus('Availability or GoDaddy price not verified — manual confirmation needed','neutral');}
                     if(Array.isArray(result.suggestions)&&result.suggestions.length){
                         const heading=document.createElement('p');heading.className='text-xs font-bold text-crown-navy mb-2';heading.textContent='Available alternatives within estimated budget';
@@ -944,6 +958,24 @@
             const submitApplicationBtn = document.getElementById('submitApplicationBtn');
             const applicationReceipt = document.getElementById('applicationReceipt');
             let savingApplication = false, savedPayload = null, savedReference = null, savedWhatsAppUrl = null;
+            const successDialog = document.getElementById('applicationSuccessDialog');
+            const successReference = document.getElementById('applicationSuccessReference');
+            const successClose = document.getElementById('applicationSuccessClose');
+            let continueToWhatsApp = false;
+            function showApplicationSuccess(reference, openWhatsApp) {
+                successReference.textContent='Application reference: '+reference;
+                continueToWhatsApp=openWhatsApp;
+                successClose.textContent=openWhatsApp?'Continue to WhatsApp':'OK';
+                if(!successDialog.open) successDialog.showModal();
+            }
+            successClose.addEventListener('click',()=>{
+                const navigate=continueToWhatsApp;
+                continueToWhatsApp=false;
+                successDialog.close();
+                if(navigate && savedWhatsAppUrl) location.assign(savedWhatsAppUrl);
+                else applicationReceipt.scrollIntoView({block:'center'});
+            });
+            successDialog.addEventListener('cancel',()=>{continueToWhatsApp=false;});
             orderForm.addEventListener('submit', e => {e.preventDefault(); submitApplication(false);});
             let requestId = null, lastPayload = null;
             function showOrderError(msg) { formAlertText.textContent = msg; formAlert.classList.remove('hidden'); formAlert.scrollIntoView({block:'center'}); }
@@ -955,14 +987,13 @@
                 let domain = formatDomainValue(domainInput.value);
                 if (domain && !domain.includes('.')) domain += '.com';
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and agree to the privacy notice.'); return;}
-                if (domain && (!supportedDomain.test(domain) || domain !== verifiedDomain)) {showOrderError('Please check availability and choose an eligible domain, or leave the domain blank for manual confirmation.'); return;}
+                if (domain && !supportedDomain.test(domain)) {showOrderError('Enter a valid .com, .in or .org domain, or leave it blank for a domain suggestion.'); return;}
                 const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;
                 if (savedPayload===fingerprint && savedReference) {
-                    if(openWhatsApp) location.assign(savedWhatsAppUrl);
-                    else applicationReceipt.scrollIntoView({block:'center'});
+                    showApplicationSuccess(savedReference,openWhatsApp);
                     return;
                 }
                 const messageSnapshot=buildOrderMessage();
@@ -984,8 +1015,7 @@
                     const detail=document.createElement('p');detail.className='mt-1';detail.textContent='Reference: '+result.reference+'. Our team will contact you to confirm the next steps.';
                     const link=document.createElement('a');link.href=waUrl;link.textContent='Continue to WhatsApp (optional)';link.className='inline-block mt-2 underline font-bold';
                     applicationReceipt.append(title,detail,link);applicationReceipt.classList.remove('hidden');
-                    if(openWhatsApp) location.assign(waUrl);
-                    else applicationReceipt.scrollIntoView({block:'center'});
+                    showApplicationSuccess(result.reference,openWhatsApp);
                 } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');}
                 finally {savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Submit Application';}
             }
