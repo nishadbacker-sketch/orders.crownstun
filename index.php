@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CROWNSTUN Strategy Group | Exclusive ₹4,999/- MSME Website Offer</title>
+    <link rel="canonical" href="https://orders.crownstun.com/">
     <meta name="description" content="Your Business Deserves a Website! Exclusive Offer for Entrepreneurs, Startups & MSMEs at Just ₹4,999/- with Free Domain for One Year. Powered by CROWNSTUN Strategy Group.">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
