@@ -90,7 +90,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="domain-free-v5">
+<meta name="crownstun-release" content="application-submit-v6">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
@@ -382,13 +382,13 @@
             <!-- Section Heading -->
             <div class="text-center max-w-3xl mx-auto mb-12">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-crown-iceSoft border border-crown-iceBorder text-crown-navy text-xs font-bold uppercase tracking-widest">
-                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Direct WhatsApp Checkout
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Online Application &amp; WhatsApp
                 </span>
                 <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-crown-deep">
                     Book Your Website in <span class="text-crown-lightNavy">60 Seconds</span>
                 </h2>
                 <p class="mt-3 text-crown-slate text-sm sm:text-base">
-                    Customize your business details and preferred free domain below. Your request is saved securely first, then opens in CROWNSTUN’s WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
+                    Customize your business details and preferred free domain below. Submit your application securely online, or continue to CROWNSTUN’s WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
                 </p>
             </div>
 
@@ -445,7 +445,7 @@
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 <label class="block text-xs font-bold uppercase text-crown-navy">WhatsApp / Mobile *<input id="customerPhone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+91 98765 43210" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
-<label class="block text-xs font-bold uppercase text-crown-navy">Email (optional)<input id="customerEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
+<label class="block text-xs font-bold uppercase text-crown-navy">Email *<input id="customerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
 </div><label class="block text-sm font-medium text-crown-navy">Business location (optional)<input id="customerLocation" maxlength="160" placeholder="City / district" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder"></label>
 <!-- Business Category Dropdown -->
                         <div>
@@ -544,6 +544,9 @@
                         </div>
                     <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. This is an enquiry, not a confirmed paid order.</span></label>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
+                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl bg-crown-navy hover:bg-crown-lightNavy text-white font-display font-bold text-base shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Submit Application</span></button>
+                        <p class="text-xs text-center text-crown-slate">Submit your request online. No payment or WhatsApp message is required.</p>
+                        <div id="applicationReceipt" role="status" aria-live="polite" class="hidden rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-sm text-emerald-800"></div>
 </form>
                 </div>
 
@@ -632,7 +635,7 @@
                             </button>
 
                             <p class="mt-4 text-center text-[11px] text-blue-200">
-                                Saved before opening WhatsApp. Official desk: <span class="text-white font-bold">+91 90720 75455</span>
+                                WhatsApp follow-up is optional. Official desk: <span class="text-white font-bold">+91 90720 75455</span>
                             </p>
                         </div>
                     </div>
@@ -938,33 +941,54 @@
 
             // Store a submitted request before sending customers to WhatsApp.
             const orderForm = document.getElementById('whatsappOrderForm');
-            orderForm.addEventListener('submit', e => {e.preventDefault(); placeWhatsappOrderBtn.click();});
+            const submitApplicationBtn = document.getElementById('submitApplicationBtn');
+            const applicationReceipt = document.getElementById('applicationReceipt');
+            let savingApplication = false, savedPayload = null, savedReference = null, savedWhatsAppUrl = null;
+            orderForm.addEventListener('submit', e => {e.preventDefault(); submitApplication(false);});
             let requestId = null, lastPayload = null;
             function showOrderError(msg) { formAlertText.textContent = msg; formAlert.classList.remove('hidden'); formAlert.scrollIntoView({block:'center'}); }
-            placeWhatsappOrderBtn.addEventListener('click', async () => {
+            placeWhatsappOrderBtn.addEventListener('click', () => submitApplication(true));
+            async function submitApplication(openWhatsApp) {
+                if (savingApplication) return;
                 const phone = document.getElementById('customerPhone').value.trim();
                 const email = document.getElementById('customerEmail').value.trim();
                 let domain = formatDomainValue(domainInput.value);
                 if (domain && !domain.includes('.')) domain += '.com';
-                if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, valid email if provided, and agree to the privacy notice.'); return;}
+                if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and agree to the privacy notice.'); return;}
                 if (domain && (!supportedDomain.test(domain) || domain !== verifiedDomain)) {showOrderError('Please check availability and choose an eligible domain, or leave the domain blank for manual confirmation.'); return;}
                 const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;
+                if (savedPayload===fingerprint && savedReference) {
+                    if(openWhatsApp) location.assign(savedWhatsAppUrl);
+                    else applicationReceipt.scrollIntoView({block:'center'});
+                    return;
+                }
+                const messageSnapshot=buildOrderMessage();
+                savingApplication=true;
                 placeWhatsappOrderBtn.disabled = true;
+                submitApplicationBtn.disabled = true;
+                submitApplicationBtn.querySelector('span').textContent='Submitting…';
                 formAlert.classList.add('hidden');
+                applicationReceipt.classList.add('hidden');
                 try {
                     const res = await fetch('save-order.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="order-csrf"]').content},body:JSON.stringify(data)});
                     const result = await res.json();
                     if (!res.ok || !result.reference) throw new Error(result.error || 'Unable to save your request. Please try again.');
-                    const message = buildOrderMessage() + '\n*Order reference:* ' + result.reference;
+                    const message = messageSnapshot + '\n*Order reference:* ' + result.reference;
                     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-                    const receipt = document.createElement('p'); receipt.className='mt-3 text-sm font-semibold text-emerald-200'; receipt.textContent='Request saved: '+result.reference+' — opening WhatsApp. ';
-                    const link=document.createElement('a'); link.href=waUrl;link.textContent='Open WhatsApp again';link.className='underline';receipt.append(link);placeWhatsappOrderBtn.after(receipt);
-                    location.assign(waUrl);
-                } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');} finally {placeWhatsappOrderBtn.disabled=false;}
-            });
+                    savedPayload=fingerprint; savedReference=result.reference; savedWhatsAppUrl=waUrl;
+                    applicationReceipt.replaceChildren();
+                    const title=document.createElement('strong');title.className='block';title.textContent='Application submitted successfully!';
+                    const detail=document.createElement('p');detail.className='mt-1';detail.textContent='Reference: '+result.reference+'. Our team will contact you to confirm the next steps.';
+                    const link=document.createElement('a');link.href=waUrl;link.textContent='Continue to WhatsApp (optional)';link.className='inline-block mt-2 underline font-bold';
+                    applicationReceipt.append(title,detail,link);applicationReceipt.classList.remove('hidden');
+                    if(openWhatsApp) location.assign(waUrl);
+                    else applicationReceipt.scrollIntoView({block:'center'});
+                } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');}
+                finally {savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Submit Application';}
+            }
 
             // Copy Order Summary Fallback
             copyOrderBtn.addEventListener('click', () => {
