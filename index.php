@@ -90,6 +90,8 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
+<meta name="crownstun-release" content="header-login-v2">
+<style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
 
@@ -138,10 +140,7 @@
                         <span>Order Now</span>
                         <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
                     </a>
-                    <a href="admin.php" aria-label="Administrator login and customer orders" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-crown-gold bg-white text-crown-navy hover:bg-crown-iceSoft text-xs sm:text-sm font-bold whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-crown-navy">
-                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                        <span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span>
-                    </a>
+                    <a id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders" style="display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;gap:6px;padding:10px 12px;border:1px solid #D49B27;border-radius:12px;background:#1A3A73;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span></a>
                 </div>
             </div>
         </div>
