@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin.php
+Disallow: /save-order.php
+Disallow: /check-domain.php
+Disallow: /domain-service.php
+Disallow: /bootstrap.php
+Disallow: /config.php
+Disallow: /check-setup.php
+Sitemap: https://orders.crownstun.com/sitemap.xml
