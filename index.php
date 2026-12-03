@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
+    <meta name="google-site-verification" content="KimICl0sLMBJEzHSRETcxX0JAxMa9vsEBcZE07A4jEE">
 <meta name="order-csrf" content="<?= htmlspecialchars(csrf(), ENT_QUOTES, 'UTF-8') ?>">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
