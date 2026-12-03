@@ -1,0 +1,993 @@
+<?php require __DIR__."/bootstrap.php"; start_session(); ?>
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta name="order-csrf" content="<?= htmlspecialchars(csrf(), ENT_QUOTES, 'UTF-8') ?>">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CROWNSTUN Strategy Group | Exclusive ₹4,999/- MSME Website Offer</title>
+    <meta name="description" content="Your Business Deserves a Website! Exclusive Offer for Entrepreneurs, Startups & MSMEs at Just ₹4,999/- with Free Domain for One Year. Powered by CROWNSTUN Strategy Group.">
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 for Crisp Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        crown: {
+                            ice: '#F4F7FC',
+                            iceSoft: '#E8EFFB',
+                            iceBorder: '#D6E2F5',
+                            deep: '#0E2247',
+                            navy: '#1A3A73',
+                            lightNavy: '#234B91',
+                            slate: '#334B73',
+                            gold: '#D49B27',
+                            goldLight: '#F0B938',
+                            goldDark: '#B37E14',
+                        }
+                    },
+                    boxShadow: {
+                        'navy-card': '0 12px 32px -6px rgba(26, 58, 115, 0.10)',
+                        'gold-glow': '0 10px 30px -5px rgba(212, 155, 39, 0.25)',
+                        'gold-btn': '0 10px 22px -5px rgba(212, 155, 39, 0.42)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Metallic Gold Text & Gradients */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #B88014 0%, #D49B27 50%, #9E6B0C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-gold-bright {
+            background: linear-gradient(135deg, #FCE08B 0%, #E5AC32 50%, #F7C957 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #F0B938 0%, #D49B27 55%, #BC8418 100%);
+        }
+        .bg-gold-gradient:hover {
+            background: linear-gradient(135deg, #F6C64E 0%, #DF9F24 55%, #C68D1B 100%);
+        }
+        .bg-light-navy-gradient {
+            background: linear-gradient(135deg, #1A3A73 0%, #234B91 55%, #163263 100%);
+        }
+        .hero-light-radial {
+            background: radial-gradient(circle at 50% 0%, rgba(35, 75, 145, 0.12) 0%, rgba(232, 239, 251, 0.65) 52%, #F4F7FC 90%);
+        }
+        /* Subtle pulse for WhatsApp CTA */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        .wa-pulse::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #25D366;
+            z-index: -1;
+            animation: pulse-ring 2.2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP NAVIGATION BAR (LIGHT NAVY & WHITE)                            -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-crown-iceBorder shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between gap-2 h-20">
+                <!-- Crisp Vector CROWNSTUN Strategy Group Logo Lockup -->
+                <a href="#" class="flex items-center gap-2 sm:gap-3 group focus:outline-none" aria-label="CROWNSTUN Strategy Group Home">
+                    <svg class="w-10 h-9 sm:w-11 sm:h-10 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 84 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 3-Point Geometric Crown -->
+                        <path d="M13 45L6 17L26 30L42 8L58 30L78 17L71 45H13Z" stroke="#D49B27" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Two Horizontal Crown Base Bars -->
+                        <line x1="14" y1="53" x2="70" y2="53" stroke="#D49B27" stroke-width="5.5" stroke-linecap="round"/>
+                        <line x1="21" y1="61" x2="63" y2="61" stroke="#D49B27" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                    <div class="flex flex-col">
+                        <span class="font-display font-extrabold text-lg sm:text-xl tracking-[0.06em] text-crown-deep leading-none">
+                            CROWNSTUN
+                        </span>
+                        <span class="text-[9px] sm:text-[10px] font-semibold tracking-[0.26em] text-crown-navy uppercase mt-1 leading-none">
+                            STRATEGY GROUP
+                        </span>
+                        <div class="h-[1.5px] w-full bg-gradient-to-r from-transparent via-crown-gold to-transparent my-1"></div>
+                        <span class="hidden sm:block text-[7.5px] font-semibold tracking-[0.14em] text-crown-slate uppercase leading-none">
+                            STRATEGY <span class="text-crown-gold mx-0.5">&bull;</span> IMPLEMENTATION <span class="text-crown-gold mx-0.5">&bull;</span> GROWTH
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden xl:flex items-center space-x-5 text-sm font-semibold text-crown-slate">
+                    <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
+                    <a href="#package" class="hover:text-crown-lightNavy transition-colors">10-Point Package</a>
+                    <a href="#order-builder" class="hover:text-crown-lightNavy transition-colors">Customize &amp; Order</a>
+                </nav>
+
+                <!-- Header actions including private administrator login -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <a
+                        href="#order-builder"
+                        class="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-navy-gradient hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition-transform active:scale-95"
+                    >
+                        <span>Order Now</span>
+                        <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
+                    </a>
+                    <a href="admin.php" aria-label="Administrator login and customer orders" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-crown-gold bg-white text-crown-navy hover:bg-crown-iceSoft text-xs sm:text-sm font-bold whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-crown-navy">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        <span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO SECTION (CRISP LIGHT NAVY & ICE-BLUE LUXURY)                  -->
+    <!-- ===================================================================== -->
+    <section id="offer" class="relative hero-light-radial pt-12 pb-20 sm:pt-16 sm:pb-24 border-b border-crown-iceBorder overflow-hidden">
+        <!-- Subtle Decorative Crown Watermark -->
+        <div class="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 opacity-[0.045]">
+            <svg class="w-[540px] h-[400px] text-crown-navy" viewBox="0 0 84 68" fill="none">
+                <path d="M13 45L6 17L26 30L42 8L58 30L78 17L71 45H13Z" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="14" y1="53" x2="70" y2="53" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="21" y1="61" x2="63" y2="61" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <!-- Top Badge -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-crown-iceBorder shadow-sm mb-7">
+                <span class="w-2.5 h-2.5 rounded-full bg-crown-gold animate-pulse"></span>
+                <span class="text-xs sm:text-sm font-bold tracking-wide text-crown-navy uppercase">
+                    Exclusive Offer for Entrepreneurs, Startups &amp; MSMEs
+                </span>
+            </div>
+
+            <!-- Main Headline -->
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-crown-deep max-w-4xl mx-auto leading-[1.12]">
+                YOUR BUSINESS <br class="hidden sm:inline">
+                <span class="text-crown-lightNavy">DESERVES A WEBSITE!</span>
+            </h1>
+
+            <!-- Subtext -->
+            <p class="mt-5 text-base sm:text-xl text-crown-slate max-w-2xl mx-auto font-medium leading-relaxed">
+                No matter how small your business is, make your online presence big.
+            </p>
+
+            <!-- Light Navy Price Spotlight Card -->
+            <div class="mt-10 max-w-xl mx-auto">
+                <div class="rounded-3xl p-[2px] bg-gradient-to-b from-crown-gold via-crown-lightNavy to-crown-navy shadow-navy-card">
+                    <div class="rounded-[22px] bg-light-navy-gradient px-6 py-8 sm:px-10 sm:py-9 relative overflow-hidden text-white">
+                        <!-- Ribbon / Free Domain Pill -->
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-gradient text-crown-deep font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow-md mb-4">
+                            <i class="fa-solid fa-crown text-xs"></i>
+                            <span>FREE DOMAIN FOR ONE YEAR</span>
+                        </div>
+
+                        <div class="flex flex-col items-center justify-center">
+                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold">Website Package Price</span>
+                            <div class="mt-1 flex items-baseline justify-center gap-2">
+                                <span class="text-lg sm:text-2xl font-display font-bold text-crown-goldLight">JUST</span>
+                                <span class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight">₹4,999<span class="text-2xl sm:text-3xl text-crown-goldLight">/-</span></span>
+                            </div>
+                            <p class="mt-2 text-xs sm:text-sm text-blue-100/90">
+                                Single-page website &bull; One-year domain &bull; Terms apply
+                            </p>
+                        </div>
+
+                        <!-- Primary & Secondary CTAs -->
+                        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                            <a
+                                href="#order-builder"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gold-gradient text-crown-deep font-display font-extrabold text-sm sm:text-base shadow-gold-btn hover:scale-[1.02] active:scale-95 transition-all"
+                            >
+                                <span>Claim Offer &amp; Order Now</span>
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </a>
+                            <a
+                                href="#order-builder"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-crown-deep font-display font-extrabold text-sm sm:text-base transition-all shadow-lg"
+                            >
+                                <i class="fa-brands fa-whatsapp text-xl"></i>
+                                <span>Instant WhatsApp Booking</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Strategy • Implementation • Growth Pill Strip -->
+            <div class="mt-11 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold tracking-[0.2em] text-crown-navy uppercase">
+                <span>Strategy</span>
+                <span class="w-2 h-2 rounded-full bg-crown-gold"></span>
+                <span>Implementation</span>
+                <span class="w-2 h-2 rounded-full bg-crown-gold"></span>
+                <span>Growth</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PACKAGE INCLUDES GRID (ALL 10 FEATURES ON WHITE & ICE-BLUE CARDS)  -->
+    <!-- ===================================================================== -->
+    <section id="package" class="py-20 sm:py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-xs font-bold tracking-[0.25em] text-crown-goldDark uppercase">Everything You Need To Launch</span>
+                <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-crown-deep">
+                    Package <span class="text-crown-lightNavy">Includes</span>
+                </h2>
+                <p class="mt-4 text-crown-slate text-sm sm:text-base">
+                    Engineered specifically for ambitious Indian entrepreneurs, startups, and MSMEs to establish instant credibility online.
+                </p>
+            </div>
+
+            <!-- 10-Item Feature Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+                <!-- 1 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-laptop-code text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Professional Single-Page Website</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">High-converting modern layout tailored to turn visitors into enquiries.</p>
+                </div>
+
+                <!-- 2 -->
+                <div class="bg-gradient-to-b from-crown-iceSoft to-white rounded-2xl p-6 border-2 border-crown-gold/70 shadow-sm hover:shadow-gold-glow transition-all group relative">
+                    <span class="absolute top-3 right-3 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-gold-gradient text-crown-deep">Included Free</span>
+                    <div class="w-11 h-11 rounded-xl bg-crown-navy text-crown-goldLight flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-globe text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Free Domain for One Year</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Your own custom brand domain (.com / .in / .org) registered for 1 full year.</p>
+                </div>
+
+                <!-- 3 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Mobile-Friendly Responsive Design</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Flawless viewing across smartphones, tablets, laptops, and desktops.</p>
+                </div>
+
+                <!-- 4 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-store text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Business &amp; Product Showcase</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Highlight your key services, catalog, pricing, and brand story clearly.</p>
+                </div>
+
+                <!-- 5 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 border border-emerald-200 flex items-center justify-center text-emerald-700 mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">WhatsApp Business Integration</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">One-tap direct WhatsApp chat &amp; order buttons for instant customer leads.</p>
+                </div>
+
+                <!-- 6 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-envelope-open-text text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Customer Enquiry Form</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Structured lead capture form so prospects can request callbacks anytime.</p>
+                </div>
+
+                <!-- 7 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-location-dot text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Google Maps Integration</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Interactive location pin so local customers find your office or store easily.</p>
+                </div>
+
+                <!-- 8 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-share-nodes text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Social Media Integration</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Seamless links to Instagram, Facebook, LinkedIn, and YouTube profiles.</p>
+                </div>
+
+                <!-- 9 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-magnifying-glass-chart text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Basic SEO Setup</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Meta tags, clean structure, and fast load speeds for Google search readiness.</p>
+                </div>
+
+                <!-- 10 -->
+                <div class="bg-crown-ice rounded-2xl p-6 border border-crown-iceBorder hover:border-crown-lightNavy/50 hover:shadow-navy-card transition-all group">
+                    <div class="w-11 h-11 rounded-xl bg-crown-iceSoft border border-crown-iceBorder flex items-center justify-center text-crown-lightNavy mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-palette text-lg"></i>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Custom Brand Colours &amp; Design</h3>
+                    </div>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Matched to your brand logo, typography, and visual identity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. INTERACTIVE ORDER & DOMAIN CHECKER (WHATSAPP ORDER BUILDER)        -->
+    <!-- ===================================================================== -->
+    <section id="order-builder" class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Heading -->
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-crown-iceSoft border border-crown-iceBorder text-crown-navy text-xs font-bold uppercase tracking-widest">
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Direct WhatsApp Checkout
+                </span>
+                <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-crown-deep">
+                    Book Your Website in <span class="text-crown-lightNavy">60 Seconds</span>
+                </h2>
+                <p class="mt-3 text-crown-slate text-sm sm:text-base">
+                    Customize your business details and preferred free domain below. Your request is saved securely first, then opens in CROWNSTUN’s WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
+                </p>
+            </div>
+
+            <!-- 2-Column Interactive Builder & Live Order Summary -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left: Crisp White Order Customization Form (7 cols) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-crown-iceBorder shadow-navy-card">
+                    <form id="whatsappOrderForm" class="space-y-5" novalidate>
+                        <!-- Validation Alert Box (Inline, No browser alert()) -->
+                        <div id="formAlert" class="hidden rounded-2xl p-4 bg-rose-50 border border-rose-300 text-rose-800 text-sm flex items-start gap-3">
+                            <i class="fa-solid fa-circle-exclamation text-rose-600 mt-0.5"></i>
+                            <span id="formAlertText">Please fill in the required fields.</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <!-- Full Name / Owner Name -->
+                            <div>
+                                <label for="ownerName" class="block text-xs font-bold uppercase tracking-wider text-crown-navy mb-2">
+                                    Full Name / Owner Name <span class="text-crown-goldDark">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-crown-slate/70">
+                                        <i class="fa-solid fa-user text-sm"></i>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="ownerName" maxlength="120"
+                                        required
+                                        placeholder="e.g. Rahul Menon"
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Business / Brand Name -->
+                            <div>
+                                <label for="businessName" class="block text-xs font-bold uppercase tracking-wider text-crown-navy mb-2">
+                                    Business / Brand Name <span class="text-crown-goldDark">*</span>
+                                </label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-crown-slate/70">
+                                        <i class="fa-solid fa-building text-sm"></i>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="businessName" maxlength="160"
+                                        required
+                                        placeholder="e.g. Malabar Spice Co."
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+<label class="block text-xs font-bold uppercase text-crown-navy">WhatsApp / Mobile *<input id="customerPhone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+91 98765 43210" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
+<label class="block text-xs font-bold uppercase text-crown-navy">Email (optional)<input id="customerEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
+</div><label class="block text-sm font-medium text-crown-navy">Business location (optional)<input id="customerLocation" maxlength="160" placeholder="City / district" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder"></label>
+<!-- Business Category Dropdown -->
+                        <div>
+                            <label for="businessCategory" class="block text-xs font-bold uppercase tracking-wider text-crown-navy mb-2">
+                                Business Category
+                            </label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-crown-slate/70">
+                                    <i class="fa-solid fa-layer-group text-sm"></i>
+                                </span>
+                                <select
+                                    id="businessCategory"
+                                    class="w-full pl-10 pr-10 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep text-sm font-medium outline-none transition appearance-none"
+                                >
+                                    <option value="Retail / Shop">Retail / Shop</option>
+                                    <option value="Startup / Tech">Startup / Tech</option>
+                                    <option value="Service / Consultant">Service / Consultant</option>
+                                    <option value="Food / Cafe">Food / Cafe</option>
+                                    <option value="Healthcare / Clinic">Healthcare / Clinic</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span class="pointer-events-none absolute inset-y-0 right-0 pr-3.5 flex items-center text-crown-slate">
+                                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Preferred Domain Name + Interactive Format Preview -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="preferredDomain" class="block text-xs font-bold uppercase tracking-wider text-crown-navy">
+                                    Preferred Free Domain Name
+                                </label>
+                                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                    <i class="fa-solid fa-tag mr-1"></i>1st Year FREE (₹0)
+                                </span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <div class="relative flex-1">
+                                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-crown-lightNavy font-bold text-xs">
+                                        www.
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="preferredDomain" maxlength="100"
+                                        placeholder="yourbusiness.com or .in"
+                                        class="w-full pl-14 pr-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
+                                    >
+                                </div>
+                                <button
+                                    type="button"
+                                    id="checkDomainBtn"
+                                    class="px-4 py-3 rounded-xl bg-crown-iceSoft hover:bg-crown-lightNavy text-crown-navy hover:text-white border border-crown-iceBorder font-bold text-xs sm:text-sm whitespace-nowrap transition flex items-center justify-center gap-2"
+                                >
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>Check Format</span>
+                                </button>
+                            </div>
+
+                            <!-- Live Domain Format Preview Box -->
+                            <div id="domainPreviewBox" class="mt-2.5 rounded-xl px-3.5 py-2.5 bg-crown-ice border border-crown-iceBorder text-xs flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-crown-slate">
+                                    Preview: <strong id="domainPreviewUrl" class="text-crown-deep font-mono">www.yourbusiness.com</strong>
+                                </span>
+                                <span id="domainStatusBadge" class="inline-flex items-center gap-1 text-crown-slate font-medium">
+                                    <i class="fa-regular fa-circle-dot text-[10px] text-crown-lightNavy"></i> Ready to check
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Optional Add-ons / Notes -->
+                        <div>
+                            <label for="orderNotes" class="block text-xs font-bold uppercase tracking-wider text-crown-navy mb-2">
+                                Optional Add-ons / Brand Notes
+                            </label>
+                            <!-- Quick Clickable Add-on Chips -->
+                            <div class="flex flex-wrap gap-2 mb-2.5">
+                                <button type="button" data-addon="Logo Design Needed" class="addon-chip px-3 py-1.5 rounded-lg bg-crown-ice hover:bg-crown-iceSoft border border-crown-iceBorder text-xs font-semibold text-crown-navy transition">
+                                    + Logo Design Needed
+                                </button>
+                                <button type="button" data-addon="Extra Pages Required" class="addon-chip px-3 py-1.5 rounded-lg bg-crown-ice hover:bg-crown-iceSoft border border-crown-iceBorder text-xs font-semibold text-crown-navy transition">
+                                    + Extra Pages
+                                </button>
+                                <button type="button" data-addon="Specific Brand Colours" class="addon-chip px-3 py-1.5 rounded-lg bg-crown-ice hover:bg-crown-iceSoft border border-crown-iceBorder text-xs font-semibold text-crown-navy transition">
+                                    + Custom Brand Colours
+                                </button>
+                            </div>
+                            <textarea
+                                id="orderNotes" maxlength="2000"
+                                rows="3"
+                                placeholder="Tell us about your brand colours, reference links, or any special requests..."
+                                class="w-full px-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
+                            ></textarea>
+                        </div>
+                    <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. This is an enquiry, not a confirmed paid order.</span></label>
+<input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
+</form>
+                </div>
+
+                <!-- Right: Light Navy Live Order Summary Card & WhatsApp Checkout (5 cols) -->
+                <div class="lg:col-span-5 sticky top-24">
+                    <div class="rounded-3xl p-[2px] bg-gradient-to-b from-crown-gold via-crown-lightNavy to-crown-navy shadow-navy-card">
+                        <div class="rounded-[22px] bg-light-navy-gradient p-6 sm:p-8 text-white">
+                            <div class="flex items-center justify-between pb-4 border-b border-white/15">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-crown-goldLight">Live Order Summary</span>
+                                    <h3 class="font-display font-bold text-xl text-white mt-0.5">CROWNSTUN MSME Plan</h3>
+                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-white/10 border border-crown-gold/40 flex items-center justify-center text-crown-goldLight">
+                                    <i class="fa-solid fa-crown"></i>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Client Preview Details -->
+                            <div class="py-4 space-y-2.5 text-xs sm:text-sm border-b border-white/15">
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-blue-200">Client Name:</span>
+                                    <span id="summaryOwner" class="text-blue-100 font-medium text-right truncate max-w-[190px]">Not entered yet</span>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-blue-200">Business / Brand:</span>
+                                    <span id="summaryBusiness" class="text-blue-100 font-medium text-right truncate max-w-[190px]">Not entered yet</span>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-blue-200">Category:</span>
+                                    <span id="summaryCategory" class="text-white font-semibold text-right">Retail / Shop</span>
+                                </div>
+                                <div class="flex justify-between gap-4">
+                                    <span class="text-blue-200">Requested Domain:</span>
+                                    <span id="summaryDomain" class="text-crown-goldLight font-mono text-xs text-right truncate max-w-[190px]">To be finalized</span>
+                                </div>
+                            </div>
+
+                            <!-- Line Item Pricing -->
+                            <div class="py-5 space-y-3 border-b border-white/15 text-sm">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-blue-50">Crownstun MSME Website Package</span>
+                                    <span class="font-bold text-white">₹4,999/-</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-blue-50 flex items-center gap-1.5">
+                                        1-Year Domain Registration
+                                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 font-bold">100% OFF</span>
+                                    </span>
+                                    <span class="font-bold text-emerald-300">FREE (₹0)</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs text-blue-200">
+                                    <span>All 10 Core Features Included</span>
+                                    <span><i class="fa-solid fa-check text-crown-goldLight mr-1"></i>Included</span>
+                                </div>
+                            </div>
+
+                            <!-- Total Payable -->
+                            <div class="py-5 flex items-baseline justify-between">
+                                <div>
+                                    <span class="text-sm font-semibold text-blue-100 block">Total Payable</span>
+                                    <span class="text-[11px] text-blue-200">Payable upon confirmation on WhatsApp</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="font-display font-extrabold text-3xl sm:text-4xl text-gold-bright">₹4,999/-</span>
+                                </div>
+                            </div>
+
+                            <!-- Primary CTA: Save Request &amp; Continue to WhatsApp -->
+                            <button
+                                type="button"
+                                id="placeWhatsappOrderBtn"
+                                class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-crown-deep font-display font-extrabold text-base shadow-lg flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
+                            >
+                                <i class="fa-brands fa-whatsapp text-2xl"></i>
+                                <span>Save Request &amp; Continue to WhatsApp</span>
+                            </button>
+
+                            <!-- Secondary Fallback: Copy Order Summary -->
+                            <button
+                                type="button"
+                                id="copyOrderBtn"
+                                class="mt-3 w-full py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition"
+                            >
+                                <i id="copyIcon" class="fa-regular fa-copy"></i>
+                                <span id="copyBtnText">Copy Order Summary</span>
+                            </button>
+
+                            <p class="mt-4 text-center text-[11px] text-blue-200">
+                                Saved before opening WhatsApp. Official desk: <span class="text-white font-bold">+91 90720 75455</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. LIGHT NAVY BRAND BANNER & CRISP WHITE FOOTER                       -->
+    <!-- ===================================================================== -->
+    <section class="py-16 bg-light-navy-gradient text-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white tracking-tight">
+                Go Digital. <span class="text-gold-bright">Grow Your Business.</span>
+            </h2>
+            <p class="mt-3 text-blue-100 text-sm sm:text-lg font-medium">
+                Empowering Entrepreneurs. Digitising MSMEs.
+            </p>
+            <div class="mt-6">
+                <a
+                    href="https://www.crownstun.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-crown-navy hover:bg-gold-gradient hover:text-crown-deep font-bold text-sm shadow-md transition-all"
+                >
+                    <i class="fa-solid fa-globe text-crown-goldDark"></i>
+                    <span>www.crownstun.com</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-white border-t border-crown-iceBorder pt-12 pb-24 sm:pb-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                <!-- Full Crisp Vector CROWNSTUN Strategy Group Logo Lockup -->
+                <div class="flex flex-col items-center md:items-start">
+                    <div class="flex flex-col items-center">
+                        <!-- Gold 3-Point Crown -->
+                        <svg class="w-16 h-13 mb-1.5" viewBox="0 0 84 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13 45L6 17L26 30L42 8L58 30L78 17L71 45H13Z" stroke="#D49B27" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="14" y1="53" x2="70" y2="53" stroke="#D49B27" stroke-width="5.5" stroke-linecap="round"/>
+                            <line x1="21" y1="61" x2="63" y2="61" stroke="#D49B27" stroke-width="5" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-display font-extrabold text-2xl tracking-[0.08em] text-crown-deep leading-none">
+                            CROWNSTUN
+                        </span>
+                        <span class="text-xs font-semibold tracking-[0.3em] text-crown-navy uppercase mt-1.5">
+                            STRATEGY GROUP
+                        </span>
+                        <div class="h-[1.5px] w-64 bg-gradient-to-r from-transparent via-crown-gold to-transparent my-2"></div>
+                        <span class="text-[9.5px] font-bold tracking-[0.18em] text-crown-slate uppercase">
+                            STRATEGY <span class="text-crown-gold mx-1">&bull;</span> IMPLEMENTATION <span class="text-crown-gold mx-1">&bull;</span> GROWTH
+                        </span>
+                    </div>
+                    <p class="mt-3 text-xs text-crown-slate text-center md:text-left font-medium">
+                        Empowering Entrepreneurs. Digitising MSMEs.
+                    </p>
+                </div>
+
+                <!-- Contact & Links -->
+                <div class="flex flex-col items-center md:items-end gap-2.5 text-sm text-crown-slate">
+                    <a href="https://www.crownstun.com" target="_blank" rel="noopener noreferrer" class="text-crown-deep hover:text-crown-lightNavy font-bold transition">
+                        🌐 www.crownstun.com
+                    </a>
+                    <a href="#order-builder" class="font-semibold text-crown-navy hover:text-emerald-700 transition">
+                        <i class="fa-brands fa-whatsapp text-emerald-600 mr-1.5"></i>Order Helpline: +91 90720 75455
+                    </a>
+                    <button
+                        type="button"
+                        id="openTermsBtn"
+                        class="mt-1 text-xs text-crown-slate hover:text-crown-lightNavy underline underline-offset-4 transition"
+                    >
+                        *Terms and conditions apply.
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-crown-iceBorder text-center text-xs text-crown-slate">
+                &copy; <span id="currentYear"></span> CROWNSTUN Strategy Group. All Rights Reserved.
+            </div>
+        </div>
+    <div class="text-center pb-5 text-xs text-crown-slate"><a href="privacy.php" class="underline">Privacy notice</a></div></footer>
+
+    <!-- ===================================================================== -->
+    <!-- FLOATING WHATSAPP QUICK-ACTION BUTTON                                 -->
+    <!-- ===================================================================== -->
+    <a
+        href="#order-builder"
+        aria-label="Chat with CROWNSTUN on WhatsApp"
+        class="fixed bottom-5 right-5 z-50 wa-pulse flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-crown-deep font-display font-extrabold px-4 py-3.5 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
+    >
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+        <span class="hidden sm:inline text-sm">Order on WhatsApp</span>
+    </a>
+
+    <!-- ===================================================================== -->
+    <!-- TERMS & CONDITIONS MODAL (LIGHT NAVY & WHITE)                         -->
+    <!-- ===================================================================== -->
+    <div id="termsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-crown-deep/60 backdrop-blur-sm">
+        <div class="bg-white border border-crown-iceBorder rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+            <div class="flex items-center justify-between pb-4 border-b border-crown-iceBorder">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-crown text-crown-gold"></i>
+                    <h3 class="font-display font-bold text-lg text-crown-deep">Offer Terms &amp; Conditions</h3>
+                </div>
+                <button type="button" id="closeTermsBtn" class="w-8 h-8 rounded-full bg-crown-ice hover:bg-crown-iceSoft text-crown-navy flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
+                <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to name availability.</li>
+                <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
+                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance payment to initiate design &amp; domain booking; remaining 50% upon final preview approval prior to go-live.</li>
+                <li><strong class="text-crown-deep">Delivery Timeline:</strong> Standard turnaround time is 3–5 working days after receiving brand content, logo, and business details.</li>
+                <li><strong class="text-crown-deep">Scope of Offer:</strong> Covers a professional single-page responsive website with all 10 listed integrations. Additional custom pages or e-commerce modules can be added at nominal charges.</li>
+            </ul>
+
+            <div class="mt-6 flex justify-end">
+                <button type="button" id="acceptTermsBtn" class="px-5 py-2.5 rounded-xl bg-light-navy-gradient text-white font-display font-bold text-sm shadow">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE APPLICATION LOGIC                                         -->
+    <!-- ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set dynamic footer year
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+            // Form & Summary DOM Elements
+            const ownerInput = document.getElementById('ownerName');
+            const businessInput = document.getElementById('businessName');
+            const categorySelect = document.getElementById('businessCategory');
+            const domainInput = document.getElementById('preferredDomain');
+            const notesInput = document.getElementById('orderNotes');
+
+            const summaryOwner = document.getElementById('summaryOwner');
+            const summaryBusiness = document.getElementById('summaryBusiness');
+            const summaryCategory = document.getElementById('summaryCategory');
+            const summaryDomain = document.getElementById('summaryDomain');
+
+            const domainPreviewUrl = document.getElementById('domainPreviewUrl');
+            const domainStatusBadge = document.getElementById('domainStatusBadge');
+            const checkDomainBtn = document.getElementById('checkDomainBtn');
+
+            const formAlert = document.getElementById('formAlert');
+            const formAlertText = document.getElementById('formAlertText');
+
+            const placeWhatsappOrderBtn = document.getElementById('placeWhatsappOrderBtn');
+            const copyOrderBtn = document.getElementById('copyOrderBtn');
+            const copyBtnText = document.getElementById('copyBtnText');
+            const copyIcon = document.getElementById('copyIcon');
+
+            const WHATSAPP_NUMBER = '919072075455';
+
+            // Sanitize & Normalize Domain Input
+            function formatDomainValue(raw) {
+                return raw.trim().toLowerCase()
+                    .replace(/^https?:\/\//, '')
+                    .replace(/^www\./, '')
+                    .replace(/\s+/g, '');
+            }
+
+            // Live Sync Order Summary Card
+            function updateLiveSummary() {
+                const ownerVal = ownerInput.value.trim();
+                const businessVal = businessInput.value.trim();
+                const categoryVal = categorySelect.value;
+                const domainVal = formatDomainValue(domainInput.value);
+
+                summaryOwner.textContent = ownerVal || 'Not entered yet';
+                summaryOwner.className = ownerVal
+                    ? 'text-white font-bold text-right truncate max-w-[190px]'
+                    : 'text-blue-200/80 font-medium text-right truncate max-w-[190px]';
+
+                summaryBusiness.textContent = businessVal || 'Not entered yet';
+                summaryBusiness.className = businessVal
+                    ? 'text-white font-bold text-right truncate max-w-[190px]'
+                    : 'text-blue-200/80 font-medium text-right truncate max-w-[190px]';
+
+                summaryCategory.textContent = categoryVal;
+
+                if (domainVal) {
+                    const displayDomain = domainVal.includes('.') ? domainVal : `${domainVal}.com`;
+                    summaryDomain.textContent = displayDomain;
+                    domainPreviewUrl.textContent = `www.${displayDomain}`;
+                } else {
+                    summaryDomain.textContent = 'To be finalized';
+                    domainPreviewUrl.textContent = 'www.yourbusiness.com';
+                }
+            }
+
+            // Attach Real-time Listeners
+            [ownerInput, businessInput, domainInput].forEach(el => {
+                el.addEventListener('input', () => {
+                    formAlert.classList.add('hidden');
+                    updateLiveSummary();
+                });
+            });
+            categorySelect.addEventListener('change', updateLiveSummary);
+
+            // Interactive Domain Format Validator
+            checkDomainBtn.addEventListener('click', () => {
+                let raw = formatDomainValue(domainInput.value);
+                if (!raw) {
+                    const bizSlug = businessInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+                    if (bizSlug) {
+                        raw = `${bizSlug}.in`;
+                        domainInput.value = raw;
+                        updateLiveSummary();
+                    } else {
+                        domainStatusBadge.innerHTML = `<span class="text-amber-700 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Enter a domain name first</span>`;
+                        domainInput.focus();
+                        return;
+                    }
+                }
+
+                if (!raw.includes('.')) {
+                    raw = `${raw}.com`;
+                    domainInput.value = raw;
+                    updateLiveSummary();
+                }
+
+                const domainRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,10}$/;
+                if (domainRegex.test(raw)) {
+                    domainStatusBadge.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Valid format &bull; Availability and eligibility not checked</span>`;
+                } else {
+                    domainStatusBadge.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i>Use letters, numbers &amp; hyphens only</span>`;
+                }
+            });
+
+            // Quick Add-on Chips Handler
+            document.querySelectorAll('.addon-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const addonText = chip.getAttribute('data-addon');
+                    const currentNotes = notesInput.value.trim();
+                    if (!currentNotes.includes(addonText)) {
+                        notesInput.value = currentNotes ? `${currentNotes}, ${addonText}` : addonText;
+                        chip.classList.add('border-crown-lightNavy', 'text-white', 'bg-crown-lightNavy');
+                    }
+                });
+            });
+
+            // Build Structured WhatsApp Order Text
+            function buildOrderMessage() {
+                const owner = ownerInput.value.trim() || 'Not specified';
+                const business = businessInput.value.trim() || 'Not specified';
+                const category = categorySelect.value;
+                const rawDomain = formatDomainValue(domainInput.value);
+                const domain = rawDomain ? (rawDomain.includes('.') ? rawDomain : `${rawDomain}.com`) : 'Need domain suggestion';
+                const notes = notesInput.value.trim() || 'Standard ₹4,999/- MSME Package';
+
+                return [
+                    `*NEW WEBSITE ORDER — CROWNSTUN* 👑`,
+                    `----------------------------------`,
+                    `*Package:* Exclusive MSME Website Offer`,
+                    `*Offer Price:* ₹4,999/- (1-Year Domain FREE)`,
+                    `----------------------------------`,
+                    `*Client Name:* ${owner}`,
+                    `*Phone:* ${document.getElementById("customerPhone").value.trim()}`,
+                    `*Email:* ${document.getElementById("customerEmail").value.trim() || "Not provided"}`,
+                    `*Location:* ${document.getElementById("customerLocation").value.trim() || "Not provided"}`,
+                    `*Business / Brand:* ${business}`,
+                    `*Category:* ${category}`,
+                    `*Preferred Domain:* ${domain}`,
+                    `*Notes / Add-ons:* ${notes}`,
+                    `----------------------------------`,
+                    `Please confirm domain availability & next steps to get started!`
+                ].join('\n');
+            }
+
+            // Store a submitted request before sending customers to WhatsApp.
+            const orderForm = document.getElementById('whatsappOrderForm');
+            orderForm.addEventListener('submit', e => {e.preventDefault(); placeWhatsappOrderBtn.click();});
+            let requestId = null, lastPayload = null;
+            function showOrderError(msg) { formAlertText.textContent = msg; formAlert.classList.remove('hidden'); formAlert.scrollIntoView({block:'center'}); }
+            placeWhatsappOrderBtn.addEventListener('click', async () => {
+                const phone = document.getElementById('customerPhone').value.trim();
+                const email = document.getElementById('customerEmail').value.trim();
+                let domain = formatDomainValue(domainInput.value);
+                if (domain && !domain.includes('.')) domain += '.com';
+                if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, valid email if provided, and agree to the privacy notice.'); return;}
+                if (domain && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,10}$/.test(domain)) {showOrderError('Please enter a valid domain format.'); return;}
+                const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, fax:document.getElementById('companyFax').value};
+                const fingerprint = JSON.stringify(data);
+                if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
+                data.request_id = requestId;
+                placeWhatsappOrderBtn.disabled = true;
+                formAlert.classList.add('hidden');
+                try {
+                    const res = await fetch('save-order.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="order-csrf"]').content},body:JSON.stringify(data)});
+                    const result = await res.json();
+                    if (!res.ok || !result.reference) throw new Error(result.error || 'Unable to save your request. Please try again.');
+                    const message = buildOrderMessage() + '\n*Order reference:* ' + result.reference;
+                    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+                    const receipt = document.createElement('p'); receipt.className='mt-3 text-sm font-semibold text-emerald-200'; receipt.textContent='Request saved: '+result.reference+' — opening WhatsApp. ';
+                    const link=document.createElement('a'); link.href=waUrl;link.textContent='Open WhatsApp again';link.className='underline';receipt.append(link);placeWhatsappOrderBtn.after(receipt);
+                    location.assign(waUrl);
+                } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');} finally {placeWhatsappOrderBtn.disabled=false;}
+            });
+
+            // Copy Order Summary Fallback
+            copyOrderBtn.addEventListener('click', () => {
+                const message = buildOrderMessage();
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = message;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.opacity = '0';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+
+                try {
+                    document.execCommand('copy');
+                    copyIcon.className = 'fa-solid fa-check text-emerald-300';
+                    copyBtnText.textContent = 'Order Summary Copied!';
+                    setTimeout(() => {
+                        copyIcon.className = 'fa-regular fa-copy';
+                        copyBtnText.textContent = 'Copy Order Summary';
+                    }, 2500);
+                } catch (err) {
+                    copyBtnText.textContent = 'Unable to copy automatically';
+                } finally {
+                    document.body.removeChild(tempTextarea);
+                }
+            });
+
+            // Terms & Conditions Modal Controls
+            const termsModal = document.getElementById('termsModal');
+            const openTermsBtn = document.getElementById('openTermsBtn');
+            const closeTermsBtn = document.getElementById('closeTermsBtn');
+            const acceptTermsBtn = document.getElementById('acceptTermsBtn');
+
+            function toggleModal(show) {
+                if (show) {
+                    termsModal.classList.remove('hidden');
+                    termsModal.classList.add('flex');
+                } else {
+                    termsModal.classList.add('hidden');
+                    termsModal.classList.remove('flex');
+                }
+            }
+
+            openTermsBtn.addEventListener('click', () => toggleModal(true));
+            closeTermsBtn.addEventListener('click', () => toggleModal(false));
+            acceptTermsBtn.addEventListener('click', () => toggleModal(false));
+            termsModal.addEventListener('click', (e) => {
+                if (e.target === termsModal) toggleModal(false);
+            });
+        });
+    </script>
+</body>
+</html>
