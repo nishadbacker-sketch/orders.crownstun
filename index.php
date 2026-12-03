@@ -516,7 +516,6 @@
                             </div>
                             <div id="domainSuggestions" class="mt-3 hidden" aria-live="polite"></div>
                             <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection. Leave blank for a manual domain enquiry.</p>
-                            <p class="mt-1 text-xs text-crown-slate">Domain lookup by <a href="https://digmyname.com/" target="_blank" rel="noopener noreferrer" class="underline">DigMyName</a>. Final availability and registrar price must be confirmed.</p>
                         </div>
 
                         <!-- Optional Add-ons / Notes -->
@@ -717,7 +716,7 @@
                 &copy; <span id="currentYear"></span> CROWNSTUN Strategy Group. All Rights Reserved.
             </div>
         </div>
-    <div class="text-center pb-5 text-xs text-crown-slate"><a href="privacy.php" class="underline">Privacy notice</a></div></footer>
+    <div class="text-center pb-5 text-xs text-crown-slate"><a href="privacy.php" class="underline">Privacy notice</a> <span aria-hidden="true">·</span> <a href="https://digmyname.com/" target="_blank" rel="noopener noreferrer" class="underline">Domain data</a></div></footer>
 
     <!-- ===================================================================== -->
     <!-- FLOATING WHATSAPP QUICK-ACTION BUTTON                                 -->
