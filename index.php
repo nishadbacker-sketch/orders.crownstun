@@ -90,7 +90,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="header-login-v2">
+<meta name="crownstun-release" content="domain-terms-v3">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
@@ -272,7 +272,7 @@
                         <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
                         <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Free Domain for One Year</h3>
                     </div>
-                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Your own custom brand domain (.com / .in / .org) registered for 1 full year.</p>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">One standard .com / .in / .org domain for 1 year, subject to availability. Premium domain charges may apply.</p>
                 </div>
 
                 <!-- 3 -->
@@ -480,7 +480,7 @@
                                     Preferred Free Domain Name
                                 </label>
                                 <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                    <i class="fa-solid fa-tag mr-1"></i>1st Year FREE (₹0)
+                                    <i class="fa-solid fa-tag mr-1"></i>Standard domain · 1st year FREE
                                 </span>
                             </div>
                             <div class="flex flex-col sm:flex-row gap-2.5">
@@ -490,7 +490,7 @@
                                     </span>
                                     <input
                                         type="text"
-                                        id="preferredDomain" maxlength="100"
+                                        id="preferredDomain" maxlength="100" aria-describedby="domainOfferNotice"
                                         placeholder="yourbusiness.com or .in"
                                         class="w-full pl-14 pr-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
                                     >
@@ -514,6 +514,7 @@
                                     <i class="fa-regular fa-circle-dot text-[10px] text-crown-lightNavy"></i> Ready to check
                                 </span>
                             </div>
+                            <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration.</p>
                         </div>
 
                         <!-- Optional Add-ons / Notes -->
@@ -744,7 +745,7 @@
             </div>
 
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
-                <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to name availability.</li>
+                <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
                 <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance payment to initiate design &amp; domain booking; remaining 50% upon final preview approval prior to go-live.</li>
                 <li><strong class="text-crown-deep">Delivery Timeline:</strong> Standard turnaround time is 3–5 working days after receiving brand content, logo, and business details.</li>
@@ -863,7 +864,7 @@
 
                 const domainRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,10}$/;
                 if (domainRegex.test(raw)) {
-                    domainStatusBadge.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Valid format &bull; Availability and eligibility not checked</span>`;
+                    domainStatusBadge.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Valid format &bull; Availability pending confirmation</span>`;
                 } else {
                     domainStatusBadge.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i>Use letters, numbers &amp; hyphens only</span>`;
                 }
@@ -905,7 +906,7 @@
                     `*Preferred Domain:* ${domain}`,
                     `*Notes / Add-ons:* ${notes}`,
                     `----------------------------------`,
-                    `Please confirm domain availability & next steps to get started!`
+                    `Domain registration is subject to availability. Premium domain charges may apply. Please confirm availability and any additional charges before registration.`
                 ].join('\n');
             }
 
