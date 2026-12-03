@@ -90,7 +90,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="domain-terms-v3">
+<meta name="crownstun-release" content="domain-live-v4">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
@@ -501,7 +501,7 @@
                                     class="px-4 py-3 rounded-xl bg-crown-iceSoft hover:bg-crown-lightNavy text-crown-navy hover:text-white border border-crown-iceBorder font-bold text-xs sm:text-sm whitespace-nowrap transition flex items-center justify-center gap-2"
                                 >
                                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                    <span>Check Format</span>
+                                    <span>Check Availability</span>
                                 </button>
                             </div>
 
@@ -510,11 +510,12 @@
                                 <span class="text-crown-slate">
                                     Preview: <strong id="domainPreviewUrl" class="text-crown-deep font-mono">www.yourbusiness.com</strong>
                                 </span>
-                                <span id="domainStatusBadge" class="inline-flex items-center gap-1 text-crown-slate font-medium">
-                                    <i class="fa-regular fa-circle-dot text-[10px] text-crown-lightNavy"></i> Ready to check
+                                <span id="domainStatusBadge" role="status" aria-live="polite" class="inline-flex items-center gap-1 text-crown-slate font-medium">
+                                    <i class="fa-regular fa-circle-dot text-[10px] text-crown-lightNavy"></i> Ready for live check
                                 </span>
                             </div>
-                            <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration.</p>
+                            <div id="domainSuggestions" class="mt-3 hidden" aria-live="polite"></div>
+                            <p id="domainOfferNotice" class="mt-2.5 text-xs leading-relaxed text-crown-slate"><i class="fa-solid fa-circle-info text-crown-lightNavy mr-1" aria-hidden="true"></i>Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection. Leave blank for a manual domain enquiry.</p>
                         </div>
 
                         <!-- Optional Add-ons / Notes -->
@@ -840,35 +841,60 @@
             });
             categorySelect.addEventListener('change', updateLiveSummary);
 
-            // Interactive Domain Format Validator
-            checkDomainBtn.addEventListener('click', () => {
+            // Live GoDaddy domain availability and offer eligibility.
+            let verifiedDomain = '', lookupVersion = 0;
+            const suggestionsBox = document.getElementById('domainSuggestions');
+            const supportedDomain = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(com|in|org)$/;
+            function domainStatus(message, tone) {
+                domainStatusBadge.textContent = message;
+                domainStatusBadge.className = 'text-xs font-bold '+(tone==='good'?'text-emerald-700':tone==='bad'?'text-rose-700':'text-amber-700');
+            }
+            function clearVerification() {
+                lookupVersion++; verifiedDomain=''; checkDomainBtn.disabled=false;
+                checkDomainBtn.querySelector('span').textContent='Check Availability';
+                suggestionsBox.replaceChildren(); suggestionsBox.classList.add('hidden');
+                domainStatus('Ready for live check','neutral');
+            }
+            domainInput.addEventListener('input',clearVerification);
+            async function checkDomain() {
                 let raw = formatDomainValue(domainInput.value);
                 if (!raw) {
-                    const bizSlug = businessInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-                    if (bizSlug) {
-                        raw = `${bizSlug}.in`;
-                        domainInput.value = raw;
-                        updateLiveSummary();
-                    } else {
-                        domainStatusBadge.innerHTML = `<span class="text-amber-700 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Enter a domain name first</span>`;
-                        domainInput.focus();
-                        return;
+                    const slug = businessInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,63);
+                    if (!slug) {domainStatus('Enter a domain name or business name','bad');domainInput.focus();return;}
+                    raw=slug+'.in';
+                }
+                if (!raw.includes('.')) raw+='.com';
+                domainInput.value=raw;updateLiveSummary();clearVerification();
+                if(!supportedDomain.test(raw)){domainStatus('Use a valid .com, .in or .org domain','bad');return;}
+                const version=lookupVersion;
+                checkDomainBtn.disabled=true;checkDomainBtn.querySelector('span').textContent='Checking…';
+                domainStatus('Checking GoDaddy live…','neutral');
+                try{
+                    const res=await fetch('check-domain.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="order-csrf"]').content},body:JSON.stringify({domain:raw})});
+                    const result=await res.json();
+                    if(version!==lookupVersion)return;
+                    if(!res.ok)throw new Error(result.error||'Live verification unavailable');
+                    if(result.domain!==raw)throw new Error('Domain response mismatch');
+                    if(result.status==='available'){verifiedDomain=raw;domainStatus('Available · eligible for free first year','good');}
+                    else if(result.status==='unavailable'){domainStatus('Not available — choose another domain','bad');}
+                    else if(result.status==='premium'||result.status==='over_budget'){domainStatus('Additional charges may apply — choose an eligible alternative','bad');}
+                    else {domainStatus('Availability or price not verified','neutral');}
+                    if(Array.isArray(result.suggestions)&&result.suggestions.length){
+                        const heading=document.createElement('p');heading.className='text-xs font-bold text-crown-navy mb-2';heading.textContent='Available alternatives within the offer budget';
+                        suggestionsBox.append(heading);
+                        for(const suggestion of result.suggestions){
+                            if(suggestion.status!=='available'||!supportedDomain.test(suggestion.domain))continue;
+                            const button=document.createElement('button');button.type='button';button.className='m-1 px-3 py-2 border border-emerald-300 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold';
+                            button.textContent=suggestion.domain+' · Select';
+                            button.addEventListener('click',()=>{domainInput.value=suggestion.domain;updateLiveSummary();checkDomain();});
+                            suggestionsBox.append(button);
+                        }
+                        suggestionsBox.classList.remove('hidden');
                     }
-                }
-
-                if (!raw.includes('.')) {
-                    raw = `${raw}.com`;
-                    domainInput.value = raw;
-                    updateLiveSummary();
-                }
-
-                const domainRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,10}$/;
-                if (domainRegex.test(raw)) {
-                    domainStatusBadge.innerHTML = `<span class="text-emerald-700 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>Valid format &bull; Availability pending confirmation</span>`;
-                } else {
-                    domainStatusBadge.innerHTML = `<span class="text-rose-700 font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i>Use letters, numbers &amp; hyphens only</span>`;
-                }
-            });
+                }catch(e){if(version===lookupVersion)domainStatus(e.message||'Live check failed. Try again.','neutral');}
+                finally{if(version===lookupVersion){checkDomainBtn.disabled=false;checkDomainBtn.querySelector('span').textContent='Check Availability';}}
+            }
+            checkDomainBtn.addEventListener('click',checkDomain);
 
             // Quick Add-on Chips Handler
             document.querySelectorAll('.addon-chip').forEach(chip => {
@@ -921,7 +947,7 @@
                 let domain = formatDomainValue(domainInput.value);
                 if (domain && !domain.includes('.')) domain += '.com';
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, valid email if provided, and agree to the privacy notice.'); return;}
-                if (domain && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,10}$/.test(domain)) {showOrderError('Please enter a valid domain format.'); return;}
+                if (domain && (!supportedDomain.test(domain) || domain !== verifiedDomain)) {showOrderError('Please check availability and choose an eligible domain, or leave the domain blank for manual confirmation.'); return;}
                 const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
