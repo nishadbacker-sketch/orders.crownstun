@@ -195,7 +195,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
    <p class="premium-terms"><?php if($offer["open"]):?>Until 31 Dec 2026 or 50 confirmed MSME bookings across all packages, whichever comes first. <?php if($offer["known"]):?><strong><?=h($offer["remaining"])?> of 50 offer slots available.</strong><?php else:?>Contact us to confirm availability.<?php endif;?><?php else:?>The year-end offer is closed or unavailable. Request a current quotation.<?php endif;?> <a href="booking-terms.php">Terms apply.</a></p>
   </div>
   <div class="showcase-stage" id="heroShowcase" aria-label="Selected project design previews">
-   <div class="stage-orbit" aria-hidden="true"></div><div class="stage-label"><span></span> SELECTED PROJECTS</div>
+   <div class="stage-orbit" aria-hidden="true"></div>
+   <p class="premium-eyebrow" style="position:relative;margin:0 0 10px;"><span aria-hidden="true" style="flex-shrink:0;"></span> WEBSITE DESIGN FOR MSMEs &amp; ORGANISATIONS</p>
+   <div class="stage-label"><span></span> SELECTED PROJECTS</div>
    <div class="stage-stack">
     <?php foreach($publicProjects as $i=>$p):?><div class="showcase-slide<?= $i===0?' is-active':'' ?>" data-slide="<?=$i?>" <?= $i===0?'':'aria-hidden="true"' ?>>
      <div class="device-desktop"><div class="browser-chrome"><span>● ● ●</span><span><?=h(parse_url($p['url'],PHP_URL_HOST))?></span><span>↗</span></div><?php crown_preview($p);?></div>
@@ -207,7 +209,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
    <p class="stage-caption">Project-inspired device previews · explore the live websites below.</p>
   </div>
  </div>
- <p class="premium-eyebrow" style="justify-content:center;text-align:center;margin:0;padding:0 18px 20px;"><span aria-hidden="true" style="flex-shrink:0;"></span> WEBSITE DESIGN FOR MSMEs &amp; ORGANISATIONS</p>
 </section>
 <div class="premium-trust"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure PayU payments</span><span><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Verified payment receipts</span><span><i class="fa-solid fa-check-double" aria-hidden="true"></i> Preview approval before final payment</span></div>
 <section id="recent-projects" class="premium-projects">
