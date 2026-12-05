@@ -101,6 +101,10 @@ html{scroll-padding-top:96px}
 .pricing-featured{border:2px solid #B88A32;background:#F9F7F1;padding:21px 17px}
 .pricing-kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#856018;min-height:18px}
 .pricing-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;margin:8px 0}
+.pricing-price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.pricing-original{font-size:14px;color:#52647D;text-decoration:line-through;white-space:nowrap}
+.pricing-savings{color:#856018;font-size:12px;font-weight:700;margin-top:7px}
+.pricing-validity{color:#334B73;font-size:11px;line-height:1.45;margin-top:4px;min-height:32px}
 .pricing-amount{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:clamp(24px,2.5vw,38px);letter-spacing:-.05em;line-height:1.15;white-space:nowrap}
 .pricing-desc{font-size:13px;line-height:1.6;color:#334B73;margin:12px 0;min-height:84px}
 .pricing-features{list-style:none;margin:0 0 20px;padding:16px 0 0;border-top:1px solid #D6E2F5;font-size:12px;line-height:1.55;color:#334B73;flex:1}
@@ -215,9 +219,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         </div>
 
                         <div class="flex flex-col items-center justify-center">
-                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold">Website Packages Starting From</span>
+                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold">Year-End Offer Price Starting From</span>
                             <div class="mt-1 flex items-baseline justify-center gap-2">
-                                <span class="text-lg sm:text-2xl font-display font-bold text-crown-goldLight">FROM</span>
+                                <del class="text-lg sm:text-2xl font-display font-semibold text-blue-100">₹9,999</del>
                                 <span class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight">₹4,999<span class="text-2xl sm:text-3xl text-crown-goldLight">/-</span></span>
                             </div>
                             <p class="mt-2 text-xs sm:text-sm text-blue-100/90">
@@ -282,7 +286,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 <article class="pricing-card <?= $key==='professional'?'pricing-featured':'' ?>">
                     <div class="pricing-kicker"><?= $key==='professional'?'Best value':'Website package' ?></div>
                     <h3 class="pricing-name"><?=h($plan['label'])?></h3>
-                    <div class="pricing-amount">₹<?=h(number_format($plan['price']))?></div>
+                    <div class="pricing-price-row"><div class="pricing-amount">₹<?=h(number_format($plan['price']))?></div><del class="pricing-original" aria-label="Regular price">₹<?=h(number_format($plan['regular_price']))?></del></div>
+                    <p class="pricing-savings">Offer price · Save ₹<?=h(number_format($plan['regular_price']-$plan['price']))?></p>
+                    <p class="pricing-validity">Until 31 Dec 2026 · First 50 confirmed MSME bookings, whichever comes first.</p>
                     <p class="pricing-desc"><?=h($plan['description'])?></p>
                     <ul class="pricing-features">
                         <li><?=h($plan['scope'])?></li>
