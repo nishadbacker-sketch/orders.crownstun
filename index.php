@@ -157,7 +157,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
                     <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
                     <a href="#recent-projects" class="hover:text-crown-lightNavy transition-colors">Recent Projects</a>
-                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="hover:text-crown-lightNavy transition-colors"><?= $publicBooking?"Book Online":"Enquire" ?></a>
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="hover:text-crown-lightNavy transition-colors"><?= $publicBooking?"Book Online":"Start Booking" ?></a>
                 </nav>
 
                 <!-- Header actions including private administrator login -->
@@ -166,7 +166,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
                         class="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-navy-gradient hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition-transform active:scale-95"
                     >
-                        <span><?= $publicBooking?"Book Order":"Enquire" ?></span>
+                        <span><?= $publicBooking?"Book Order":"Start Booking" ?></span>
                         <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
                     </a>
                     <a id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders" style="display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;gap:6px;padding:10px 12px;border:1px solid #D49B27;border-radius:12px;background:#1A3A73;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span></a>
@@ -234,7 +234,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             </div>
                         </div>
 
-                        <div class="mt-5 border-t border-white/20 pt-4"><p class="font-display text-xl sm:text-2xl font-extrabold text-white"><?= $publicBooking?"Book today with just ₹2,500":"Contact us for booking assistance" ?></p><p class="text-sm text-blue-100 mt-1">Remaining balance after final preview approval, before launch.</p><p class="text-xs text-blue-100 mt-3">Responsive design · Eligible domain for one year · Clear package pricing</p></div>
+                        <div class="mt-5 border-t border-white/20 pt-4"><p class="font-display text-xl sm:text-2xl font-extrabold text-white"><?= $offer["open"]?"Start your website with ₹2,500 advance":"Contact us for current pricing" ?></p><p class="text-sm text-blue-100 mt-1">Remaining balance after final preview approval, before launch.</p><p class="text-xs text-blue-100 mt-3">Responsive design · Eligible domain for one year · Clear package pricing</p></div>
                         <!-- Primary & Secondary CTAs -->
                         <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                             <a
@@ -249,7 +249,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-display font-bold text-sm sm:text-base transition-all"
                             >
                                 <i class="fa-solid fa-arrow-right text-sm"></i>
-                                <span><?= $publicBooking?"Book My Website Now":"Enquire About Your Website" ?></span>
+                                <span><?= $offer["open"]?"Start My Website Booking":"Contact Crownstun" ?></span>
                             </a>
                         </div>
                     </div>
@@ -300,13 +300,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         <li><?=in_array($key,['professional','premium'],true)?'Advanced SEO setup':'Basic SEO setup'?></li>
                         <li><?= $key==='basic'?'WhatsApp integration':'Custom enquiry forms' ?></li>
                     </ul>
-                    <?php if($offer["open"]):?><div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></small></div><?php endif;?>
-                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" data-package="<?=h($key)?>" class="package-select pricing-button"><?= $publicBooking?"Book at ₹".h(number_format(crown_package_advance($plan["price"]))):"Enquire" ?> <span aria-hidden="true">→</span></a>
+                    <?php if($offer["open"]):?><div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?> after preview approval</small></div><?php endif;?>
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" data-package="<?=h($key)?>" class="package-select pricing-button"><?= $offer["open"]?($publicBooking?"Book at ₹":"Start at ₹").h(number_format(crown_package_advance($plan["price"]))):"Contact us" ?> <span aria-hidden="true">→</span></a>
                 </article>
                 <?php endforeach;?>
             </div>
-            <p class="text-center text-xs text-crown-slate mb-8">All prices are base package prices. Video, animation, additional storage and custom scope are quoted separately.</p>
-            <div class="rounded-2xl border border-crown-iceBorder bg-white p-6 mb-14">
+            <p class="text-center text-xs text-crown-slate mb-8">Base website development prices. Hosting, renewal, applicable taxes and optional extras must be disclosed before payment. No custom extras are charged without agreement.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8 text-center text-sm"><div class="rounded-xl bg-crown-ice p-4"><strong class="block text-crown-navy">50% advance</strong><span class="text-xs">Only the initial payment to start</span></div><div class="rounded-xl bg-crown-ice p-4"><strong class="block text-crown-navy">Preview before final payment</strong><span class="text-xs">Review your website before launch</span></div><div class="rounded-xl bg-crown-ice p-4"><a href="#recent-projects" class="font-bold text-crown-navy underline">Explore our real work</a><span class="block text-xs">Visit completed project websites</span></div></div><div class="rounded-2xl border border-crown-iceBorder bg-white p-6 mb-14">
                 <h3 class="font-display text-xl font-bold text-crown-deep">Custom media &amp; storage</h3>
                 <p class="mt-2 text-sm text-crown-slate leading-relaxed">Videos and animations are not included in Basic. Organisations and MSMEs may request them as optional upgrades. Custom media is assessed according to the additional hosting storage consumed and the work required; charges are quoted and approved before implementation. No fixed storage rate has been published.</p>
                 <p class="mt-2 text-xs text-crown-slate">Product limits refer to catalogue entries, not a promise of shopping cart or online checkout. Page limits are as shown in each package; scope is agreed before development. Requests beyond 50 products require a custom quotation.</p>
@@ -480,7 +480,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     </div>
 </section>
 
-<section class="py-12 sm:py-16 bg-crown-ice border-t border-crown-iceBorder"><div class="max-w-6xl mx-auto px-4 sm:px-6"><h2 class="text-center font-display font-extrabold text-3xl text-crown-deep mb-7">How booking works</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><?php foreach([['01','Choose your package','Select the website plan that fits your business.'],['02','Book with an advance','Enter your contact details and pay 50% when online checkout is available.'],['03','We develop your website','Share your logo, content and domain preferences during onboarding. Approve the final preview before paying the balance.']] as $step):?><article class="bg-white border border-crown-iceBorder rounded-2xl p-6"><span class="font-bold text-crown-goldDark text-sm"><?=h($step[0])?></span><h3 class="font-display font-bold text-lg mt-2"><?=h($step[1])?></h3><p class="text-sm text-crown-slate mt-2"><?=h($step[2])?></p></article><?php endforeach;?></div></div></section>
+<section class="py-12 sm:py-16 bg-crown-ice border-t border-crown-iceBorder"><div class="max-w-6xl mx-auto px-4 sm:px-6"><h2 class="text-center font-display font-extrabold text-3xl text-crown-deep mb-7">How booking works</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><?php foreach([['01','Choose your package','Select the website plan that fits your business.'],['02','Book with an advance','Enter four contact details. Pay the advance online when available, or request a secure payment link from our team.'],['03','We develop your website','Share your logo, content and domain preferences during onboarding. Approve the final preview before paying the balance.']] as $step):?><article class="bg-white border border-crown-iceBorder rounded-2xl p-6"><span class="font-bold text-crown-goldDark text-sm"><?=h($step[0])?></span><h3 class="font-display font-bold text-lg mt-2"><?=h($step[1])?></h3><p class="text-sm text-crown-slate mt-2"><?=h($step[2])?></p></article><?php endforeach;?></div></div></section>
 <?php if(!$offer["open"]):?><div class="max-w-4xl mx-auto px-4 py-8 text-center"><h2 class="font-bold text-xl">Enquire for current pricing</h2><p class="mt-2 text-sm">The discounted booking offer is closed or unavailable. Contact Crownstun for a fresh quotation.</p><a class="inline-block mt-4 rounded-xl bg-crown-navy text-white px-6 py-3" href="https://wa.me/919072075455">Enquire on WhatsApp</a></div><?php endif;?>
 <section id="order-builder" <?= !$offer["open"]?"hidden style=\"display:none\"":"" ?> class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -493,7 +493,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     Book Your Website <span class="text-crown-lightNavy">in a Few Steps</span>
                 </h2>
                 <p class="mt-3 text-crown-slate text-sm sm:text-base">
-                    Choose your package, enter your business details and book your order directly by paying the advance. Enquiries are optional. You can also contact CROWNSTUN on WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
+                    Select a package and provide four contact details. <?= $publicBooking?"Continue to secure PayU checkout.":"Request a secure advance-payment link from our team; direct online checkout is temporarily unavailable." ?> Your website booking is confirmed only after payment verification.
                 </p>
             </div>
 
@@ -664,10 +664,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             ></textarea>
                         </div>
                     </details><label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
-<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Order · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php else:?><p class="rounded-xl border border-crown-iceBorder bg-crown-ice p-3 text-sm text-crown-slate">Online payment is currently unavailable. Send an enquiry for booking assistance.</p><?php endif;?>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Order · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php else:?><p class="rounded-xl border border-crown-iceBorder bg-crown-ice p-3 text-sm text-crown-slate">Direct online checkout is temporarily unavailable. Request your advance-payment link below. This saves your selected package and contact details; no payment is taken and no slot is reserved yet.</p><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
-                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl border border-crown-iceBorder bg-white hover:bg-crown-ice text-crown-navy font-display font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enquiry Only</span></button>
-                        <p class="text-xs text-center text-crown-slate">Enquiries are free and do not confirm a paid booking.</p>
+                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl <?= $publicBooking?'border border-crown-iceBorder bg-white text-crown-navy':'bg-crown-navy text-white' ?> font-display font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span><?= $publicBooking?"Ask a question":"Request Payment Link" ?></span></button>
+                        <p class="text-xs text-center text-crown-slate">A payment-link request does not reserve a slot or confirm a paid order.</p>
                         <div id="applicationReceipt" role="status" aria-live="polite" class="hidden rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-sm text-emerald-800"></div>
 </form>
                 </div>
@@ -741,10 +741,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             <button
                                 type="button"
                                 id="placeWhatsappOrderBtn"
-                                class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-crown-deep font-display font-extrabold text-base shadow-lg flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
+                                class="w-full py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-semibold text-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
                             >
                                 <i class="fa-brands fa-whatsapp text-2xl"></i>
-                                <span>Enquire on WhatsApp</span>
+                                <span>Ask on WhatsApp</span>
                             </button>
 
                             <!-- Secondary Fallback: Copy Order Summary -->
@@ -854,7 +854,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
         class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-gold-gradient text-crown-deep font-display font-extrabold px-4 py-3.5 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
     >
         <i class="fa-solid fa-calendar-check text-lg"></i>
-        <span class="text-sm"><?= $publicBooking?"Book Now":"Enquire" ?></span>
+        <span class="text-sm"><?= $offer["open"]?"Book Now":"Contact Us" ?></span>
     </a>
 
     <!-- ===================================================================== -->
@@ -863,13 +863,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <dialog id="applicationSuccessDialog" aria-labelledby="applicationSuccessTitle" aria-describedby="applicationDomainNotice" style="width:min(92vw,520px);max-width:520px;max-height:90vh;overflow:auto;padding:0;border:0;border-radius:22px;margin:auto;box-shadow:0 24px 80px rgba(14,34,71,.35);background:#fff;color:#0e2247">
         <div style="padding:28px;text-align:center">
             <div style="margin:0 auto 14px;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:#e8f6ee;color:#17834d;font-size:28px" aria-hidden="true">&#10003;</div>
-            <h2 id="applicationSuccessTitle" style="font-size:24px;font-weight:800;line-height:1.2;margin:0 0 10px">Enquiry sent successfully!</h2>
+            <h2 id="applicationSuccessTitle" style="font-size:24px;font-weight:800;line-height:1.2;margin:0 0 10px">Request received</h2>
             <p id="applicationSuccessReference" style="font-size:14px;font-weight:600;margin:0 0 18px"></p>
             <div style="padding:16px;text-align:left;background:#f4f7fc;border:1px solid #d8e3f2;border-radius:12px;font-size:14px;line-height:1.65">
                 <p style="font-weight:700;margin:0 0 6px">Important domain registration notice</p>
                 <p id="applicationDomainNotice" style="margin:0">Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection.</p>
             </div>
-            <p style="font-size:13px;line-height:1.5;margin:16px 0;color:#435777">Our team will contact you to discuss your requirements and next steps.</p>
+            <p style="font-size:13px;line-height:1.5;margin:16px 0;color:#435777">Our team will contact you about the next steps. No payment has been recorded and no booking is confirmed.</p>
             <button id="applicationSuccessClose" type="button" autofocus style="display:block;width:100%;padding:14px 20px;border:0;border-radius:12px;background:#1a3a73;color:#fff;font-weight:700;cursor:pointer">OK</button>
         </div>
     </dialog>
@@ -1059,6 +1059,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 document.getElementById('storageRequest').classList.toggle('hidden',!custom);
                 if(!custom)storageMB.value='';
                 const pay=document.getElementById('payBookingBtn'), notice=document.getElementById('customBookingNotice'), amounts=document.getElementById('onlineBookingAmounts');
+                if(!pay){const fallback=document.getElementById('submitApplicationBtn');if(fallback)fallback.querySelector('span').textContent=custom?'Request Custom Quote':'Request Payment Link';}
                 if(pay){pay.textContent='Book Order · Pay '+money(advance)+' Advance';pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
             }
             [packageChoice,productCount,requestVideo,requestAnimation,requestCustom,storageMB].forEach(el=>{el.addEventListener('input',updatePackageSummary);el.addEventListener('change',updatePackageSummary);});
@@ -1119,8 +1120,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             const successReference = document.getElementById('applicationSuccessReference');
             const successClose = document.getElementById('applicationSuccessClose');
             let continueToWhatsApp = false;
-            function showApplicationSuccess(reference, openWhatsApp) {
-                successReference.textContent='Enquiry reference: '+reference;
+            const directCheckoutAvailable=<?= $publicBooking?'true':'false' ?>;
+            const normalSubmitLabel=directCheckoutAvailable?'Ask a question':'Request Payment Link';
+            function showApplicationSuccess(reference, openWhatsApp, assistance=false) {
+                document.getElementById('applicationSuccessTitle').textContent=assistance?'Payment link requested':'Request received';
+                successReference.textContent='Request reference: '+reference;
                 continueToWhatsApp=openWhatsApp;
                 successClose.textContent=openWhatsApp?'Continue to WhatsApp':'OK';
                 if(!successDialog.open) successDialog.showModal();
@@ -1151,12 +1155,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 if (domain && !domain.includes('.')) domain += '.com';
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and agree to the privacy notice.'); return;}
                 if (domain && !supportedDomain.test(domain)) {showOrderError('Enter a valid .com, .in or .org domain, or leave it blank for a domain suggestion.'); return;}
-                const data = {package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
+                const assistance=!book&&!openWhatsApp&&!directCheckoutAvailable&&!mediaSelection();
+                const data = {booking_assistance:assistance,package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;
                 if (!book && savedPayload===fingerprint && savedReference) {
-                    showApplicationSuccess(savedReference,openWhatsApp);
+                    showApplicationSuccess(savedReference,openWhatsApp,assistance);
                     return;
                 }
                 const messageSnapshot=buildOrderMessage();
@@ -1172,17 +1177,17 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     if (!res.ok || !result.reference) throw new Error(result.error || 'Unable to save your request. Please try again.');
                     if(book && result.booking_reference){location.assign(result.payment_url || result.status_url);return;}
                     if(book){showOrderError('Request saved. Online payment is unavailable; contact support with reference '+result.reference);return;}
-                    const message = messageSnapshot + '\n*Order reference:* ' + result.reference;
+                    const message = (assistance?'*PAYMENT LINK REQUEST*\n':'') + messageSnapshot + '\n*Order reference:* ' + result.reference;
                     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
                     savedPayload=fingerprint; savedReference=result.reference; savedWhatsAppUrl=waUrl;
                     applicationReceipt.replaceChildren();
-                    const title=document.createElement('strong');title.className='block';title.textContent='Enquiry sent successfully!';
-                    const detail=document.createElement('p');detail.className='mt-1';detail.textContent='Reference: '+result.reference+'. Our team will contact you to confirm the next steps.';
+                    const title=document.createElement('strong');title.className='block';title.textContent=assistance?'Payment link requested':'Request received';
+                    const detail=document.createElement('p');detail.className='mt-1';detail.textContent='Reference: '+result.reference+(assistance?'. Our team will confirm scope and availability and arrange payment instructions. No payment taken.':'. Our team will contact you to confirm the next steps.');
                     const link=document.createElement('a');link.href=waUrl;link.textContent='Continue to WhatsApp (optional)';link.className='inline-block mt-2 underline font-bold';
                     applicationReceipt.append(title,detail,link);applicationReceipt.classList.remove('hidden');
-                    showApplicationSuccess(result.reference,openWhatsApp);
+                    showApplicationSuccess(result.reference,openWhatsApp,assistance);
                 } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');}
-                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Enquiry Only';}
+                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent=directCheckoutAvailable?normalSubmitLabel:(mediaSelection()?'Request Custom Quote':normalSubmitLabel);}
             }
 
             // Copy Order Summary Fallback
