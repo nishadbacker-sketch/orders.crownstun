@@ -1,4 +1,4 @@
-<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&$offer["known"]&&agency_public_enabled(); ?>
+<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&$offer["known"]&&agency_public_enabled(); require __DIR__."/project-showcase.php"; ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -92,7 +92,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="booking-first-v9">
+<meta name="crownstun-release" content="premium-motion-v1">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 <style>
 html{scroll-padding-top:96px}
@@ -120,6 +120,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:380px){.pricing-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="assets/premium-motion.css?v=1">
+<script defer src="assets/premium-motion.js?v=1"></script>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
 
@@ -166,7 +168,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
                         class="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-navy-gradient hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition-transform active:scale-95"
                     >
-                        <span><?= $publicBooking?"Book Order":"Start Booking" ?></span>
+                        <span><?= $publicBooking?"Book Online":"Start Booking" ?></span>
                         <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
                     </a>
                     <a id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders" style="display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;gap:6px;padding:10px 12px;border:1px solid #D49B27;border-radius:12px;background:#1A3A73;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span></a>
@@ -178,94 +180,49 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <!-- ===================================================================== -->
     <!-- 2. HERO SECTION (CRISP LIGHT NAVY & ICE-BLUE LUXURY)                  -->
     <!-- ===================================================================== -->
-    <section id="offer" class="relative hero-light-radial pt-7 pb-9 sm:pt-10 sm:pb-12 border-b border-crown-iceBorder overflow-hidden">
-        <!-- Subtle Decorative Crown Watermark -->
-        <div class="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 opacity-[0.045]">
-            <svg class="w-[540px] h-[400px] text-crown-navy" viewBox="0 0 84 68" fill="none">
-                <path d="M13 45L6 17L26 30L42 8L58 30L78 17L71 45H13Z" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                <line x1="14" y1="53" x2="70" y2="53" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                <line x1="21" y1="61" x2="63" y2="61" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-            </svg>
-        </div>
+    <section id="offer" class="premium-hero">
+ <div class="premium-hero-inner">
+  <div class="premium-intro">
+   <p class="premium-eyebrow"><span></span> WEBSITE DESIGN FOR MSMEs &amp; ORGANISATIONS</p>
+   <h1>Your business.<br>Your brand.<br><em>Your digital future.</em></h1>
+   <p class="premium-lead">Make your first impression count. We design professional websites that showcase your products, services and brand.</p>
+   <div class="premium-price">
+    <div><span><?= $offer["open"]?"Year-end offer · from":"Contact us for current pricing" ?></span><?php if($offer["open"]):?><div><del>₹9,999</del> <strong>₹4,999</strong></div><small>Basic · single page · up to 10 products</small><?php endif;?></div>
+    <?php if($offer["open"]):?><div class="premium-advance"><span>Start with</span><strong>₹2,500</strong><small>advance · balance before launch</small></div><?php endif;?>
+   </div>
+   <div class="premium-actions"><a class="premium-primary" href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"><?= $publicBooking?"Book your website":($offer["open"]?"Start booking":"Contact Crownstun") ?> <span aria-hidden="true">→</span></a><a class="premium-secondary" href="#recent-projects">Explore our work <span aria-hidden="true">↗</span></a></div>
+   <div class="premium-benefits"><span>✓ First-year hosting</span><span>✓ Eligible first-year domain</span><span>✓ Mobile-friendly design</span></div>
+   <p class="premium-terms"><?php if($offer["open"]):?>Until 31 Dec 2026 or 50 confirmed MSME bookings across all packages, whichever comes first. <?php if($offer["known"]):?><strong><?=h($offer["remaining"])?> of 50 offer slots available.</strong><?php else:?>Contact us to confirm availability.<?php endif;?><?php else:?>The year-end offer is closed or unavailable. Request a current quotation.<?php endif;?> <a href="booking-terms.php">Terms apply.</a></p>
+  </div>
+  <div class="showcase-stage" id="heroShowcase" aria-label="Selected project design previews">
+   <div class="stage-orbit" aria-hidden="true"></div><div class="stage-label"><span></span> SELECTED PROJECTS</div>
+   <div class="stage-stack">
+    <?php foreach($publicProjects as $i=>$p):?><div class="showcase-slide<?= $i===0?' is-active':'' ?>" data-slide="<?=$i?>" <?= $i===0?'':'aria-hidden="true"' ?>>
+     <div class="device-desktop"><div class="browser-chrome"><span>● ● ●</span><span><?=h(parse_url($p['url'],PHP_URL_HOST))?></span><span>↗</span></div><?php crown_preview($p);?></div>
+     <div class="device-phone"><div class="phone-notch"></div><?php crown_preview($p,true);?></div>
+    </div><?php endforeach;?>
+   </div>
+   <div class="stage-controls"><div><strong id="showcaseName"><?=h($publicProjects[0]['name'])?></strong><small id="showcaseCategory"><?=h($publicProjects[0]['category'])?></small></div><div class="stage-buttons"><button type="button" id="showcasePrev" aria-label="Previous project">‹</button><button type="button" id="showcasePause" aria-label="Pause project animation">Ⅱ</button><button type="button" id="showcaseNext" aria-label="Next project">›</button></div></div>
+   <div class="stage-dots"><?php foreach($publicProjects as $i=>$p):?><button type="button" data-project-index="<?=$i?>" aria-label="<?=h('Show '.$p['name'])?>" aria-pressed="<?= $i===0?'true':'false' ?>" data-name="<?=h($p['name'])?>" data-category="<?=h($p['category'])?>"></button><?php endforeach;?></div>
+   <p class="stage-caption">Project-inspired device previews · explore the live websites below.</p>
+  </div>
+ </div>
+</section>
+<div class="premium-trust"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure PayU payments</span><span><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Verified payment receipts</span><span><i class="fa-solid fa-check-double" aria-hidden="true"></i> Preview approval before final payment</span></div>
+<section id="recent-projects" class="premium-projects">
+ <div class="premium-container">
+  <div class="project-heading"><div><p class="premium-section-kicker">SELECTED WORK</p><h2>Real brands. <em>Distinct digital experiences.</em></h2><p>Explore Crownstun's work across food, wellness, retail and education.</p></div><div class="runway-buttons"><button id="projectPrev" type="button" aria-label="Scroll projects left">‹</button><button id="projectNext" type="button" aria-label="Scroll projects right">›</button></div></div>
+  <div class="project-runway" id="projectRunway" tabindex="0" aria-label="Selected projects, scroll horizontally">
+   <?php foreach($publicProjects as $p):?><a class="project-card" href="<?=h($p['url'])?>" target="_blank" rel="noopener noreferrer" aria-label="<?=h('Visit '.$p['name'].' website (opens in a new tab)')?>">
+    <div class="project-thumb"><div class="thumb-browser"><span>● ● ●</span><span><?=h(parse_url($p['url'],PHP_URL_HOST))?></span></div><?php crown_preview($p);?></div>
+    <div class="project-details"><div><small><?=h($p['category'])?></small><h3><?=h($p['name'])?></h3><p><?=h($p['description'])?></p></div><span class="project-arrow" aria-hidden="true">↗</span></div>
+   </a><?php endforeach;?>
+  </div>
+  <p class="project-note">Illustrative previews use project branding and selected assets; visit each live site to see its actual design. Advanced animation, video, custom portals and bespoke features require separate assessment and quotation.</p>
+  <a class="project-compare" href="#package">Compare our website packages <span aria-hidden="true">→</span></a>
+ </div>
+</section>
 
-        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <!-- Top Badge -->
-            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-crown-iceBorder shadow-sm mb-4">
-                <span class="w-2.5 h-2.5 rounded-full bg-crown-gold animate-pulse"></span>
-                <span class="text-xs sm:text-sm font-bold tracking-wide text-crown-navy uppercase">
-                    Website Packages for MSMEs, Entrepreneurs &amp; Organisations
-                </span>
-            </div>
-
-            <!-- Main Headline -->
-            <h1 class="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl lg:text-6xl tracking-tight text-crown-deep max-w-4xl mx-auto leading-[1.12]">
-                Your business deserves<br class="hidden sm:inline">
-                <span class="text-crown-lightNavy">a professional website.</span>
-            </h1>
-
-            <!-- Subtext -->
-            <p class="mt-5 text-base sm:text-xl text-crown-slate max-w-2xl mx-auto font-medium leading-relaxed">
-                We design and develop your website. Choose a package, start with a 50% advance and approve your website before final payment.
-            </p>
-
-            <!-- Light Navy Price Spotlight Card -->
-            <div class="mt-5 max-w-2xl mx-auto">
-                <div class="rounded-3xl p-[2px] bg-gradient-to-b from-crown-gold via-crown-lightNavy to-crown-navy shadow-navy-card">
-                    <div class="rounded-[22px] bg-light-navy-gradient px-5 py-5 sm:px-8 sm:py-6 relative overflow-hidden text-white">
-                        <!-- Ribbon / Free Domain Pill -->
-                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-gradient text-crown-deep font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow-md mb-4">
-                            <i class="fa-solid fa-crown text-xs"></i>
-                            <span>FREE DOMAIN FOR ONE YEAR</span>
-                        </div>
-
-                        <div class="flex flex-col items-center justify-center">
-                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold"><?= $offer["open"]?"Year-End Offer Price Starting From":"Website Packages · Contact for Current Pricing" ?></span>
-                            <div class="mt-1 flex items-baseline justify-center gap-2">
-                                <?php if($offer["open"]):?><del class="text-lg sm:text-2xl font-display font-semibold text-blue-100">₹9,999</del><?php endif;?>
-                                <span class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight"><?= $offer["open"]?"₹4,999":"₹9,999" ?><span class="text-2xl sm:text-3xl text-crown-goldLight">/-</span></span>
-                            </div>
-                            <p class="mt-2 text-xs sm:text-sm text-blue-100/90">
-                                Basic single-page website &bull; Up to 10 products &bull; Terms apply
-                            </p>
-                            <div class="mt-4 pt-3 border-t border-white/20 w-full text-center">
-                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":"Year-end offer closed" ?></p>
-                                <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026 or the first 50 confirmed MSME bookings across all packages, whichever comes first.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
-                                <?php if($offer["open"]&&$offer["known"]):?><p class="mt-3 text-white font-bold" aria-live="polite"><?=h($offer["remaining"])?> of 50 slots available</p><p class="text-xs text-blue-100"><?=h($offer["confirmed"])?> confirmed · <?=h(max(0,$offer["held"]-$offer["confirmed"]))?> reserved pending verification</p><?php elseif($offer["open"]):?><p class="mt-3 text-xs text-blue-100">Contact us to confirm remaining offer availability.</p><?php endif;?>
-                            </div>
-                        </div>
-
-                        <div class="mt-5 border-t border-white/20 pt-4"><p class="font-display text-xl sm:text-2xl font-extrabold text-white"><?= $offer["open"]?"Start your website with ₹2,500 advance":"Contact us for current pricing" ?></p><p class="text-sm text-blue-100 mt-1">Remaining balance after final preview approval, before launch.</p><p class="text-xs text-blue-100 mt-3">Responsive design · First-year hosting and eligible domain included · Clear package pricing</p></div>
-                        <!-- Primary & Secondary CTAs -->
-                        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                            <a
-                                href="#package"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gold-gradient text-crown-deep font-display font-extrabold text-sm sm:text-base shadow-gold-btn hover:scale-[1.02] active:scale-95 transition-all"
-                            >
-                                <span>Compare Packages</span>
-                                <i class="fa-solid fa-arrow-down"></i>
-                            </a>
-                            <a
-                                href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-display font-bold text-sm sm:text-base transition-all"
-                            >
-                                <i class="fa-solid fa-arrow-right text-sm"></i>
-                                <span><?= $offer["open"]?"Start My Website Booking":"Contact Crownstun" ?></span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Strategy • Implementation • Growth Pill Strip -->
-            <div class="mt-5 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm font-bold tracking-[0.2em] text-crown-navy uppercase">
-                <span>Strategy</span>
-                <span class="w-2 h-2 rounded-full bg-crown-gold"></span>
-                <span>Implementation</span>
-                <span class="w-2 h-2 rounded-full bg-crown-gold"></span>
-                <span>Growth</span>
-            </div>
-        </div>
-    </section>
 
     <!-- ===================================================================== -->
     <!-- 3. PACKAGE INCLUDES GRID (ALL 10 FEATURES ON WHITE & ICE-BLUE CARDS)  -->
@@ -317,6 +274,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
 
 <?php if(!$offer["open"]):?><div class="max-w-4xl mx-auto px-4 py-8 text-center"><h2 class="font-bold text-xl">Enquire for current pricing</h2><p class="mt-2 text-sm">The discounted booking offer is closed or unavailable. Contact Crownstun for a fresh quotation.</p><a class="inline-block mt-4 rounded-xl bg-crown-navy text-white px-6 py-3" href="https://wa.me/919072075455">Enquire on WhatsApp</a></div><?php endif;?>
+<section class="premium-journey"><div class="premium-container"><p class="premium-section-kicker">SIMPLE, TRANSPARENT PROCESS</p><h2>From idea to <em>launch.</em></h2><div class="journey-grid"><?php foreach([['01','Choose','Select your package.'],['02','Book','Pay the agreed advance.'],['03','Develop','Share your brand and content.'],['04','Approve','Review your website preview.'],['05','Launch','Pay the balance before launch.']] as $step):?><article class="journey-step"><span><?=h($step[0])?></span><h3><?=h($step[1])?></h3><p><?=h($step[2])?></p></article><?php endforeach;?></div></div></section>
 <section id="order-builder" <?= !$offer["open"]?"hidden style=\"display:none\"":"" ?> class="py-9 sm:py-12 bg-crown-ice relative border-t border-crown-iceBorder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Section Heading -->
@@ -591,45 +549,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             </div>
         </div>
     </section>
-<section class="py-12 sm:py-16 bg-crown-ice border-t border-crown-iceBorder"><div class="max-w-6xl mx-auto px-4 sm:px-6"><h2 class="text-center font-display font-extrabold text-3xl text-crown-deep mb-7">How booking works</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><?php foreach([['01','Choose your package','Select the website plan that fits your business.'],['02','Book with an advance','Enter four contact details. Pay the advance online when available, or request a secure payment link from our team.'],['03','We develop your website','Share your logo, content and domain preferences during onboarding. Approve the final preview before paying the balance.']] as $step):?><article class="bg-white border border-crown-iceBorder rounded-2xl p-6"><span class="font-bold text-crown-goldDark text-sm"><?=h($step[0])?></span><h3 class="font-display font-bold text-lg mt-2"><?=h($step[1])?></h3><p class="text-sm text-crown-slate mt-2"><?=h($step[2])?></p></article><?php endforeach;?></div></div></section>
-<section id="recent-projects" class="py-10 sm:py-14 bg-white border-t border-crown-iceBorder scroll-mt-24">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10">
-            <div class="max-w-3xl">
-                <p class="text-xs font-bold tracking-[0.25em] uppercase text-crown-goldDark">Selected work</p>
-                <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-5xl text-crown-deep leading-tight">Recent <span class="text-crown-lightNavy">Projects</span></h2>
-                <p class="mt-4 text-sm sm:text-base text-crown-slate leading-relaxed">Explore examples of Crownstun's website design and development work across food, wellness, retail and education. Visit the project websites to review their design, content and customer experience.</p>
-            </div>
-            <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="inline-flex items-center gap-2 font-semibold text-sm text-crown-navy">Start your own project <i class="fa-solid fa-arrow-right text-crown-goldDark" aria-hidden="true"></i></a>
-        </div>
-        <?php $publicProjects=[
-            ['name'=>'N BAKE','category'=>'Bakery & confectionery','url'=>'https://www.nbake.in/','logo'=>'assets/project-logos/nbake.png','crop'=>false],
-            ['name'=>'BENU’S NATURALS','category'=>'Natural products & wellness','url'=>'https://benusnaturals.com/','logo'=>'assets/project-logos/benus.png','crop'=>true],
-            ['name'=>'GHARNIC','category'=>'Food & snacks','url'=>'https://www.gharnic.com/','logo'=>'assets/project-logos/gharnic.png','crop'=>false],
-            ['name'=>'Swastha Learning Clinic','category'=>'Child development & education','url'=>'https://swasthalearning.com/','logo'=>'https://storage.googleapis.com/hostinger-agents-public-assets-prod/assets/efce85da-d7d2-48c0-a09c-e8c162251cba.png','crop'=>false]
-        ];?>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-            <?php foreach($publicProjects as $project):?>
-            <a href="<?=h($project['url'])?>" target="_blank" rel="noopener noreferrer" aria-label="<?=h('Visit '.$project['name'].' website (opens in a new tab)')?>" class="group flex flex-col items-center justify-center text-center bg-white border border-crown-iceBorder rounded-2xl px-3 py-5 sm:px-5 sm:py-6 min-w-0 hover:border-crown-gold hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-crown-navy transition-all">
-                <span class="flex items-center justify-center w-full h-[80px] sm:h-[92px] mb-3">
-                    <?php if($project['crop']):?>
-                    <span role="img" aria-label="BENU’S NATURALS — Pure Goodness Naturally" style="display:block;position:relative;overflow:hidden;width:145px;height:68px;max-width:100%;flex-shrink:0;transform:scale(.84);transform-origin:center;">
-                        <img src="<?=h($project['logo'])?>" alt="" aria-hidden="true" loading="lazy" decoding="async" style="position:absolute;display:block;width:215px;max-width:none;height:auto;left:-35px;top:-124px;" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
-                    </span>
-                    <?php else:?>
-                    <img src="<?=h($project['logo'])?>" alt="<?=h($project['name'].' logo')?>" loading="lazy" decoding="async" class="max-w-full w-auto max-h-[65px] sm:max-h-[74px] object-contain" <?php if($project['name']==='GHARNIC'):?>style="filter:brightness(0) invert(20%);"<?php endif;?> referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
-                    <?php endif;?>
-                </span>
-                <span class="font-display font-bold text-sm sm:text-base text-crown-deep leading-snug"><?=h($project['name'])?></span>
-                <span class="text-[11px] sm:text-xs mt-1 text-crown-slate leading-snug"><?=h($project['category'])?></span>
-                <span class="text-[10px] sm:text-xs mt-3 font-semibold text-crown-navy">Visit website <i class="fa-solid fa-arrow-up-right-from-square text-crown-goldDark ml-1" aria-hidden="true"></i></span>
-            </a>
-            <?php endforeach;?>
-        </div>
-        <p class="mt-7 text-xs sm:text-sm text-crown-slate leading-relaxed">These projects illustrate different scopes of work. Advanced animation, video, custom portals and other bespoke features are not automatically included in standard website packages and require separate assessment and quotation.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><a href="#package" class="rounded-xl border border-crown-iceBorder bg-crown-ice px-5 py-3 text-sm font-bold text-crown-navy">Compare packages</a><a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="rounded-xl bg-crown-navy text-white px-5 py-3 text-sm font-bold">Book your website</a></div>
-    </div>
-</section>
+
+
 <section id="website-features" class="py-10 sm:py-14 bg-white border-t border-crown-iceBorder"><div class="max-w-7xl mx-auto px-4 sm:px-6"><details class="rounded-2xl border border-crown-iceBorder p-5"><summary class="cursor-pointer font-display font-bold text-lg text-crown-navy">Explore all website features and optional upgrades</summary><div class="mt-6"><div class="rounded-2xl border border-crown-iceBorder bg-white p-4 mb-6">
                 <h3 class="font-display text-xl font-bold text-crown-deep">Custom media &amp; storage</h3>
                 <p class="mt-2 text-sm text-crown-slate leading-relaxed">Videos and animations are not included in Basic. Organisations and MSMEs may request them as optional upgrades. Custom media is assessed according to the additional hosting storage consumed and the work required; charges are quoted and approved before implementation. No fixed storage rate has been published.</p>
@@ -822,6 +743,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         🌐 www.crownstun.com
                     </a>
                     
+                    <a href="mailto:support@crownstun.com">support@crownstun.com</a><a href="https://wa.me/919072075455" target="_blank" rel="noopener noreferrer">WhatsApp +91 90720 75455</a>
                     <button
                         type="button"
                         id="openTermsBtn"
@@ -841,6 +763,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <!-- ===================================================================== -->
     <!-- FLOATING WHATSAPP QUICK-ACTION BUTTON                                 -->
     <!-- ===================================================================== -->
+    <a id="mobileBookingBar" class="mobile-booking-bar" href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"><span><?= $offer["open"]?"Website from ₹4,999":"Request a quotation" ?><small><?= $offer["open"]?"Start at ₹2,500 advance":"Talk to Crownstun" ?></small></span><b><?= $publicBooking?"Book now":($offer["open"]?"Start booking":"Enquire") ?> →</b></a>
     <a id="floatingWhatsApp" href="https://wa.me/919072075455" target="_blank" rel="noopener noreferrer" aria-label="Chat with Crownstun on WhatsApp" title="Chat on WhatsApp" class="fixed bottom-5 right-5 z-50 inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl"><i class="fa-brands fa-whatsapp text-3xl" aria-hidden="true"></i></a>
 
     <!-- ===================================================================== -->
@@ -876,7 +799,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 <li><strong class="text-crown-deep">Offer Validity:</strong> Available until 31 December 2026 (IST), or the first 50 confirmed MSME bookings across all four packages, whichever comes first. Checkout reserves capacity pending verification. Enquiries do not reserve an offer slot.</li>
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Standard hosting and an eligible domain are included for the first year. Annual hosting and domain renewals are charged separately at agreed rates. Applicable GST is included in the advertised package prices; Crownstun absorbs gateway charges.</li>
-                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
+                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the next whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
                 <li><strong class="text-crown-deep">Delivery Timeline:</strong> Delivery timeline is agreed during onboarding based on scope and receipt of brand content.</li>
                 <li><strong class="text-crown-deep">Scope of Offer:</strong> Basic includes a responsive single-page website and up to 10 products; Growth supports up to 5 pages and 20 products, Professional up to 8 pages and 35 products, and Premium up to 12 pages and 50 products. Growth and above include custom enquiry forms; Professional and Premium include advanced SEO setup. Videos and animations are excluded from Basic and may be quoted separately. Additional media storage and work are assessed before agreement. E-commerce and additional pages are not automatically included.</li>
             </ul>
