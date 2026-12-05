@@ -62,3 +62,6 @@ The homepage includes a Recent Projects section before the order form, with publ
 
 ### Compact public project logos
 Recent Projects uses compact logo-and-name links in a responsive 2-column mobile / 4-column desktop layout. Original logo files are reused from each project's public header; BENU’S NATURALS uses its existing header crop to show only the wordmark and tagline. The whole tile links to the public website in a new tab. Images are not recreated. Where local copying is unavailable, the source website's original asset URL is retained, so live image availability should be checked after deployment. Swastha uses the exact public header image URL.
+
+### Manual year-end offer control
+The December campaign is managed manually. `offer-campaign.php` contains `crown_offer_active()`; set its return value to false and deploy to close the discount. The homepage then displays regular prices and directs new customers to enquiries. Track the first 50 confirmed MSME bookings across all packages in the admin booking register, and close the offer by 31 December 2026 IST or earlier when the cap is reached. No automatic count, expiry, or agency-offer.sql migration is required; any existing campaign table may remain untouched. Existing agreed orders and payment links are not repriced. PayU activation and verification requirements remain unchanged.
