@@ -15,3 +15,6 @@ Back up the existing database, then import domain-renewals.sql once using phpMyA
 
 ## Hosting and storage
 The supplied hosting invoice is recorded as a single reference subscription. Back up the existing database and import hosting-storage.sql once to enable manual resource snapshots. No live Hostinger API access has been configured. Do not store account credentials or subscription identifiers in source code. Actual resource quotas and website-to-plan assignment must be confirmed from hPanel.
+
+## Internal agency bookings
+Back up MySQL and apply agency-orders.sql once. Existing public enquiries remain unchanged; administrator may explicitly convert an enquiry or create a manual booking. ₹2,000 advance is credited against agreed total. Verify receipts manually; no payment gateway, refunds, customer portal or automatic purchases. Test duplicate receipt reference, payment caps, advance and launch gates before use. Service master is editable reference pricing; agreed totals are entered manually. Receipt IDs are stored, printable PDFs pending.

@@ -12,3 +12,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <Files "hosting-storage.sql">
  Require all denied
 </Files>
+
+<FilesMatch "^(agency-actions\.php|agency-views\.php|agency-orders\.sql)$">
+ Require all denied
+</FilesMatch>

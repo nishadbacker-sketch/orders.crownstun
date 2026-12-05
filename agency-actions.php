@@ -1,0 +1,62 @@
+<?php
+// Loaded only through the authenticated admin controller. All money is integer paise.
+if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
+function agency_text($key,$limit,$required=true):string{
+ $v=$_POST[$key]??'';if(!is_string($v))throw new DomainException('Invalid field');$v=trim($v);if(mb_strlen($v)>$limit||($required&&$v===''))throw new DomainException('Check '.$key);return $v;
+}
+function agency_money($key):int{
+ $v=agency_text($key,15);if(!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D',$v))throw new DomainException('Enter a valid INR amount');$p=explode('.',$v);return (int)$p[0]*100+(int)str_pad($p[1]??'',2,'0');
+}
+function agency_id($key):int{$v=agency_text($key,18);if(!ctype_digit($v)||(int)$v<1)throw new DomainException('Invalid record');return (int)$v;}
+function agency_inr($p):string{return '₹'.number_format((int)$p/100,2);}
+function agency_customer_fields():array{
+ $name=agency_text('name',120);$business=agency_text('business',160);$phone=agency_text('phone',24);$email=agency_text('email',254,false);$location=agency_text('location',160,false);
+ if(!preg_match('/^[+0-9 ()-]{7,24}$/D',$phone)||strlen(preg_replace('/\D/','',$phone))<7||strlen(preg_replace('/\D/','',$phone))>15||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL)))throw new DomainException('Check phone and email');
+ return [$name,$business,$phone,$email,$location];
+}
+function agency_action(string $action):void{
+ if(empty($_SESSION['admin']))throw new DomainException('Sign in required');
+ $d=db();$d->beginTransaction();
+ try{
+ $view='bookings';
+ if($action==='customer_add'||$action==='customer_edit'){
+ $v=agency_customer_fields();if($action==='customer_add')$d->prepare('INSERT INTO agency_customers(name,business,phone,email,location) VALUES (?,?,?,?,?)')->execute($v);
+ else{$v[]=agency_id('customer_id');$d->prepare('UPDATE agency_customers SET name=?,business=?,phone=?,email=?,location=? WHERE id=?')->execute($v);} $view='customers';
+ }elseif($action==='booking_add'||$action==='enquiry_convert'){
+ $service=agency_text('service',160);$domain=agency_text('domain',253,false);$notes=agency_text('requirements',4000,false);$total=agency_money('total');if($total<200000)throw new DomainException('Order value must cover the ₹2,000 advance');
+ $enquiry=null;
+ if($action==='enquiry_convert'){
+ $q=$d->prepare('SELECT reference,owner_name,business_name,phone,email,business_location,preferred_domain,notes,status FROM website_orders WHERE id=? FOR UPDATE');$q->execute([agency_id('enquiry_id')]);$e=$q->fetch();if(!$e||$e['status']==='Cancelled')throw new DomainException('Enquiry unavailable or cancelled');
+ $enquiry=$e['reference'];$q=$d->prepare('SELECT id FROM agency_bookings WHERE enquiry_ref=?');$q->execute([$enquiry]);if($q->fetchColumn())throw new DomainException('Enquiry already converted');
+ $d->prepare('INSERT INTO agency_customers(name,business,phone,email,location) VALUES (?,?,?,?,?)')->execute([$e['owner_name'],$e['business_name'],$e['phone'],$e['email'],$e['business_location']]);$customer=(int)$d->lastInsertId();if($domain==='')$domain=$e['preferred_domain']??'';if($notes==='')$notes=$e['notes']??'';
+ }else{$customer=agency_id('customer_id');}
+ $d->prepare('INSERT INTO agency_bookings(reference,customer_id,enquiry_ref,service,domain,requirements,total_paise) VALUES (?,?,?,?,?,?,?)')->execute(['CS-B-'.strtoupper(bin2hex(random_bytes(8))),$customer,$enquiry,$service,$domain,$notes,$total]);
+ }elseif(in_array($action,['booking_edit','payment_add','stage_update'],true)){
+ $id=agency_id('booking_id');$q=$d->prepare('SELECT * FROM agency_bookings WHERE id=? FOR UPDATE');$q->execute([$id]);$b=$q->fetch();if(!$b)throw new DomainException('Booking not found');$q=$d->prepare('SELECT COALESCE(SUM(amount_paise),0) FROM agency_payments WHERE booking_id=?');$q->execute([$id]);$paid=(int)$q->fetchColumn();
+ if($action==='booking_edit'){
+ if($b['stage']==='Completed'||$b['stage']==='Cancelled')throw new DomainException('Closed booking');$total=agency_money('total');if($total<max(200000,$paid))throw new DomainException('Total cannot be below advance or receipts');
+ $d->prepare('UPDATE agency_bookings SET service=?,domain=?,requirements=?,total_paise=? WHERE id=?')->execute([agency_text('service',160),agency_text('domain',253,false),agency_text('requirements',4000,false),$total,$id]);
+ }elseif($action==='payment_add'){
+ if($b['stage']==='Cancelled'||$b['stage']==='Completed')throw new DomainException('Closed booking');$amount=agency_money('amount');if($amount<=0||$amount>(int)$b['total_paise']-$paid)throw new DomainException('Payment exceeds outstanding balance or is zero');
+ $method=agency_text('method',30);if(!in_array($method,['UPI','Bank transfer','Cash','Card','Other'],true))throw new DomainException('Invalid method');$ref=agency_text('payment_ref',160);$date=agency_text('paid_on',10);$dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone('Asia/Kolkata'));if(!$dt||$dt->format('Y-m-d')!==$date||$date>(new DateTimeImmutable('today',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d'))throw new DomainException('Invalid payment date');if(($_POST['verified']??'')!=='1')throw new DomainException('Verify actual receipt first');
+ $d->prepare('INSERT INTO agency_payments(booking_id,receipt,amount_paise,method,payment_ref,paid_on) VALUES (?,?,?,?,?,?)')->execute([$id,'CS-R-'.strtoupper(bin2hex(random_bytes(8))),$amount,$method,$ref,$date]);
+ if($b['stage']==='Awaiting advance'&&$paid+$amount>=200000)$d->prepare("UPDATE agency_bookings SET stage='Advance verified' WHERE id=?")->execute([$id]);
+ }else{
+ $stage=agency_text('stage',40);$stages=['Awaiting advance','Advance verified','Domain purchased','Content collected','Development','Customer review','Ready for launch','Launched','Completed','Cancelled'];if(!in_array($stage,$stages,true))throw new DomainException('Invalid stage');
+ if(in_array($b['stage'],['Cancelled','Completed'],true))throw new DomainException('Closed booking');
+ if($stage==='Cancelled'&&$paid>0)throw new DomainException('Paid bookings require manual refund reconciliation before cancellation');
+ if(!in_array($stage,['Awaiting advance','Cancelled'],true)&&$paid<200000)throw new DomainException('Verify ₹2,000 before advancing');
+ if(in_array($stage,['Launched','Completed'],true)&&$paid<(int)$b['total_paise'])throw new DomainException('Collect balance before launch');
+ if($stage!=='Cancelled'&&array_search($stage,$stages,true)!==array_search($b['stage'],$stages,true)+1)throw new DomainException('Move through one stage at a time');
+ $d->prepare('UPDATE agency_bookings SET stage=? WHERE id=?')->execute([$stage,$id]);
+ }
+ }elseif($action==='service_add'||$action==='service_edit'){
+ $name=agency_text('service_name',160);$price=agency_text('price',15,false)===''?null:agency_money('price');
+ if($action==='service_add')$d->prepare('INSERT INTO agency_services(name,price_paise) VALUES (?,?)')->execute([$name,$price]);else $d->prepare('UPDATE agency_services SET name=?,price_paise=?,active=? WHERE id=?')->execute([$name,$price,($_POST['active']??'')==='1'?1:0,agency_id('service_id')]);$view='services';
+ }else throw new DomainException('Unknown action');
+ $d->commit();$_SESSION['agency_notice']='Record saved.';header('Location: admin.php#'.$view);exit;
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+}
+function agency_read():array{
+ $d=db();$customers=$d->query('SELECT * FROM agency_customers ORDER BY id DESC')->fetchAll();$services=$d->query('SELECT * FROM agency_services ORDER BY id')->fetchAll();$bookings=$d->query('SELECT b.*,c.name,c.business,c.phone,c.email,COALESCE(p.paid,0) AS paid FROM agency_bookings b JOIN agency_customers c ON c.id=b.customer_id LEFT JOIN (SELECT booking_id,SUM(amount_paise) paid FROM agency_payments GROUP BY booking_id) p ON p.booking_id=b.id ORDER BY b.id DESC')->fetchAll();$payments=$d->query('SELECT p.*,b.reference FROM agency_payments p JOIN agency_bookings b ON b.id=p.booking_id ORDER BY p.id DESC')->fetchAll();return compact('customers','services','bookings','payments');
+}
