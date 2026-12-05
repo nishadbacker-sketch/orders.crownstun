@@ -157,16 +157,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
                     <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
                     <a href="#recent-projects" class="hover:text-crown-lightNavy transition-colors">Recent Projects</a>
-                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="hover:text-crown-lightNavy transition-colors">Book Online</a>
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="hover:text-crown-lightNavy transition-colors"><?= $publicBooking?"Book Online":"Enquire" ?></a>
                 </nav>
 
                 <!-- Header actions including private administrator login -->
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                     <a
-                        href="#order-builder"
+                        href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
                         class="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-navy-gradient hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition-transform active:scale-95"
                     >
-                        <span>Book Order</span>
+                        <span><?= $publicBooking?"Book Order":"Enquire" ?></span>
                         <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
                     </a>
                     <a id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders" style="display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;gap:6px;padding:10px 12px;border:1px solid #D49B27;border-radius:12px;background:#1A3A73;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span></a>
@@ -229,8 +229,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             </p>
                             <div class="mt-4 pt-3 border-t border-white/20 w-full text-center">
                                 <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":(crown_offer_expired()?"Year-end offer ended":($offer["known"]?"Offer capacity currently fully reserved":"Offer availability temporarily unavailable")) ?></p>
-                                <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026 or 50 confirmed MSME bookings, whichever comes first.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
-                                <?php if($offer["known"]&&!crown_offer_expired()):?><p class="mt-3 text-white font-bold" aria-live="polite"><?=h($offer["remaining"])?> of 50 slots available</p><p class="text-xs text-blue-100"><?=h($offer["confirmed"])?> payment-verified · <?=h(max(0,$offer["held"]-$offer["confirmed"]))?> awaiting payment verification</p><?php endif;?>
+                                <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026, subject to remaining offer capacity.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
+                                <?php if($offer["known"]&&!crown_offer_expired()):?><p class="mt-3 text-white font-bold" aria-live="polite"><?=h($offer["remaining"])?> of 50 slots available</p><p class="text-xs text-blue-100"><?=h($offer["confirmed"])?> payment-verified · <?=h(max(0,$offer["held"]-$offer["confirmed"]))?> reserved or under review</p><?php endif;?>
                             </div>
                         </div>
 
@@ -245,11 +245,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 <i class="fa-solid fa-arrow-down"></i>
                             </a>
                             <a
-                                href="#order-builder"
+                                href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-display font-bold text-sm sm:text-base transition-all"
                             >
                                 <i class="fa-solid fa-arrow-right text-sm"></i>
-                                <span>Book My Website Now</span>
+                                <span><?= $publicBooking?"Book My Website Now":"Enquire About Your Website" ?></span>
                             </a>
                         </div>
                     </div>
@@ -290,7 +290,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <h3 class="pricing-name"><?=h($plan['label'])?></h3>
                     <div class="pricing-price-row"><div class="pricing-amount">₹<?=h(number_format($offer["open"]?$plan["price"]:$plan["regular_price"]))?></div><?php if($offer["open"]):?><del class="pricing-original" aria-label="Regular price">₹<?=h(number_format($plan['regular_price']))?></del><?php endif;?></div>
                     <?php if($offer["open"]):?><p class="pricing-savings">Offer price · Save ₹<?=h(number_format($plan['regular_price']-$plan['price']))?></p>
-                    <p class="pricing-validity">Until 31 Dec 2026 · First 50 confirmed MSME bookings, whichever comes first.</p><?php else:?><p class="pricing-validity">Regular price · Enquire for availability</p><?php endif;?>
+                    <p class="pricing-validity">Until 31 Dec 2026 · Limited to 50 offer bookings.</p><?php else:?><p class="pricing-validity">Regular price · Enquire for availability</p><?php endif;?>
                     <p class="pricing-desc"><?=h($plan['description'])?></p>
                     <ul class="pricing-features">
                         <li><?=h($plan['scope'])?></li>
@@ -449,7 +449,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-5xl text-crown-deep leading-tight">Recent <span class="text-crown-lightNavy">Projects</span></h2>
                 <p class="mt-4 text-sm sm:text-base text-crown-slate leading-relaxed">Explore examples of Crownstun's website design and development work across food, wellness, retail and education. Visit the project websites to review their design, content and customer experience.</p>
             </div>
-            <a href="#order-builder" class="inline-flex items-center gap-2 font-semibold text-sm text-crown-navy">Start your own project <i class="fa-solid fa-arrow-right text-crown-goldDark" aria-hidden="true"></i></a>
+            <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="inline-flex items-center gap-2 font-semibold text-sm text-crown-navy">Start your own project <i class="fa-solid fa-arrow-right text-crown-goldDark" aria-hidden="true"></i></a>
         </div>
         <?php $publicProjects=[
             ['name'=>'N BAKE','category'=>'Bakery & confectionery','url'=>'https://www.nbake.in/','logo'=>'assets/project-logos/nbake.png','crop'=>false],
@@ -476,7 +476,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             <?php endforeach;?>
         </div>
         <p class="mt-7 text-xs sm:text-sm text-crown-slate leading-relaxed">These projects illustrate different scopes of work. Advanced animation, video, custom portals and other bespoke features are not automatically included in standard website packages and require separate assessment and quotation.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><a href="#package" class="rounded-xl border border-crown-iceBorder bg-crown-ice px-5 py-3 text-sm font-bold text-crown-navy">Compare packages</a><a href="#order-builder" class="rounded-xl bg-crown-navy text-white px-5 py-3 text-sm font-bold">Book your website</a></div>
+        <div class="mt-8 flex flex-wrap gap-3"><a href="#package" class="rounded-xl border border-crown-iceBorder bg-crown-ice px-5 py-3 text-sm font-bold text-crown-navy">Compare packages</a><a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="rounded-xl bg-crown-navy text-white px-5 py-3 text-sm font-bold">Book your website</a></div>
     </div>
 </section>
 
@@ -826,7 +826,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <a href="https://www.crownstun.com" target="_blank" rel="noopener noreferrer" class="text-crown-deep hover:text-crown-lightNavy font-bold transition">
                         🌐 www.crownstun.com
                     </a>
-                    <a href="#order-builder" class="font-semibold text-crown-navy hover:text-emerald-700 transition">
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="font-semibold text-crown-navy hover:text-emerald-700 transition">
                         <i class="fa-brands fa-whatsapp text-emerald-600 mr-1.5"></i>Order Helpline: +91 90720 75455
                     </a>
                     <button
@@ -849,12 +849,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <!-- FLOATING WHATSAPP QUICK-ACTION BUTTON                                 -->
     <!-- ===================================================================== -->
     <a
-        href="#order-builder"
+        href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
         aria-label="Book your website"
         class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-gold-gradient text-crown-deep font-display font-extrabold px-4 py-3.5 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
     >
         <i class="fa-solid fa-calendar-check text-lg"></i>
-        <span class="text-sm">Book Now</span>
+        <span class="text-sm"><?= $publicBooking?"Book Now":"Enquire" ?></span>
     </a>
 
     <!-- ===================================================================== -->
