@@ -450,7 +450,7 @@
                     Book Your Website in <span class="text-crown-lightNavy">60 Seconds</span>
                 </h2>
                 <p class="mt-3 text-crown-slate text-sm sm:text-base">
-                    Choose your package and enter your business details. Pay the advance to book, or send an enquiry without payment. You can also contact CROWNSTUN on WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
+                    Choose your package, enter your business details and book your order directly by paying the advance. Enquiries are optional. You can also contact CROWNSTUN on WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
                 </p>
             </div>
 
@@ -621,9 +621,9 @@
                             ></textarea>
                         </div>
                     <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
-<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Pay Advance ₹2,500</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php endif;?>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Order · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
-                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl bg-crown-navy hover:bg-crown-lightNavy text-white font-display font-bold text-base shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Send Enquiry</span></button>
+                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl border border-crown-iceBorder bg-white hover:bg-crown-ice text-crown-navy font-display font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enquiry Only</span></button>
                         <p class="text-xs text-center text-crown-slate">Enquiries are free and do not confirm a paid booking.</p>
                         <div id="applicationReceipt" role="status" aria-live="polite" class="hidden rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-sm text-emerald-800"></div>
 </form>
@@ -1013,7 +1013,7 @@
                 document.getElementById('storageRequest').classList.toggle('hidden',!custom);
                 if(!custom)storageMB.value='';
                 const pay=document.getElementById('payBookingBtn'), notice=document.getElementById('customBookingNotice'), amounts=document.getElementById('onlineBookingAmounts');
-                if(pay){pay.textContent='Pay Advance '+money(advance);pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
+                if(pay){pay.textContent='Book Order · Pay '+money(advance)+' Advance';pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
             }
             [packageChoice,productCount,requestVideo,requestAnimation,requestCustom,storageMB].forEach(el=>{el.addEventListener('input',updatePackageSummary);el.addEventListener('change',updatePackageSummary);});
             document.querySelectorAll('.package-select').forEach(el=>el.addEventListener('click',()=>{packageChoice.value=el.dataset.package;updatePackageSummary();}));
@@ -1135,7 +1135,7 @@
                     applicationReceipt.append(title,detail,link);applicationReceipt.classList.remove('hidden');
                     showApplicationSuccess(result.reference,openWhatsApp);
                 } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');}
-                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Send Enquiry';}
+                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Enquiry Only';}
             }
 
             // Copy Order Summary Fallback
