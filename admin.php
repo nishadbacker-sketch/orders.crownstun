@@ -31,7 +31,7 @@ $mainPortfolio=[];$subPortfolio=[];
 foreach($portfolio as $i=>$p){$host=strtolower((string)parse_url($p['url'],PHP_URL_HOST));$host=preg_replace('/^www\./','',$host);$isSub=false;foreach(array_keys($renewalDomains) as $parent){if(str_ends_with($host,'.'.$parent)){$isSub=true;break;}}if($isSub)$subPortfolio[$i]=$p;else $mainPortfolio[$i]=$p;}
 if($logged){
  $_SESSION['admin_at']=time();
- $agencyNotice=$_SESSION['agency_notice']??'';unset($_SESSION['agency_notice']);try{$agency=agency_read();$agencyReady=true;}catch(Throwable $e){$agencyError='Apply agency-orders.sql to enable customers, bookings and payments.';}
+ $agencyNotice=$_SESSION['agency_notice']??'';unset($_SESSION['agency_notice']);try{$cleaned=agency_cleanup_known_tests();if($cleaned>0)$agencyNotice=trim($agencyNotice.' '.$cleaned.' historical test booking(s) excluded from commercial totals. Receipts retained.');}catch(Throwable $e){$agencyNotice=trim($agencyNotice.' Automatic test cleanup unavailable. Use the authenticated test cleanup control or ask the database administrator to apply the migration.');}try{$agency=agency_read();$agencyReady=true;}catch(Throwable $e){$agencyError='Apply agency-orders.sql to enable customers, bookings and payments.';}
  foreach($portfolio as $p){foreach($p['work'] as $w){if($w[0]==='Website creation'&&in_array($w[1],['Implemented','Live verified','Existing website'],true))$createdSites++;if($w[0]==='Domain / hosting'&&$w[1]==='Live verified')$verifiedSites++;}}
  try{$storage=db()->query('SELECT * FROM agency_hosting_snapshots ORDER BY id DESC LIMIT 1')->fetch()?:null;$storageReady=true;}catch(Throwable $e){$storageError='Apply hosting-storage.sql in the existing MySQL database to enable saved resource snapshots.';}
  $renewals=$renewalSeeds;

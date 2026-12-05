@@ -85,6 +85,40 @@ function agency_action(string $action):void{
  $d->commit();$_SESSION['agency_notice']='Record saved.';header('Location: admin.php#'.$view);exit;
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
 }
+// One-time reporting-only cleanup for the two owner-authorized historical tests.
+function agency_cleanup_known_tests():int{
+ if(empty($_SESSION['admin']))throw new DomainException('Sign in required');
+ $d=db();
+ $targets=[
+  'ca752a44e1a97723e6acf69935456c48f54b2c02e41eb178e1a3f31f873df020'=>[10000,5000],
+  '0c6ff45dd08d6546dd64e4e2590b059f7b61ac74049767b7614e55bbeebada9e'=>[1000,500]
+ ];
+ // Only the exact historical booking reference hashes and amounts may match.
+ $q=$d->prepare("SELECT id,reference,total_paise FROM agency_bookings WHERE SHA2(reference,256) IN (?,?)");
+ $q->execute(array_keys($targets));$matches=$q->fetchAll();$q->closeCursor();
+ if(!$matches)return 0;
+ try{$d->query('SELECT booking_id FROM agency_test_bookings LIMIT 0');}
+ catch(PDOException $e){if($e->getCode()!=='42S02')throw $e;$d->exec("CREATE TABLE IF NOT EXISTS agency_test_bookings (booking_id BIGINT UNSIGNED PRIMARY KEY, marked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (booking_id) REFERENCES agency_bookings(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");}
+ $d->beginTransaction();
+ try{
+  $lookup=$d->prepare('SELECT reference,total_paise FROM agency_bookings WHERE id=? FOR UPDATE');
+  $paid=$d->prepare('SELECT COALESCE(SUM(amount_paise),0) FROM agency_payments WHERE booking_id=?');
+  $exists=$d->prepare('SELECT booking_id FROM agency_test_bookings WHERE booking_id=?');
+  $mark=$d->prepare('INSERT INTO agency_test_bookings(booking_id) VALUES (?)');
+  $count=0;
+  foreach($matches as $row){
+   $id=(int)$row['id'];$lookup->execute([$id]);$current=$lookup->fetch();$lookup->closeCursor();
+   if(!$current)continue;
+   $expected=$targets[hash('sha256',$current['reference'])]??null;
+   if(!$expected||(int)$current['total_paise']!==$expected[0])continue;
+   $paid->execute([$id]);$amount=(int)$paid->fetchColumn();$paid->closeCursor();
+   if($amount!==$expected[1])continue;
+   $exists->execute([$id]);$marked=$exists->fetchColumn();$exists->closeCursor();if($marked)continue;
+   $mark->execute([$id]);$count++;
+  }
+  $d->commit();return $count;
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+}
 function agency_read():array{
  $d=db();$customers=$d->query('SELECT * FROM agency_customers ORDER BY id DESC')->fetchAll();$services=$d->query('SELECT * FROM agency_services ORDER BY id')->fetchAll();$bookings=$d->query('SELECT b.*,c.name,c.business,c.phone,c.email,COALESCE(p.paid,0) AS paid FROM agency_bookings b JOIN agency_customers c ON c.id=b.customer_id LEFT JOIN (SELECT booking_id,SUM(amount_paise) paid FROM agency_payments GROUP BY booking_id) p ON p.booking_id=b.id ORDER BY b.id DESC')->fetchAll();$payments=$d->query('SELECT p.*,b.reference FROM agency_payments p JOIN agency_bookings b ON b.id=p.booking_id ORDER BY p.id DESC')->fetchAll();$testIds=[];try{$testIds=array_fill_keys($d->query('SELECT booking_id FROM agency_test_bookings')->fetchAll(PDO::FETCH_COLUMN),true);}catch(PDOException $e){if($e->getCode()!=='42S02')throw $e;}foreach($bookings as &$booking){$booking['is_test']=isset($testIds[$booking['id']]);}unset($booking);return compact('customers','services','bookings','payments');
 }
