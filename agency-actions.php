@@ -43,7 +43,7 @@ function agency_action(string $action):void{
  }elseif($action==='payment_add'){
  if($b['stage']==='Cancelled'||$b['stage']==='Completed')throw new DomainException('Closed booking');$amount=agency_money('amount');if($amount<=0||$amount>(int)$b['total_paise']-$paid)throw new DomainException('Payment exceeds outstanding balance or is zero');
  $method=agency_text('method',30);if(!in_array($method,['UPI','Bank transfer','Cash','Card','Other'],true))throw new DomainException('Invalid method');$ref=agency_text('payment_ref',160);$date=agency_text('paid_on',10);$dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone('Asia/Kolkata'));if(!$dt||$dt->format('Y-m-d')!==$date||$date>(new DateTimeImmutable('today',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d'))throw new DomainException('Invalid payment date');if(($_POST['verified']??'')!=='1')throw new DomainException('Verify actual receipt first');
- $d->prepare('INSERT INTO agency_payments(booking_id,receipt,amount_paise,method,payment_ref,paid_on) VALUES (?,?,?,?,?,?)')->execute([$id,'CS-R-'.strtoupper(bin2hex(random_bytes(8))),$amount,$method,$ref,$date]);
+ $receipt='CS-R-'.strtoupper(bin2hex(random_bytes(8)));$d->prepare('INSERT INTO agency_payments(booking_id,receipt,amount_paise,method,payment_ref,paid_on) VALUES (?,?,?,?,?,?)')->execute([$id,$receipt,$amount,$method,$ref,$date]);try{crown_queue_receipt($d,$id,$receipt,$amount,$method,$ref,$date,$paid+$amount);}catch(PDOException $e){if($e->getCode()!=='42S02')throw $e;}
  if($b['stage']==='Awaiting advance'&&$paid+$amount>=(int)$b['advance_paise'])$d->prepare("UPDATE agency_bookings SET stage='Advance verified' WHERE id=?")->execute([$id]);
  }else{
  $stage=agency_text('stage',40);$stages=['Awaiting advance','Advance verified','Domain purchased','Content collected','Development','Customer review','Ready for launch','Launched','Completed','Cancelled'];if(!in_array($stage,$stages,true))throw new DomainException('Invalid stage');
@@ -54,6 +54,12 @@ function agency_action(string $action):void{
  if($stage!=='Cancelled'&&array_search($stage,$stages,true)!==array_search($b['stage'],$stages,true)+1)throw new DomainException('Move through one stage at a time');
  $d->prepare('UPDATE agency_bookings SET stage=? WHERE id=?')->execute([$stage,$id]);
  }
+  }elseif($action==='expense_add'){
+ $id=agency_id('booking_id');$q=$d->prepare('SELECT id FROM agency_bookings WHERE id=? FOR UPDATE');$q->execute([$id]);if(!$q->fetchColumn())throw new DomainException('Booking unavailable.');
+ $category=agency_text('expense_category',40);if(!in_array($category,['Domain registration','Hosting allocation','Gateway fee','Development','Design','Other'],true))throw new DomainException('Invalid expense category.');
+ $amount=agency_money('expense_amount');if($amount<=0)throw new DomainException('Expense must be greater than zero.');
+ $date=agency_text('expense_date',10);$dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date,new DateTimeZone('Asia/Kolkata'));if(!$dt||$dt->format('Y-m-d')!==$date||$date>(new DateTimeImmutable('today',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d'))throw new DomainException('Invalid expense date.');
+ $d->prepare('INSERT INTO agency_project_expenses(booking_id,category,amount_paise,expense_ref,note,expense_date) VALUES (?,?,?,?,?,?)')->execute([$id,$category,$amount,agency_text('expense_ref',160),agency_text('expense_note',300,false),$date]);
  }elseif($action==='service_add'||$action==='service_edit'){
  $name=agency_text('service_name',160);$price=agency_text('price',15,false)===''?null:agency_money('price');
  if($action==='service_add')$d->prepare('INSERT INTO agency_services(name,price_paise) VALUES (?,?)')->execute([$name,$price]);else $d->prepare('UPDATE agency_services SET name=?,price_paise=?,active=? WHERE id=?')->execute([$name,$price,($_POST['active']??'')==='1'?1:0,agency_id('service_id')]);$view='services';

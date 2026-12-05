@@ -14,5 +14,8 @@ try{
  $d->prepare('INSERT INTO agency_payu_poll(link_id,checked_at,result) VALUES (?,UTC_TIMESTAMP(),?) ON DUPLICATE KEY UPDATE checked_at=VALUES(checked_at),result=VALUES(result)')->execute([$row['id'],$result]);
  echo 'Link '.$row['id'].': '.$result."\n";
  }
+ if(($c['auto_balance']??false)===true&&$c['mode']==='live'){
+ $q=$d->query("SELECT b.id FROM agency_bookings b JOIN (SELECT booking_id,SUM(amount_paise) paid FROM agency_payments GROUP BY booking_id) p ON p.booking_id=b.id WHERE b.stage='Ready for launch' AND p.paid>=b.advance_paise AND p.paid<b.total_paise AND MOD(b.total_paise-p.paid,100)=0 AND NOT EXISTS(SELECT 1 FROM agency_payu_links l WHERE l.booking_id=b.id AND (l.purpose='balance' OR l.state<>'verified')) ORDER BY b.id LIMIT 3");foreach($q->fetchAll() as $b){try{agency_payu_process((int)$b['id'],'balance','create');echo 'Balance link prepared for booking '.$b['id']."\n";}catch(Throwable $e){echo 'Balance link needs review for booking '.$b['id']."\n";}}
+ }
  }finally{flock($lock,LOCK_UN);fclose($lock);}
 }catch(Throwable $e){fwrite(STDERR,"Scheduled reconciliation unavailable; check configuration and migrations.\n");exit(1);}

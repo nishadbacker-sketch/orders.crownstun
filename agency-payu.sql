@@ -35,3 +35,16 @@ CREATE TABLE IF NOT EXISTS agency_mail_outbox (
  accepted_at DATETIME NULL,
  FOREIGN KEY(booking_id) REFERENCES agency_bookings(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS agency_project_expenses (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ category VARCHAR(40) NOT NULL,
+ amount_paise BIGINT UNSIGNED NOT NULL,
+ expense_ref VARCHAR(160) NOT NULL,
+ note VARCHAR(300) NOT NULL DEFAULT '',
+ expense_date DATE NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY one_expense(booking_id,expense_ref),
+ FOREIGN KEY(booking_id) REFERENCES agency_bookings(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
