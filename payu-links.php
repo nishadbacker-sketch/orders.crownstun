@@ -24,6 +24,12 @@ function agency_payu_url($url):bool{
 function agency_payu_match(array $remote,array $local):void{
  if(($remote['invoiceNumber']??null)!==$local['invoice_no']||agency_payu_paise($remote['totalAmount']??null)!==(int)$local['amount_paise']||($remote['isPartialPaymentAllowed']??null)!==false)throw new DomainException('Link identity or amount mismatch. Review PayU dashboard.');
 }
+function agency_payu_status_url(string $invoice):string{
+ if(!preg_match('/^CS[A-F0-9]{20}$/D',$invoice)||strlen(config()['rate_secret'])<32)throw new DomainException('Payment status URL unavailable.');
+ $expiry=(string)(time()+30*86400);
+ $sig=hash_hmac('sha256','crownstun-payment-status-v1|'.$invoice.'|'.$expiry,config()['rate_secret']);
+ return 'https://orders.crownstun.com/booking-status.php?'.http_build_query(['invoice'=>$invoice,'expires'=>$expiry,'sig'=>$sig],'','&',PHP_QUERY_RFC3986);
+}
 function agency_payu_action(string $action):void{
  if(empty($_SESSION['admin']))throw new DomainException('Sign in required.');
  $id=agency_id('booking_id');$purpose=agency_text('purpose',7);
@@ -59,7 +65,8 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  if($new){
  $phone=preg_replace('/\D/','',$b['phone']);if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $customer=['name'=>$b['name']];if(filter_var($b['email'],FILTER_VALIDATE_EMAIL))$customer['email']=$b['email'];if(preg_match('/^[0-9]{10}$/D',$phone))$customer['phone']=$phone;
- $remote=agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$l['invoice_no'],'description'=>'Crownstun website '.$purpose.' '.$b['reference'],'subAmount'=>intdiv((int)$l['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>'https://orders.crownstun.com/booking-status.php','failureURL'=>'https://orders.crownstun.com/booking-status.php','customer'=>$customer]);
+ $returnUrl=agency_payu_status_url($l['invoice_no']);
+ $remote=agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$l['invoice_no'],'description'=>'Crownstun website '.$purpose.' '.$b['reference'],'subAmount'=>intdiv((int)$l['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$returnUrl,'failureURL'=>$returnUrl,'customer'=>$customer]);
  }else{$remote=agency_payu_api($c,$path);}
  agency_payu_match($remote,$l);
  $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('Unexpected checkout URL. Confirm in PayU dashboard.');
