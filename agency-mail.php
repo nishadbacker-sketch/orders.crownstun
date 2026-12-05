@@ -31,7 +31,12 @@ function crown_outbox_run():void{
  }
  if($status!=='obsolete'){crown_smtp_deliver($c,$row['recipient'],$subject,$body,$pdf,'crownstun-'.$row['id'].'@crownstun.com');$status='accepted';}
  }catch(Throwable $e){$status='review';}
- $d->prepare('UPDATE agency_mail_outbox SET status=?,accepted_at=IF(?="accepted",UTC_TIMESTAMP(),NULL) WHERE id=?')->execute([$status,$status,$row['id']]);
+ // Avoid SQL-mode-dependent double quoted literals. Never automatically retry an uncertain send.
+ $sql=$status==='accepted'
+  ? "UPDATE agency_mail_outbox SET status=?,accepted_at=UTC_TIMESTAMP() WHERE id=? AND status='sending'"
+  : "UPDATE agency_mail_outbox SET status=?,accepted_at=NULL WHERE id=? AND status='sending'";
+ try{$d->prepare($sql)->execute([$status,$row['id']]);}
+ catch(Throwable $e){echo 'Mail event '.$row['id'].': final status could not be saved; review before retrying.'."\n";throw $e;}
  echo 'Mail event '.$row['id'].': '.$status."\n";
  }
 }
