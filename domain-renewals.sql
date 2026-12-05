@@ -18,3 +18,8 @@ UPDATE website_domain_renewals SET expiry_date='2027-11-23' WHERE domain='swasth
 INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES ('nbake.in','2029-08-30','Wix');
 UPDATE website_domain_renewals SET registrar='Wix' WHERE domain='nbake.in' AND registrar='';
 UPDATE website_domain_renewals SET expiry_date='2029-08-30' WHERE domain='nbake.in' AND expiry_date IS NULL;
+
+-- GoDaddy cancellation date supplied by owner; provisional reminder, verify actual expiry with registrar.
+INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES ('shopexme.com','2029-08-13','GoDaddy');
+UPDATE website_domain_renewals SET registrar='GoDaddy' WHERE domain='shopexme.com' AND registrar='';
+UPDATE website_domain_renewals SET expiry_date='2029-08-13' WHERE domain='shopexme.com' AND expiry_date IS NULL;
