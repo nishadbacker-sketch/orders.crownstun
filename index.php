@@ -171,6 +171,8 @@
                 </span>
             </div>
 
+            <div class="mx-auto mb-6 max-w-xl rounded-2xl border border-crown-iceBorder bg-white px-5 py-3 text-crown-navy shadow-sm"><p class="font-display font-bold text-base sm:text-lg">Exclusive year-end offer · First 50 MSMEs only</p><p class="mt-1 text-xs sm:text-sm text-crown-slate">Valid until 31 December 2026 or until the first 50 MSME bookings are confirmed, whichever comes first.</p></div>
+
             <!-- Main Headline -->
             <h1 class="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-crown-deep max-w-4xl mx-auto leading-[1.12]">
                 YOUR BUSINESS <br class="hidden sm:inline">
@@ -842,6 +844,7 @@
             </div>
 
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
+                <li><strong class="text-crown-deep">Offer Validity:</strong> Available to the first 50 MSMEs with confirmed bookings, until 31 December 2026 (IST), whichever comes first. Enquiries alone do not reserve an offer slot.</li>
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
                 <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
