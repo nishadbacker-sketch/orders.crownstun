@@ -228,9 +228,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 Basic single-page website &bull; Up to 10 products &bull; Terms apply
                             </p>
                             <div class="mt-4 pt-3 border-t border-white/20 w-full text-center">
-                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":(crown_offer_expired()?"Year-end offer ended":($offer["known"]?"Offer capacity currently fully reserved":"Offer availability temporarily unavailable")) ?></p>
-                                <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026, subject to remaining offer capacity.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
-                                <?php if($offer["known"]&&!crown_offer_expired()):?><p class="mt-3 text-white font-bold" aria-live="polite"><?=h($offer["remaining"])?> of 50 slots available</p><p class="text-xs text-blue-100"><?=h($offer["confirmed"])?> payment-verified · <?=h(max(0,$offer["held"]-$offer["confirmed"]))?> reserved or under review</p><?php endif;?>
+                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":"Year-end offer ended" ?></p>
+                                <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026 or the first 50 confirmed MSME bookings across all packages, whichever comes first.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
                             </div>
                         </div>
 
@@ -290,7 +289,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <h3 class="pricing-name"><?=h($plan['label'])?></h3>
                     <div class="pricing-price-row"><div class="pricing-amount">₹<?=h(number_format($offer["open"]?$plan["price"]:$plan["regular_price"]))?></div><?php if($offer["open"]):?><del class="pricing-original" aria-label="Regular price">₹<?=h(number_format($plan['regular_price']))?></del><?php endif;?></div>
                     <?php if($offer["open"]):?><p class="pricing-savings">Offer price · Save ₹<?=h(number_format($plan['regular_price']-$plan['price']))?></p>
-                    <p class="pricing-validity">Until 31 Dec 2026 · Limited to 50 offer bookings.</p><?php else:?><p class="pricing-validity">Regular price · Enquire for availability</p><?php endif;?>
+                    <p class="pricing-validity">Until 31 Dec 2026 · First 50 MSMEs across all packages.</p><?php else:?><p class="pricing-validity">Regular price · Enquire for availability</p><?php endif;?>
                     <p class="pricing-desc"><?=h($plan['description'])?></p>
                     <ul class="pricing-features">
                         <li><?=h($plan['scope'])?></li>
@@ -887,7 +886,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             </div>
 
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
-                <li><strong class="text-crown-deep">Offer Validity:</strong> Available until 31 December 2026 (IST), subject to a maximum of 50 offer bookings. Checkout reserves capacity pending verification; enquiries do not reserve a slot. Unpaid reservations require review before release.</li>
+                <li><strong class="text-crown-deep">Offer Validity:</strong> Available until 31 December 2026 (IST), or the first 50 confirmed MSME bookings across all four packages, whichever comes first. Crownstun monitors availability manually. Enquiries do not reserve an offer slot.</li>
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
                 <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
