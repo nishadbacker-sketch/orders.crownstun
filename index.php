@@ -411,25 +411,27 @@
             <a href="#order-builder" class="inline-flex items-center gap-2 font-semibold text-sm text-crown-navy">Start your own project <i class="fa-solid fa-arrow-right text-crown-goldDark" aria-hidden="true"></i></a>
         </div>
         <?php $publicProjects=[
-            ['name'=>'N BAKE','category'=>'Bakery & confectionery','url'=>'https://www.nbake.in/','domain'=>'nbake.in','icon'=>'fa-cake-candles','description'=>'A rose-gold bakery catalogue showcasing cake collections, occasions and custom product animations.','features'=>'Product catalogue · Custom visual experience'],
-            ['name'=>'BENU’S NATURALS','category'=>'Natural products & wellness','url'=>'https://benusnaturals.com/','domain'=>'benusnaturals.com','icon'=>'fa-leaf','description'=>'A branded product website presenting natural skincare, personal care and food collections.','features'=>'Brand identity · Product collections'],
-            ['name'=>'GHARNIC','category'=>'Food & snacks','url'=>'https://www.gharnic.com/','domain'=>'gharnic.com','icon'=>'fa-bag-shopping','description'=>'A product-focused website for chips, traditional snacks and convenient food products.','features'=>'Product presentation · Brand website'],
-            ['name'=>'Swastha Learning Clinic','category'=>'Child development & education','url'=>'https://swasthalearning.com/','domain'=>'swasthalearning.com','icon'=>'fa-graduation-cap','description'=>'A service-focused website presenting the clinic, its learning and developmental support services, and assessment access.','features'=>'Service website · Assessment integration']
+            ['name'=>'N BAKE','category'=>'Bakery & confectionery','url'=>'https://www.nbake.in/','logo'=>'assets/project-logos/nbake.png','crop'=>false],
+            ['name'=>'BENU’S NATURALS','category'=>'Natural products & wellness','url'=>'https://benusnaturals.com/','logo'=>'assets/project-logos/benus.png','crop'=>true],
+            ['name'=>'GHARNIC','category'=>'Food & snacks','url'=>'https://www.gharnic.com/','logo'=>'assets/project-logos/gharnic.png','crop'=>false],
+            ['name'=>'Swastha Learning Clinic','category'=>'Child development & education','url'=>'https://swasthalearning.com/','logo'=>'https://storage.googleapis.com/hostinger-agents-public-assets-prod/assets/efce85da-d7d2-48c0-a09c-e8c162251cba.png','crop'=>false]
         ];?>
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             <?php foreach($publicProjects as $project):?>
-            <article class="rounded-3xl overflow-hidden border border-crown-iceBorder shadow-sm flex flex-col bg-white">
-                <div class="bg-light-navy-gradient px-6 py-9 min-h-[150px] flex flex-col items-start justify-between gap-4 text-white">
-                    <i class="fa-solid <?=h($project['icon'])?> text-2xl text-crown-goldLight" aria-hidden="true"></i>
-                    <div><p class="text-[10px] font-semibold uppercase tracking-widest text-blue-100"><?=h($project['category'])?></p><h3 class="font-display font-bold text-xl leading-tight mt-2"><?=h($project['name'])?></h3></div>
-                </div>
-                <div class="flex flex-col flex-1 p-5 sm:p-6">
-                    <p class="text-sm text-crown-slate leading-relaxed"><?=h($project['description'])?></p>
-                    <p class="mt-4 mb-6 text-xs font-semibold text-crown-navy"><?=h($project['features'])?></p>
-                    <a href="<?=h($project['url'])?>" target="_blank" rel="noopener noreferrer" class="mt-auto border border-crown-iceBorder rounded-xl px-4 py-3 font-semibold text-sm text-crown-navy inline-flex items-center justify-between gap-2 hover:bg-crown-ice transition-colors" aria-label="<?=h('Visit '.$project['name'].' website (opens in a new tab)')?>">Visit website <i class="fa-solid fa-arrow-up-right-from-square text-xs text-crown-goldDark" aria-hidden="true"></i></a>
-                    <p class="text-xs text-crown-slate mt-2 break-all"><?=h($project['domain'])?></p>
-                </div>
-            </article>
+            <a href="<?=h($project['url'])?>" target="_blank" rel="noopener noreferrer" aria-label="<?=h('Visit '.$project['name'].' website (opens in a new tab)')?>" class="group flex flex-col items-center justify-center text-center bg-white border border-crown-iceBorder rounded-2xl px-3 py-5 sm:px-5 sm:py-6 min-w-0 hover:border-crown-gold hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-crown-navy transition-all">
+                <span class="flex items-center justify-center w-full h-[80px] sm:h-[92px] mb-3">
+                    <?php if($project['crop']):?>
+                    <span role="img" aria-label="BENU’S NATURALS — Pure Goodness Naturally" style="display:block;position:relative;overflow:hidden;width:145px;height:68px;max-width:100%;flex-shrink:0;transform:scale(.84);transform-origin:center;">
+                        <img src="<?=h($project['logo'])?>" alt="" aria-hidden="true" loading="lazy" decoding="async" style="position:absolute;display:block;width:215px;max-width:none;height:auto;left:-35px;top:-124px;" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+                    </span>
+                    <?php else:?>
+                    <img src="<?=h($project['logo'])?>" alt="<?=h($project['name'].' logo')?>" loading="lazy" decoding="async" class="max-w-full w-auto max-h-[65px] sm:max-h-[74px] object-contain" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+                    <?php endif;?>
+                </span>
+                <span class="font-display font-bold text-sm sm:text-base text-crown-deep leading-snug"><?=h($project['name'])?></span>
+                <span class="text-[11px] sm:text-xs mt-1 text-crown-slate leading-snug"><?=h($project['category'])?></span>
+                <span class="text-[10px] sm:text-xs mt-3 font-semibold text-crown-navy">Visit website <i class="fa-solid fa-arrow-up-right-from-square text-crown-goldDark ml-1" aria-hidden="true"></i></span>
+            </a>
             <?php endforeach;?>
         </div>
         <p class="mt-7 text-xs sm:text-sm text-crown-slate leading-relaxed">These projects illustrate different scopes of work. Advanced animation, video, custom portals and other bespoke features are not automatically included in standard website packages and require separate assessment and quotation.</p>

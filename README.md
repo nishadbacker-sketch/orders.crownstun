@@ -59,3 +59,6 @@ Canonical package-catalog.php defines Basic INR 4999/10 products/single page, Gr
 
 ### Public project references
 The homepage includes a Recent Projects section before the order form, with public links to N BAKE, BENU’S NATURALS, GHARNIC and Swastha Learning Clinic. Cards describe existing project work, not guaranteed live status or all-inclusive package features. No internal portal, financial app, admin dashboard, customer records, credentials, screenshots or third-party trackers are exposed. Confirm website availability and permission to showcase before publication; advanced features are separately quoted.
+
+### Compact public project logos
+Recent Projects uses compact logo-and-name links in a responsive 2-column mobile / 4-column desktop layout. Original logo files are reused from each project's public header; BENU’S NATURALS uses its existing header crop to show only the wordmark and tagline. The whole tile links to the public website in a new tab. Images are not recreated. Where local copying is unavailable, the source website's original asset URL is retained, so live image availability should be checked after deployment. Swastha uses the exact public header image URL.
