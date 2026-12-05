@@ -50,3 +50,6 @@ After backing up the existing database, import agency-setup.sql once (includes d
 
 ### Automated code checks
 GitHub Actions lints PHP and runs pure unit checks without secrets, network payments, or customer emails. These checks do not exercise MySQL transactions, PDF layout, SMTP delivery or real PayU responses. Run integration tests separately before enabling collection.
+
+### Corporate PDF layout
+All quotation, receipt and final payment statement PDFs use the unchanged private approved A4 letterhead. The body uses separate customer/reference columns, service/payment details, INR totals and settlement summary. Receipt data still comes from the immutable outbox snapshot. Quotation uses agreed advance and total, not current receipts; previously recorded amounts are not modified. Final statement is not a GST tax invoice. Long fields and nonreconciling amounts fail closed rather than printing clipped or misleading documents. Regenerate a test quotation and receipt after deployment and visually review both before mail activation.
