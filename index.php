@@ -94,6 +94,28 @@
     </style>
 <meta name="crownstun-release" content="optional-domain-v7">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
+<style>
+html{scroll-padding-top:96px}
+.pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.pricing-card{display:flex;flex-direction:column;min-width:0;padding:22px 18px;border:1px solid #D6E2F5;border-radius:20px;background:#fff;box-shadow:0 8px 24px rgba(14,34,71,.055)}
+.pricing-featured{border:2px solid #B88A32;background:#F9F7F1;padding:21px 17px}
+.pricing-kicker{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#856018;min-height:18px}
+.pricing-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:20px;font-weight:800;margin:8px 0}
+.pricing-amount{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:clamp(24px,2.5vw,38px);letter-spacing:-.05em;line-height:1.15;white-space:nowrap}
+.pricing-desc{font-size:13px;line-height:1.6;color:#334B73;margin:12px 0;min-height:84px}
+.pricing-features{list-style:none;margin:0 0 20px;padding:16px 0 0;border-top:1px solid #D6E2F5;font-size:12px;line-height:1.55;color:#334B73;flex:1}
+.pricing-features li{display:flex;gap:7px;margin-bottom:9px}
+.pricing-features li:before{content:'✓';color:#856018;font-weight:800;flex-shrink:0}
+.pricing-payment{display:grid;gap:3px;padding:12px 0;border-top:1px solid #D6E2F5;font-size:12px;color:#334B73}
+.pricing-payment strong{font-size:20px;color:#0E2247}
+.pricing-button{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#1A3A73;color:white;border-radius:10px;padding:12px 10px;font-size:12px;font-weight:700;text-decoration:none;margin-top:8px}
+.pricing-featured .pricing-button{background:#D49B27;color:#0E2247}
+.pricing-button:hover{filter:brightness(.95)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #B37E14;outline-offset:3px}
+@media(max-width:767px){.pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pricing-desc{min-height:0}.pricing-card{padding:16px 12px}.pricing-featured{padding:15px 11px}.pricing-name{font-size:17px}.pricing-amount{font-size:28px}}
+@media(max-width:380px){.pricing-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
 
@@ -140,7 +162,7 @@
                         href="#order-builder"
                         class="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-navy-gradient hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition-transform active:scale-95"
                     >
-                        <span>Order Now</span>
+                        <span>Book Order</span>
                         <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
                     </a>
                     <a id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders" style="display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;gap:6px;padding:10px 12px;border:1px solid #D49B27;border-radius:12px;background:#1A3A73;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span></a>
@@ -173,13 +195,13 @@
 
             <!-- Main Headline -->
             <h1 class="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-crown-deep max-w-4xl mx-auto leading-[1.12]">
-                YOUR BUSINESS <br class="hidden sm:inline">
-                <span class="text-crown-lightNavy">DESERVES A WEBSITE!</span>
+                Your business <br class="hidden sm:inline">
+                <span class="text-crown-lightNavy">deserves a website.</span>
             </h1>
 
             <!-- Subtext -->
             <p class="mt-5 text-base sm:text-xl text-crown-slate max-w-2xl mx-auto font-medium leading-relaxed">
-                No matter how small your business is, make your online presence big.
+                Build a professional digital presence with clear pricing, responsive design and a simple online booking process.
             </p>
 
             <!-- Light Navy Price Spotlight Card -->
@@ -218,10 +240,10 @@
                             </a>
                             <a
                                 href="#order-builder"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-crown-deep font-display font-extrabold text-sm sm:text-base transition-all shadow-lg"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-display font-bold text-sm sm:text-base transition-all"
                             >
-                                <i class="fa-brands fa-whatsapp text-xl"></i>
-                                <span>Instant WhatsApp Booking</span>
+                                <i class="fa-solid fa-arrow-right text-sm"></i>
+                                <span>Book Your Website</span>
                             </a>
                         </div>
                     </div>
@@ -255,20 +277,27 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-10">
+            <div class="pricing-grid mb-8" aria-label="Website package comparison">
                 <?php foreach(crown_packages() as $key=>$plan):?>
-                <article class="rounded-3xl border <?= $key==='professional'?'border-crown-gold':'border-crown-iceBorder' ?> bg-crown-ice p-6 flex flex-col shadow-sm">
-                    <p class="text-xs uppercase tracking-widest font-bold text-crown-goldDark">Crownstun <?=h($plan['label'])?><?php if($key==='professional'):?> · Best value<?php endif;?></p>
-                    <h3 class="font-display font-extrabold text-3xl text-crown-deep mt-3">₹<?=h(number_format($plan['price']))?></h3>
-                    <p class="text-sm font-bold text-crown-navy mt-3"><?=h($plan['scope'])?></p>
-                    <p class="mt-1 text-sm font-semibold text-crown-navy">Up to <?=h($plan['limit'])?> products</p>
-                    <p class="text-sm text-crown-slate mt-3 mb-4 leading-relaxed"><?=h($plan['description'])?></p>
-                    <p class="text-xs text-crown-slate mb-5"><?= $key==='basic'?'Videos and animations are not included.':'Video and animation requirements are quoted separately.' ?><?php if($key!=='basic'):?> Page structure and scope confirmed before development.<?php endif;?></p>
-                    <p class="text-xs text-crown-navy mb-3">Advance ₹<?=h(number_format(crown_package_advance($plan['price'])))?> · Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></p>
-                    <a href="#order-builder" data-package="<?=h($key)?>" class="package-select mt-auto text-center rounded-xl py-3 font-bold bg-crown-navy text-white">Choose <?=h($plan['label'])?></a>
+                <article class="pricing-card <?= $key==='professional'?'pricing-featured':'' ?>">
+                    <div class="pricing-kicker"><?= $key==='professional'?'Best value':'Website package' ?></div>
+                    <h3 class="pricing-name"><?=h($plan['label'])?></h3>
+                    <div class="pricing-amount">₹<?=h(number_format($plan['price']))?></div>
+                    <p class="pricing-desc"><?=h($plan['description'])?></p>
+                    <ul class="pricing-features">
+                        <li><?=h($plan['scope'])?></li>
+                        <li>Up to <?=h($plan['limit'])?> products</li>
+                        <li>Responsive website design</li>
+                        <li>Eligible domain · first year</li>
+                        <li><?=in_array($key,['professional','premium'],true)?'Advanced SEO setup':'Basic SEO setup'?></li>
+                        <li><?= $key==='basic'?'WhatsApp integration':'Custom enquiry forms' ?></li>
+                    </ul>
+                    <div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></small></div>
+                    <a href="#order-builder" data-package="<?=h($key)?>" class="package-select pricing-button">Choose <?=h($plan['label'])?> <span aria-hidden="true">→</span></a>
                 </article>
                 <?php endforeach;?>
             </div>
+            <p class="text-center text-xs text-crown-slate mb-8">All prices are base package prices. Video, animation, additional storage and custom scope are quoted separately.</p>
             <div class="rounded-2xl border border-crown-iceBorder bg-white p-6 mb-14">
                 <h3 class="font-display text-xl font-bold text-crown-deep">Custom media &amp; storage</h3>
                 <p class="mt-2 text-sm text-crown-slate leading-relaxed">Videos and animations are not included in Basic. Organisations and MSMEs may request them as optional upgrades. Custom media is assessed according to the additional hosting storage consumed and the work required; charges are quoted and approved before implementation. No fixed storage rate has been published.</p>
@@ -311,7 +340,7 @@
                         <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
                         <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Mobile-Friendly Responsive Design</h3>
                     </div>
-                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Flawless viewing across smartphones, tablets, laptops, and desktops.</p>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Layouts designed for smartphones, tablets, laptops and desktops.</p>
                 </div>
 
                 <!-- 4 -->
@@ -347,7 +376,7 @@
                         <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
                         <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Customer Enquiry Form</h3>
                     </div>
-                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Structured lead capture form so prospects can request callbacks anytime.</p>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Structured lead capture for Growth, Professional and Premium packages.</p>
                 </div>
 
                 <!-- 7 -->
