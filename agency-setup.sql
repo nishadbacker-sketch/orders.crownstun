@@ -99,3 +99,9 @@ CREATE TABLE IF NOT EXISTS agency_public_consents (
  consent_at DATETIME NOT NULL,
  FOREIGN KEY(booking_id) REFERENCES agency_bookings(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Import once after database backup. All changes are additive.
+CREATE TABLE IF NOT EXISTS agency_offer_campaign (
+ campaign_key VARCHAR(40) PRIMARY KEY
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO agency_offer_campaign(campaign_key) VALUES ('year-end-2026');
