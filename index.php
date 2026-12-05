@@ -470,8 +470,7 @@
                             <select id="packageChoice" class="w-full p-3 rounded-xl bg-white border border-crown-iceBorder text-sm">
                                 <?php foreach(crown_packages() as $key=>$plan):?><option value="<?=h($key)?>"><?=h($plan['label'].' · ₹'.number_format($plan['price']).' · Up to '.$plan['limit'].' products')?></option><?php endforeach;?>
                             </select>
-                            <label for="productCount" class="block text-xs font-bold uppercase text-crown-navy">Number of products (0 for organisations without products)</label>
-                            <input id="productCount" type="number" min="0" max="10" step="1" value="0" class="w-full p-3 rounded-xl bg-white border border-crown-iceBorder text-sm">
+                            <input id="productCount" type="hidden" value="0">
                             <p id="packageLimit" class="text-xs text-crown-slate">Basic allows up to 10 catalogue products.</p>
                             <label class="flex gap-2 text-sm"><input type="checkbox" id="requestVideo"> Video upgrade (custom quote)</label>
                             <label class="flex gap-2 text-sm"><input type="checkbox" id="requestAnimation"> Animation upgrade (custom quote)</label>
@@ -678,7 +677,7 @@
                                     <span class="font-bold text-emerald-300">FREE (₹0)</span>
                                 </div>
                                 <div class="flex items-center justify-between text-xs text-blue-200">
-                                    <span>Catalogue products</span><span id="summaryProducts">0 / 10</span>
+                                    <span>Catalogue capacity</span><span id="summaryProducts">Up to 10</span>
                                 </div>
                             </div>
 
@@ -1007,7 +1006,7 @@
                 document.getElementById('summaryPackageLabel').textContent=p.name;
                 document.getElementById('summaryPrice').textContent=money(p.price);
                 document.getElementById('summaryTotal').textContent=money(p.price);
-                document.getElementById('summaryProducts').textContent=productCount.value+' / '+p.limit;
+                document.getElementById('summaryProducts').textContent='Up to '+p.limit;
                 document.getElementById('summaryAdvance').textContent=money(advance);
                 document.getElementById('summaryBalance').textContent=money(p.price-advance);
                 document.getElementById('summaryCustom').classList.toggle('hidden',!custom);
@@ -1046,7 +1045,7 @@
                     `----------------------------------`,
                     `*Package:* ${p.name}`,
                     `*Base Price:* ${money(p.price)}`,
-                    `*Products:* ${productCount.value} / ${p.limit}`,
+                    `*Catalogue capacity:* Up to ${p.limit} products`,
                     `*Video:* ${requestVideo.checked?"Requested":"No"}`,
                     `*Animation:* ${requestAnimation.checked?"Requested":"No"}`,
                     `*Estimated additional storage (MB):* ${storageMB.value||"Not measured"}`,
