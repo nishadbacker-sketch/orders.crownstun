@@ -17,7 +17,25 @@ function agency_customer_fields():array{
 }
 function agency_action(string $action):void{
  if(empty($_SESSION['admin']))throw new DomainException('Sign in required');
- $d=db();$d->beginTransaction();
+ $d=db();
+ if($action==='test_booking_cleanup'){
+  if(($_POST['confirm_test']??'')!=='1')throw new DomainException('Confirm that the selected bookings are internal tests.');
+  $ids=$_POST['test_booking_ids']??null;
+  if(!is_array($ids)||count($ids)<1||count($ids)>100)throw new DomainException('Select between 1 and 100 test bookings.');
+  $selected=[];foreach($ids as $raw){if(!is_string($raw)||!preg_match('/^[1-9][0-9]{0,17}$/D',$raw))throw new DomainException('Invalid booking selection');$selected[(int)$raw]=(int)$raw;}
+  // DDL outside transaction (MySQL implicitly commits DDL).
+  $d->exec("CREATE TABLE IF NOT EXISTS agency_test_bookings (booking_id BIGINT UNSIGNED PRIMARY KEY, marked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (booking_id) REFERENCES agency_bookings(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+  $d->beginTransaction();
+  try{
+   $lookup=$d->prepare('SELECT id FROM agency_bookings WHERE id=? FOR UPDATE');
+   $mark=$d->prepare('INSERT INTO agency_test_bookings(booking_id) VALUES (?) ON DUPLICATE KEY UPDATE booking_id=booking_id');
+   foreach($selected as $id){$lookup->execute([$id]);if(!$lookup->fetchColumn())throw new DomainException('A selected booking is unavailable. No bookings changed.');$lookup->closeCursor();$mark->execute([$id]);}
+   $d->commit();
+  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+  $_SESSION['agency_notice']=count($selected).' selected test booking(s) excluded from commercial totals. Payment history preserved.';
+  header('Location: admin.php#bookings');exit;
+ }
+ $d->beginTransaction();
  try{
  $view='bookings';
  if($action==='customer_add'||$action==='customer_edit'){
