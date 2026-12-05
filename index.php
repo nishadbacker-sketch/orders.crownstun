@@ -425,7 +425,7 @@
                         <img src="<?=h($project['logo'])?>" alt="" aria-hidden="true" loading="lazy" decoding="async" style="position:absolute;display:block;width:215px;max-width:none;height:auto;left:-35px;top:-124px;" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
                     </span>
                     <?php else:?>
-                    <img src="<?=h($project['logo'])?>" alt="<?=h($project['name'].' logo')?>" loading="lazy" decoding="async" class="max-w-full w-auto max-h-[65px] sm:max-h-[74px] object-contain" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+                    <img src="<?=h($project['logo'])?>" alt="<?=h($project['name'].' logo')?>" loading="lazy" decoding="async" class="max-w-full w-auto max-h-[65px] sm:max-h-[74px] object-contain" <?php if($project['name']==='GHARNIC'):?>style="filter:brightness(0) invert(20%);"<?php endif;?> referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
                     <?php endif;?>
                 </span>
                 <span class="font-display font-bold text-sm sm:text-base text-crown-deep leading-snug"><?=h($project['name'])?></span>
