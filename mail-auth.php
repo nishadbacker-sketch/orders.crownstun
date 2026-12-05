@@ -20,7 +20,7 @@ function crown_smtp_command($socket,string $command,array $expected,string $fail
  $data=$command."\r\n";$offset=0;while($offset<strlen($data)){$n=fwrite($socket,substr($data,$offset));if($n===false||$n===0)throw new DomainException('SMTP connection interrupted.');$offset+=$n;}
  [$code,$lines]=crown_smtp_reply($socket);if(!in_array($code,$expected,true))throw new DomainException($failure.' (SMTP '.$code.').');return $lines;
 }
-function crown_smtp_authenticate(array $c):void{
+function crown_smtp_authenticate(array $c,bool $sendTest=false):void{
  if(!extension_loaded('openssl'))throw new DomainException('PHP OpenSSL is unavailable.');
  $ctx=stream_context_create(['ssl'=>['verify_peer'=>true,'verify_peer_name'=>true,'peer_name'=>$c['host'],'SNI_enabled'=>true,'allow_self_signed'=>false]]);
  $socket=@stream_socket_client('tls://'.$c['host'].':465',$errno,$errstr,12,STREAM_CLIENT_CONNECT,$ctx);
@@ -37,14 +37,22 @@ function crown_smtp_authenticate(array $c):void{
  }elseif(in_array('PLAIN',$methods,true)){
  crown_smtp_command($socket,'AUTH PLAIN '.base64_encode("\0".$c['username']."\0".$c['password']),[235],'Zoho rejected authentication. Check app password and SMTP plan access');
  }else throw new DomainException('Zoho did not advertise supported SMTP password authentication.');
+ if($sendTest){
+ crown_smtp_command($socket,'MAIL FROM:<support@crownstun.com>',[250],'Sender rejected');
+ crown_smtp_command($socket,'RCPT TO:<support@crownstun.com>',[250,251],'Recipient rejected');
+ crown_smtp_command($socket,'DATA',[354],'Message submission rejected');
+ $id=bin2hex(random_bytes(16));
+ $message=implode("\r\n",['From: Crownstun Support <support@crownstun.com>','To: support@crownstun.com','Subject: Crownstun SMTP delivery test','Date: '.gmdate('D, d M Y H:i:s').' +0000','Message-ID: <'.$id.'@crownstun.com>','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: 7bit','','This is an administrator-requested SMTP delivery test.','No customer information, payment request or receipt is included.','']);
+ crown_smtp_command($socket,$message."\r\n.",[250],'Message acceptance failed');
+ }
  try{crown_smtp_command($socket,'QUIT',[221],'SMTP disconnect failed');}catch(Throwable $ignored){}
  }finally{fclose($socket);}
 }
-function crown_mail_test():void{
+function crown_mail_test(bool $sendTest=false):void{
  if(empty($_SESSION['admin']))throw new DomainException('Sign in required.');
  if(time()-(int)($_SESSION['mail_last_test']??0)<30)throw new DomainException('Please allow 30 seconds between email tests.');
  $_SESSION['mail_last_test']=time();$r=['ok'=>false,'at'=>gmdate('Y-m-d H:i:s').' UTC'];
- try{$c=crown_mail_config();$r['host']=$c['host'];crown_smtp_authenticate($c);$r['ok']=true;$r['message']='Zoho SMTP authentication succeeded. No email was sent.';}
+ try{$c=crown_mail_config();$r['host']=$c['host'];crown_smtp_authenticate($c,$sendTest);$r['ok']=true;$r['message']=$sendTest?'Zoho accepted the test email to support@crownstun.com. Check inbox and spam to confirm delivery.':'Zoho SMTP authentication succeeded. No email was sent.';}
  catch(Throwable $e){$r['message']=$e instanceof DomainException?$e->getMessage():'SMTP test unavailable. Check server configuration.';}
  $_SESSION['mail_test_result']=$r;header('Location: admin.php#mail');exit;
 }

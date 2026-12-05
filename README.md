@@ -24,3 +24,5 @@ Keep crownstun-payu-config.php one directory above public_html with rotated cred
 
 ## Zoho SMTP authentication test
 Store crownstun-mail-config.php above public_html. Use smtp.zoho.in or smtppro.zoho.in according to the actual Zoho plan, SSL port 465, support@crownstun.com, app password and enabled false. After deployment, use admin.php#mail. Requires PHP OpenSSL, outbound TCP 465 and SMTP permission on the Zoho plan. Test authenticates using certificate-verified TLS but does not send email. No database migration needed. Automated mail, PDF receipts, retry queue and delivery verification remain pending.
+
+The email connection page also offers an explicit self-addressed delivery test, restricted to support@crownstun.com. SMTP acceptance must be confirmed in the mailbox. Automatic customer email remains disabled.
