@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CROWNSTUN Strategy Group | Website Packages from ₹4,999 | MSMEs &amp; Organisations</title>
     <link rel="canonical" href="https://orders.crownstun.com/">
-    <meta name="description" content="Website packages from ₹4,999 for MSMEs and organisations. Choose up to 10, 20 or 50 products. Optional media customisation quoted separately.">
+    <meta name="description" content="Website packages from ₹4,999 for MSMEs and organisations. Choose up to 10, 20, 35 or 50 products. Optional media customisation quoted separately.">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,10 +255,10 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-10">
                 <?php foreach(crown_packages() as $key=>$plan):?>
-                <article class="rounded-3xl border border-crown-iceBorder bg-crown-ice p-7 flex flex-col shadow-sm">
-                    <p class="text-xs uppercase tracking-widest font-bold text-crown-goldDark">Crownstun <?=h($plan['label'])?></p>
+                <article class="rounded-3xl border <?= $key==='professional'?'border-crown-gold':'border-crown-iceBorder' ?> bg-crown-ice p-6 flex flex-col shadow-sm">
+                    <p class="text-xs uppercase tracking-widest font-bold text-crown-goldDark">Crownstun <?=h($plan['label'])?><?php if($key==='professional'):?> · Best value<?php endif;?></p>
                     <h3 class="font-display font-extrabold text-3xl text-crown-deep mt-3">₹<?=h(number_format($plan['price']))?></h3>
                     <p class="text-sm font-bold text-crown-navy mt-3"><?=h($plan['scope'])?></p>
                     <p class="mt-1 text-sm font-semibold text-crown-navy">Up to <?=h($plan['limit'])?> products</p>
@@ -272,7 +272,7 @@
             <div class="rounded-2xl border border-crown-iceBorder bg-white p-6 mb-14">
                 <h3 class="font-display text-xl font-bold text-crown-deep">Custom media &amp; storage</h3>
                 <p class="mt-2 text-sm text-crown-slate leading-relaxed">Videos and animations are not included in Basic. Organisations and MSMEs may request them as optional upgrades. Custom media is assessed according to the additional hosting storage consumed and the work required; charges are quoted and approved before implementation. No fixed storage rate has been published.</p>
-                <p class="mt-2 text-xs text-crown-slate">Product limits refer to catalogue entries, not a promise of shopping cart, online checkout or a fixed number of pages. Requests beyond 50 products require a custom quotation.</p>
+                <p class="mt-2 text-xs text-crown-slate">Product limits refer to catalogue entries, not a promise of shopping cart or online checkout. Page limits are as shown in each package; scope is agreed before development. Requests beyond 50 products require a custom quotation.</p>
             </div>
             <h3 class="text-xl font-display font-bold text-crown-deep text-center mb-6">Core website features</h3>
             <!-- 10-Item Feature Grid -->
@@ -851,7 +851,7 @@
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
                 <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
                 <li><strong class="text-crown-deep">Delivery Timeline:</strong> Standard turnaround time is 3–5 working days after receiving brand content, logo, and business details.</li>
-                <li><strong class="text-crown-deep">Scope of Offer:</strong> Basic includes a responsive single-page website and up to 10 products; Growth supports up to 20 and Premium up to 50 products. Videos and animations are excluded from Basic and may be quoted separately. Additional media storage and work are assessed before agreement. E-commerce and additional pages are not automatically included.</li>
+                <li><strong class="text-crown-deep">Scope of Offer:</strong> Basic includes a responsive single-page website and up to 10 products; Growth supports up to 5 pages and 20 products, Professional up to 8 pages and 35 products, and Premium up to 12 pages and 50 products. Growth and above include custom enquiry forms; Professional and Premium include advanced SEO setup. Videos and animations are excluded from Basic and may be quoted separately. Additional media storage and work are assessed before agreement. E-commerce and additional pages are not automatically included.</li>
             </ul>
 
             <div class="mt-6 flex justify-end">
