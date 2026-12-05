@@ -12,3 +12,6 @@ Uses the free DigMyName public HTTPS API. PHP cURL and outbound HTTPS are needed
 
 ## Renewal register
 Back up the existing database, then import domain-renewals.sql once using phpMyAdmin. No existing tables are modified. The renewal register shows an unavailable storage message until migration is applied. Record confirmed registrar expiry dates. Reminders display on dashboard access only.
+
+## Hosting and storage
+The supplied hosting invoice is recorded as a single reference subscription. Back up the existing database and import hosting-storage.sql once to enable manual resource snapshots. No live Hostinger API access has been configured. Do not store account credentials or subscription identifiers in source code. Actual resource quotas and website-to-plan assignment must be confirmed from hPanel.

@@ -8,3 +8,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <Files "domain-renewals.sql">
  Require all denied
 </Files>
+
+<Files "hosting-storage.sql">
+ Require all denied
+</Files>
