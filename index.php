@@ -1,4 +1,4 @@
-<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $publicBooking=agency_public_enabled(); ?>
+<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&agency_public_enabled(); ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -6,9 +6,9 @@
 <meta name="order-csrf" content="<?= htmlspecialchars(csrf(), ENT_QUOTES, 'UTF-8') ?>">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CROWNSTUN Strategy Group | Website Packages from ₹4,999 | MSMEs &amp; Organisations</title>
+    <title>CROWNSTUN Strategy Group | Website Packages | MSMEs &amp; Organisations</title>
     <link rel="canonical" href="https://orders.crownstun.com/">
-    <meta name="description" content="Website packages from ₹4,999 for MSMEs and organisations. Choose up to 10, 20, 35 or 50 products. Optional media customisation quoted separately.">
+    <meta name="description" content="Website packages for MSMEs and organisations. Choose up to 10, 20, 35 or 50 products. Optional media customisation quoted separately.">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,7 +157,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
                     <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
                     <a href="#recent-projects" class="hover:text-crown-lightNavy transition-colors">Recent Projects</a>
-                    <a href="#order-builder" class="hover:text-crown-lightNavy transition-colors">Book Online</a>
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="hover:text-crown-lightNavy transition-colors">Book Online</a>
                 </nav>
 
                 <!-- Header actions including private administrator login -->
@@ -219,21 +219,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         </div>
 
                         <div class="flex flex-col items-center justify-center">
-                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold">Year-End Offer Price Starting From</span>
+                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold"><?= $offer["open"]?"Year-End Offer Price Starting From":"Website Packages · Contact for Current Pricing" ?></span>
                             <div class="mt-1 flex items-baseline justify-center gap-2">
-                                <del class="text-lg sm:text-2xl font-display font-semibold text-blue-100">₹9,999</del>
-                                <span class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight">₹4,999<span class="text-2xl sm:text-3xl text-crown-goldLight">/-</span></span>
+                                <?php if($offer["open"]):?><del class="text-lg sm:text-2xl font-display font-semibold text-blue-100">₹9,999</del><?php endif;?>
+                                <span class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight"><?= $offer["open"]?"₹4,999":"₹9,999" ?><span class="text-2xl sm:text-3xl text-crown-goldLight">/-</span></span>
                             </div>
                             <p class="mt-2 text-xs sm:text-sm text-blue-100/90">
                                 Basic single-page website &bull; Up to 10 products &bull; Terms apply
                             </p>
                             <div class="mt-4 pt-3 border-t border-white/20 w-full text-center">
-                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base">Exclusive year-end offer · First 50 MSMEs only</p>
-                                <p class="mt-1 text-xs sm:text-sm text-blue-100">Valid until 31 December 2026 or 50 confirmed MSME bookings, whichever comes first.</p>
+                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":(crown_offer_expired()?"Year-end offer ended":($offer["known"]?"Offer capacity currently fully reserved":"Offer availability temporarily unavailable")) ?></p>
+                                <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026 or 50 confirmed MSME bookings, whichever comes first.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
+                                <?php if($offer["known"]&&!crown_offer_expired()):?><p class="mt-3 text-white font-bold" aria-live="polite"><?=h($offer["remaining"])?> of 50 slots available</p><p class="text-xs text-blue-100"><?=h($offer["confirmed"])?> payment-verified · <?=h(max(0,$offer["held"]-$offer["confirmed"]))?> awaiting payment verification</p><?php endif;?>
                             </div>
                         </div>
 
-                        <div class="mt-5 border-t border-white/20 pt-4"><p class="font-display text-xl sm:text-2xl font-extrabold text-white">Book today with just ₹2,500</p><p class="text-sm text-blue-100 mt-1">Remaining balance after final preview approval, before launch.</p><p class="text-xs text-blue-100 mt-3">Responsive design · Eligible domain for one year · Clear package pricing</p></div>
+                        <div class="mt-5 border-t border-white/20 pt-4"><p class="font-display text-xl sm:text-2xl font-extrabold text-white"><?= $publicBooking?"Book today with just ₹2,500":"Contact us for booking assistance" ?></p><p class="text-sm text-blue-100 mt-1">Remaining balance after final preview approval, before launch.</p><p class="text-xs text-blue-100 mt-3">Responsive design · Eligible domain for one year · Clear package pricing</p></div>
                         <!-- Primary & Secondary CTAs -->
                         <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                             <a
@@ -287,9 +288,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 <article class="pricing-card <?= $key==='professional'?'pricing-featured':'' ?>">
                     <div class="pricing-kicker"><?= $key==='professional'?'Best value':'Website package' ?></div>
                     <h3 class="pricing-name"><?=h($plan['label'])?></h3>
-                    <div class="pricing-price-row"><div class="pricing-amount">₹<?=h(number_format($plan['price']))?></div><del class="pricing-original" aria-label="Regular price">₹<?=h(number_format($plan['regular_price']))?></del></div>
-                    <p class="pricing-savings">Offer price · Save ₹<?=h(number_format($plan['regular_price']-$plan['price']))?></p>
-                    <p class="pricing-validity">Until 31 Dec 2026 · First 50 confirmed MSME bookings, whichever comes first.</p>
+                    <div class="pricing-price-row"><div class="pricing-amount">₹<?=h(number_format($offer["open"]?$plan["price"]:$plan["regular_price"]))?></div><?php if($offer["open"]):?><del class="pricing-original" aria-label="Regular price">₹<?=h(number_format($plan['regular_price']))?></del><?php endif;?></div>
+                    <?php if($offer["open"]):?><p class="pricing-savings">Offer price · Save ₹<?=h(number_format($plan['regular_price']-$plan['price']))?></p>
+                    <p class="pricing-validity">Until 31 Dec 2026 · First 50 confirmed MSME bookings, whichever comes first.</p><?php else:?><p class="pricing-validity">Regular price · Enquire for availability</p><?php endif;?>
                     <p class="pricing-desc"><?=h($plan['description'])?></p>
                     <ul class="pricing-features">
                         <li><?=h($plan['scope'])?></li>
@@ -299,8 +300,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         <li><?=in_array($key,['professional','premium'],true)?'Advanced SEO setup':'Basic SEO setup'?></li>
                         <li><?= $key==='basic'?'WhatsApp integration':'Custom enquiry forms' ?></li>
                     </ul>
-                    <div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></small></div>
-                    <a href="#order-builder" data-package="<?=h($key)?>" class="package-select pricing-button">Book at ₹<?=h(number_format(crown_package_advance($plan['price'])))?> <span aria-hidden="true">→</span></a>
+                    <?php if($offer["open"]):?><div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></small></div><?php endif;?>
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" data-package="<?=h($key)?>" class="package-select pricing-button"><?= $publicBooking?"Book at ₹".h(number_format(crown_package_advance($plan["price"]))):"Enquire" ?> <span aria-hidden="true">→</span></a>
                 </article>
                 <?php endforeach;?>
             </div>
@@ -480,7 +481,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </section>
 
 <section class="py-12 sm:py-16 bg-crown-ice border-t border-crown-iceBorder"><div class="max-w-6xl mx-auto px-4 sm:px-6"><h2 class="text-center font-display font-extrabold text-3xl text-crown-deep mb-7">How booking works</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><?php foreach([['01','Choose your package','Select the website plan that fits your business.'],['02','Book with an advance','Enter your contact details and pay 50% when online checkout is available.'],['03','We develop your website','Share your logo, content and domain preferences during onboarding. Approve the final preview before paying the balance.']] as $step):?><article class="bg-white border border-crown-iceBorder rounded-2xl p-6"><span class="font-bold text-crown-goldDark text-sm"><?=h($step[0])?></span><h3 class="font-display font-bold text-lg mt-2"><?=h($step[1])?></h3><p class="text-sm text-crown-slate mt-2"><?=h($step[2])?></p></article><?php endforeach;?></div></div></section>
-<section id="order-builder" class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
+<?php if(!$offer["open"]):?><div class="max-w-4xl mx-auto px-4 py-8 text-center"><h2 class="font-bold text-xl">Enquire for current pricing</h2><p class="mt-2 text-sm">The discounted booking offer is closed or unavailable. Contact Crownstun for a fresh quotation.</p><a class="inline-block mt-4 rounded-xl bg-crown-navy text-white px-6 py-3" href="https://wa.me/919072075455">Enquire on WhatsApp</a></div><?php endif;?>
+<section id="order-builder" <?= !$offer["open"]?"hidden style=\"display:none\"":"" ?> class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Section Heading -->
             <div class="text-center max-w-3xl mx-auto mb-12">
@@ -885,7 +887,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             </div>
 
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
-                <li><strong class="text-crown-deep">Offer Validity:</strong> Available to the first 50 MSMEs with confirmed bookings, until 31 December 2026 (IST), whichever comes first. Enquiries alone do not reserve an offer slot.</li>
+                <li><strong class="text-crown-deep">Offer Validity:</strong> Available until 31 December 2026 (IST), subject to a maximum of 50 offer bookings. Checkout reserves capacity pending verification; enquiries do not reserve a slot. Unpaid reservations require review before release.</li>
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
                 <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
