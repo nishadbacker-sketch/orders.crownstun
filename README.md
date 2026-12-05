@@ -21,3 +21,6 @@ Back up MySQL and apply agency-orders.sql once. Existing public enquiries remain
 
 ## PayU authentication test
 Keep crownstun-payu-config.php one directory above public_html with rotated credentials, mode live or test, merchant_id as a string, and enabled false. Do not commit secrets. After deploying, sign in to admin.php#payu and use Test PayU Connection. Requires PHP cURL and outbound HTTPS. This obtains a short-lived OAuth token only and discards it; no payment links, charges, webhook processing or automatic token caching are enabled. No database migration is required for this authentication test.
+
+## Zoho SMTP authentication test
+Store crownstun-mail-config.php above public_html. Use smtp.zoho.in or smtppro.zoho.in according to the actual Zoho plan, SSL port 465, support@crownstun.com, app password and enabled false. After deployment, use admin.php#mail. Requires PHP OpenSSL, outbound TCP 465 and SMTP permission on the Zoho plan. Test authenticates using certificate-verified TLS but does not send email. No database migration needed. Automated mail, PDF receipts, retry queue and delivery verification remain pending.

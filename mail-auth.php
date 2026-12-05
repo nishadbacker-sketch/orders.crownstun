@@ -1,0 +1,50 @@
+<?php
+if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
+function crown_mail_config():array{
+ $p=dirname(__DIR__).'/crownstun-mail-config.php';
+ if(!is_file($p)||!is_readable($p))throw new DomainException('Private mail configuration not readable. Check the file above public_html.');
+ try{$c=require $p;}catch(Throwable $e){throw new DomainException('Private mail configuration could not be loaded. Check PHP syntax.');}
+ if(!is_array($c)||!in_array($c['host']??null,['smtp.zoho.in','smtppro.zoho.in'],true)||(string)($c['port']??'')!=='465'||($c['encryption']??'')!=='ssl')throw new DomainException('Use the Zoho India SMTP hostname, SSL and port 465.');
+ foreach(['username','password','from_email','from_name','reply_to'] as $k){if(!is_string($c[$k]??null)||trim($c[$k])===''||str_starts_with($c[$k],'PASTE_'))throw new DomainException('Complete the private mail configuration.');}
+ foreach(['username','from_email','reply_to'] as $k){if(strtolower($c[$k])!=='support@crownstun.com')throw new DomainException('Use the confirmed Crownstun support address.');}
+ return $c;
+}
+function crown_smtp_reply($socket):array{
+ $code=null;$lines=[];for($i=0;$i<60;$i++){
+ $line=fgets($socket,4096);if($line===false)throw new DomainException('SMTP connection closed or timed out.');
+ if(!preg_match('/^([0-9]{3})([ -])(.*)\r?\n$/D',$line,$m))throw new DomainException('Unexpected SMTP server reply.');
+ $current=(int)$m[1];if($code!==null&&$code!==$current)throw new DomainException('Unexpected SMTP reply sequence.');$code=$current;$lines[]=trim($m[3]);if($m[2]===' ')return [$code,$lines];}
+ throw new DomainException('SMTP reply exceeded safe limit.');
+}
+function crown_smtp_command($socket,string $command,array $expected,string $failure):array{
+ $data=$command."\r\n";$offset=0;while($offset<strlen($data)){$n=fwrite($socket,substr($data,$offset));if($n===false||$n===0)throw new DomainException('SMTP connection interrupted.');$offset+=$n;}
+ [$code,$lines]=crown_smtp_reply($socket);if(!in_array($code,$expected,true))throw new DomainException($failure.' (SMTP '.$code.').');return $lines;
+}
+function crown_smtp_authenticate(array $c):void{
+ if(!extension_loaded('openssl'))throw new DomainException('PHP OpenSSL is unavailable.');
+ $ctx=stream_context_create(['ssl'=>['verify_peer'=>true,'verify_peer_name'=>true,'peer_name'=>$c['host'],'SNI_enabled'=>true,'allow_self_signed'=>false]]);
+ $socket=@stream_socket_client('tls://'.$c['host'].':465',$errno,$errstr,12,STREAM_CLIENT_CONNECT,$ctx);
+ if(!$socket)throw new DomainException('Could not establish verified TLS connection to Zoho port 465. Check outbound SMTP access and hostname.');
+ stream_set_timeout($socket,10);
+ try{
+ [$code,$lines]=crown_smtp_reply($socket);if($code!==220)throw new DomainException('Zoho SMTP greeting rejected (SMTP '.$code.').');
+ $caps=crown_smtp_command($socket,'EHLO orders.crownstun.com',[250],'SMTP greeting failed');
+ $methods=[];foreach($caps as $cap){if(preg_match('/^AUTH(?:[ =])(.+)$/i',$cap,$m))$methods=array_merge($methods,preg_split('/\s+/',strtoupper(trim($m[1]))));}
+ if(in_array('LOGIN',$methods,true)){
+ crown_smtp_command($socket,'AUTH LOGIN',[334],'SMTP authentication unavailable');
+ crown_smtp_command($socket,base64_encode($c['username']),[334],'SMTP username rejected');
+ crown_smtp_command($socket,base64_encode($c['password']),[235],'Zoho rejected authentication. Check app password and SMTP plan access');
+ }elseif(in_array('PLAIN',$methods,true)){
+ crown_smtp_command($socket,'AUTH PLAIN '.base64_encode("\0".$c['username']."\0".$c['password']),[235],'Zoho rejected authentication. Check app password and SMTP plan access');
+ }else throw new DomainException('Zoho did not advertise supported SMTP password authentication.');
+ try{crown_smtp_command($socket,'QUIT',[221],'SMTP disconnect failed');}catch(Throwable $ignored){}
+ }finally{fclose($socket);}
+}
+function crown_mail_test():void{
+ if(empty($_SESSION['admin']))throw new DomainException('Sign in required.');
+ if(time()-(int)($_SESSION['mail_last_test']??0)<30)throw new DomainException('Please allow 30 seconds between email tests.');
+ $_SESSION['mail_last_test']=time();$r=['ok'=>false,'at'=>gmdate('Y-m-d H:i:s').' UTC'];
+ try{$c=crown_mail_config();$r['host']=$c['host'];crown_smtp_authenticate($c);$r['ok']=true;$r['message']='Zoho SMTP authentication succeeded. No email was sent.';}
+ catch(Throwable $e){$r['message']=$e instanceof DomainException?$e->getMessage():'SMTP test unavailable. Check server configuration.';}
+ $_SESSION['mail_test_result']=$r;header('Location: admin.php#mail');exit;
+}

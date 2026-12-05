@@ -20,3 +20,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(payu-auth\.php|crownstun-payu-config\.php)$">
  Require all denied
 </FilesMatch>
+
+<FilesMatch "^(mail-auth\.php|crownstun-mail-config\.php)$">
+ Require all denied
+</FilesMatch>
