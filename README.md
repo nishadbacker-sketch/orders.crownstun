@@ -32,3 +32,6 @@ Apply agency-orders.sql then agency-payu.sql after backup. Keep enabled=false un
 
 ### Scheduled PayU verification
 Reimport agency-payu.sql (CREATE TABLE IF NOT EXISTS only) to add the poll record table. Schedule PHP CLI to run the full path to public_html/payu-reconcile.php every five minutes in Hostinger. No web-accessible cron endpoint. Keep both enabled and auto_verify false until gateway testing. After activation, the worker processes up to five pending links per run, reuses OAuth within the process, checks each link against PayU, records only live verified payments, and logs review status without secrets. Review unresolved links manually; a worker is not a webhook. Cron installation and runtime testing are required.
+
+### Advance policy update
+New bookings explicitly store 50% of the agreed total in integer paise (rounding half a paise up); ₹4,999 splits into ₹2,499.50 and ₹2,499.50. Existing records and links are not migrated or repriced. An unpaid new-policy booking edited before any unresolved link retains the 50% calculation; after payment the agreed advance stays fixed and the balance follows the revised agreed total. The historical fixed ₹2,000 policy above is superseded for new bookings. Public form remains enquiry-only; automatic checkout, receipt delivery, cron activation and tests remain outstanding.

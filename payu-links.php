@@ -28,6 +28,7 @@ function agency_payu_action(string $action):void{
  if(empty($_SESSION['admin']))throw new DomainException('Sign in required.');
  $id=agency_id('booking_id');$purpose=agency_text('purpose',7);
  $_SESSION['agency_notice']=agency_payu_process($id,$purpose,$action);
+ header('Location: admin.php#bookings');exit;
 }
 function agency_payu_process(int $id,string $purpose,string $action):string{
  $c=crown_payu_config();if(($c['enabled']??false)!==true)throw new DomainException('PayU collection disabled in private configuration. Keep disabled until testing.');
@@ -89,5 +90,4 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  return 'PayU payment verified and recorded.';
  }else{return 'Payment not verified. Check PayU status before taking further action.';}
  }else{return 'Payment link available. Share only after confirming the intended customer and amount.';}
- header('Location: admin.php#bookings');exit;
 }
