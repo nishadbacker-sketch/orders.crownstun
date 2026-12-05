@@ -29,7 +29,7 @@ function agency_action(string $action):void{
  if($action==='enquiry_convert'){
  $q=$d->prepare('SELECT reference,owner_name,business_name,phone,email,business_location,preferred_domain,notes,status FROM website_orders WHERE id=? FOR UPDATE');$q->execute([agency_id('enquiry_id')]);$e=$q->fetch();if(!$e||$e['status']==='Cancelled')throw new DomainException('Enquiry unavailable or cancelled');
  $enquiry=$e['reference'];$q=$d->prepare('SELECT id FROM agency_bookings WHERE enquiry_ref=?');$q->execute([$enquiry]);if($q->fetchColumn())throw new DomainException('Enquiry already converted');
- $d->prepare('INSERT INTO agency_customers(name,business,phone,email,location) VALUES (?,?,?,?,?)')->execute([$e['owner_name'],$e['business_name'],$e['phone'],$e['email'],$e['business_location']]);$customer=(int)$d->lastInsertId();if($domain==='')$domain=$e['preferred_domain']??'';if($notes==='')$notes=$e['notes']??'';
+ $d->prepare('INSERT INTO agency_customers(name,business,phone,email,location) VALUES (?,?,?,?,?)')->execute([$e['owner_name'],$e['business_name'],$e['phone'],$e['email'],$e['business_location']]);$customer=(int)$d->lastInsertId();if($domain==='')$domain=$e['preferred_domain']??'';$originalNotes=$e['notes']??'';if($notes==='')$notes=$originalNotes;elseif($originalNotes!=='')$notes=$originalNotes."\n\nApproved scope / administrator notes:\n".$notes;
  }else{$customer=agency_id('customer_id');}
  $d->prepare('INSERT INTO agency_bookings(reference,customer_id,enquiry_ref,service,domain,requirements,total_paise,advance_paise) VALUES (?,?,?,?,?,?,?,?)')->execute(['CS-B-'.strtoupper(bin2hex(random_bytes(8))),$customer,$enquiry,$service,$domain,$notes,$total,$advance]);
  }elseif(in_array($action,['booking_edit','payment_add','stage_update'],true)){

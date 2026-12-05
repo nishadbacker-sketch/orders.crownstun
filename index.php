@@ -1,4 +1,4 @@
-<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; $publicBooking=agency_public_enabled(); ?>
+<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $publicBooking=agency_public_enabled(); ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -6,9 +6,9 @@
 <meta name="order-csrf" content="<?= htmlspecialchars(csrf(), ENT_QUOTES, 'UTF-8') ?>">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CROWNSTUN Strategy Group | Exclusive ₹4,999/- MSME Website Offer</title>
+    <title>CROWNSTUN Strategy Group | Website Packages from ₹4,999 | MSMEs &amp; Organisations</title>
     <link rel="canonical" href="https://orders.crownstun.com/">
-    <meta name="description" content="Your Business Deserves a Website! Exclusive Offer for Entrepreneurs, Startups & MSMEs at Just ₹4,999/- with Free Domain for One Year. Powered by CROWNSTUN Strategy Group.">
+    <meta name="description" content="Website packages from ₹4,999 for MSMEs and organisations. Choose up to 10, 20 or 50 products. Optional media customisation quoted separately.">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,7 +129,7 @@
                 <!-- Desktop Navigation Links -->
                 <nav class="hidden xl:flex items-center space-x-5 text-sm font-semibold text-crown-slate">
                     <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
-                    <a href="#package" class="hover:text-crown-lightNavy transition-colors">10-Point Package</a>
+                    <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
                     <a href="#order-builder" class="hover:text-crown-lightNavy transition-colors">Customize &amp; Order</a>
                 </nav>
 
@@ -166,7 +166,7 @@
             <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-crown-iceBorder shadow-sm mb-7">
                 <span class="w-2.5 h-2.5 rounded-full bg-crown-gold animate-pulse"></span>
                 <span class="text-xs sm:text-sm font-bold tracking-wide text-crown-navy uppercase">
-                    Exclusive Offer for Entrepreneurs, Startups &amp; MSMEs
+                    Website Packages for MSMEs, Entrepreneurs &amp; Organisations
                 </span>
             </div>
 
@@ -192,23 +192,23 @@
                         </div>
 
                         <div class="flex flex-col items-center justify-center">
-                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold">Website Package Price</span>
+                            <span class="text-xs sm:text-sm uppercase tracking-[0.25em] text-blue-100 font-semibold">Website Packages Starting From</span>
                             <div class="mt-1 flex items-baseline justify-center gap-2">
-                                <span class="text-lg sm:text-2xl font-display font-bold text-crown-goldLight">JUST</span>
+                                <span class="text-lg sm:text-2xl font-display font-bold text-crown-goldLight">FROM</span>
                                 <span class="font-display font-extrabold text-5xl sm:text-6xl md:text-7xl text-white tracking-tight">₹4,999<span class="text-2xl sm:text-3xl text-crown-goldLight">/-</span></span>
                             </div>
                             <p class="mt-2 text-xs sm:text-sm text-blue-100/90">
-                                Single-page website &bull; One-year domain &bull; Terms apply
+                                Basic single-page website &bull; Up to 10 products &bull; Terms apply
                             </p>
                         </div>
 
                         <!-- Primary & Secondary CTAs -->
                         <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                             <a
-                                href="#order-builder"
+                                href="#package"
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gold-gradient text-crown-deep font-display font-extrabold text-sm sm:text-base shadow-gold-btn hover:scale-[1.02] active:scale-95 transition-all"
                             >
-                                <span>Claim Offer &amp; Order Now</span>
+                                <span>Explore Website Packages</span>
                                 <i class="fa-solid fa-arrow-down"></i>
                             </a>
                             <a
@@ -243,13 +243,33 @@
             <div class="text-center max-w-3xl mx-auto mb-14">
                 <span class="text-xs font-bold tracking-[0.25em] text-crown-goldDark uppercase">Everything You Need To Launch</span>
                 <h2 class="mt-2 font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-crown-deep">
-                    Package <span class="text-crown-lightNavy">Includes</span>
+                    Choose Your <span class="text-crown-lightNavy">Website Package</span>
                 </h2>
                 <p class="mt-4 text-crown-slate text-sm sm:text-base">
-                    Engineered specifically for ambitious Indian entrepreneurs, startups, and MSMEs to establish instant credibility online.
+                    Choose according to your product catalogue size. Organisations without products can start with Basic and request additional features as needed.
                 </p>
             </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+                <?php foreach(crown_packages() as $key=>$plan):?>
+                <article class="rounded-3xl border border-crown-iceBorder bg-crown-ice p-7 flex flex-col shadow-sm">
+                    <p class="text-xs uppercase tracking-widest font-bold text-crown-goldDark">Crownstun <?=h($plan['label'])?></p>
+                    <h3 class="font-display font-extrabold text-3xl text-crown-deep mt-3">₹<?=h(number_format($plan['price']))?></h3>
+                    <p class="text-sm font-bold text-crown-navy mt-3"><?=h($plan['scope'])?></p>
+                    <p class="mt-1 text-sm font-semibold text-crown-navy">Up to <?=h($plan['limit'])?> products</p>
+                    <p class="text-sm text-crown-slate mt-3 mb-4 leading-relaxed"><?=h($plan['description'])?></p>
+                    <p class="text-xs text-crown-slate mb-5"><?= $key==='basic'?'Videos and animations are not included.':'Video and animation requirements are quoted separately.' ?><?php if($key!=='basic'):?> Page structure and scope confirmed before development.<?php endif;?></p>
+                    <p class="text-xs text-crown-navy mb-3">Advance ₹<?=h(number_format(crown_package_advance($plan['price'])))?> · Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></p>
+                    <a href="#order-builder" data-package="<?=h($key)?>" class="package-select mt-auto text-center rounded-xl py-3 font-bold bg-crown-navy text-white">Choose <?=h($plan['label'])?></a>
+                </article>
+                <?php endforeach;?>
+            </div>
+            <div class="rounded-2xl border border-crown-iceBorder bg-white p-6 mb-14">
+                <h3 class="font-display text-xl font-bold text-crown-deep">Custom media &amp; storage</h3>
+                <p class="mt-2 text-sm text-crown-slate leading-relaxed">Videos and animations are not included in Basic. Organisations and MSMEs may request them as optional upgrades. Custom media is assessed according to the additional hosting storage consumed and the work required; charges are quoted and approved before implementation. No fixed storage rate has been published.</p>
+                <p class="mt-2 text-xs text-crown-slate">Product limits refer to catalogue entries, not a promise of shopping cart, online checkout or a fixed number of pages. Requests beyond 50 products require a custom quotation.</p>
+            </div>
+            <h3 class="text-xl font-display font-bold text-crown-deep text-center mb-6">Core website features</h3>
             <!-- 10-Item Feature Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
                 <!-- 1 -->
@@ -259,9 +279,9 @@
                     </div>
                     <div class="flex items-start gap-2">
                         <i class="fa-solid fa-circle-check text-crown-gold mt-1 text-sm shrink-0"></i>
-                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Professional Single-Page Website</h3>
+                        <h3 class="font-display font-bold text-crown-deep text-base leading-snug">Professional Website Design</h3>
                     </div>
-                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">High-converting modern layout tailored to turn visitors into enquiries.</p>
+                    <p class="mt-2 text-xs text-crown-slate leading-relaxed">Responsive design tailored to enquiries. Basic includes one page; larger package scope is agreed before development.</p>
                 </div>
 
                 <!-- 2 -->
@@ -405,6 +425,23 @@
                             <span id="formAlertText">Please fill in the required fields.</span>
                         </div>
 
+                        <div class="rounded-2xl border border-crown-iceBorder bg-crown-ice p-4 space-y-3">
+                            <label for="packageChoice" class="block text-xs font-bold uppercase tracking-wider text-crown-navy">Website package</label>
+                            <select id="packageChoice" class="w-full p-3 rounded-xl bg-white border border-crown-iceBorder text-sm">
+                                <?php foreach(crown_packages() as $key=>$plan):?><option value="<?=h($key)?>"><?=h($plan['label'].' · ₹'.number_format($plan['price']).' · Up to '.$plan['limit'].' products')?></option><?php endforeach;?>
+                            </select>
+                            <label for="productCount" class="block text-xs font-bold uppercase text-crown-navy">Number of products (0 for organisations without products)</label>
+                            <input id="productCount" type="number" min="0" max="10" step="1" value="0" class="w-full p-3 rounded-xl bg-white border border-crown-iceBorder text-sm">
+                            <p id="packageLimit" class="text-xs text-crown-slate">Basic allows up to 10 catalogue products.</p>
+                            <label class="flex gap-2 text-sm"><input type="checkbox" id="requestVideo"> Video upgrade (custom quote)</label>
+                            <label class="flex gap-2 text-sm"><input type="checkbox" id="requestAnimation"> Animation upgrade (custom quote)</label>
+                            <label class="flex gap-2 text-sm"><input type="checkbox" id="requestCustom"> Other custom requirements / additional pages</label>
+                            <div id="storageRequest" class="hidden">
+                                <label for="storageMB" class="block text-xs font-bold text-crown-navy">Estimated additional media storage (MB, optional)</label>
+                                <input id="storageMB" type="number" min="0.01" max="9999999" step=".01" class="w-full mt-2 p-3 rounded-xl border border-crown-iceBorder bg-white text-sm">
+                                <p class="text-xs mt-2 text-crown-slate">Final custom storage charges are based on measured consumption and agreed rates.</p>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <!-- Full Name / Owner Name -->
                             <div>
@@ -545,7 +582,7 @@
                             ></textarea>
                         </div>
                     <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
-<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong>Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Standard package only. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book &amp; Pay ₹2,500</button></div><?php endif;?>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book &amp; Pay ₹2,500</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
                         <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl bg-crown-navy hover:bg-crown-lightNavy text-white font-display font-bold text-base shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Submit Application</span></button>
                         <p class="text-xs text-center text-crown-slate">Submit your request online. No payment or WhatsApp message is required.</p>
@@ -560,7 +597,7 @@
                             <div class="flex items-center justify-between pb-4 border-b border-white/15">
                                 <div>
                                     <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-crown-goldLight">Live Order Summary</span>
-                                    <h3 class="font-display font-bold text-xl text-white mt-0.5">CROWNSTUN MSME Plan</h3>
+                                    <h3 id="summaryPlan" class="font-display font-bold text-xl text-white mt-0.5">Crownstun Basic</h3>
                                 </div>
                                 <div class="w-10 h-10 rounded-xl bg-white/10 border border-crown-gold/40 flex items-center justify-center text-crown-goldLight">
                                     <i class="fa-solid fa-crown"></i>
@@ -590,8 +627,8 @@
                             <!-- Line Item Pricing -->
                             <div class="py-5 space-y-3 border-b border-white/15 text-sm">
                                 <div class="flex items-center justify-between">
-                                    <span class="text-blue-50">Crownstun MSME Website Package</span>
-                                    <span class="font-bold text-white">₹4,999/-</span>
+                                    <span id="summaryPackageLabel" class="text-blue-50">Basic website package</span>
+                                    <span id="summaryPrice" class="font-bold text-white">₹4,999/-</span>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span class="text-blue-50 flex items-center gap-1.5">
@@ -601,19 +638,19 @@
                                     <span class="font-bold text-emerald-300">FREE (₹0)</span>
                                 </div>
                                 <div class="flex items-center justify-between text-xs text-blue-200">
-                                    <span>All 10 Core Features Included</span>
-                                    <span><i class="fa-solid fa-check text-crown-goldLight mr-1"></i>Included</span>
+                                    <span>Catalogue products</span><span id="summaryProducts">0 / 10</span>
                                 </div>
                             </div>
 
+                            <div class="py-3 space-y-2 text-xs text-blue-100"><div class="flex justify-between"><span>Booking advance</span><strong id="summaryAdvance">₹2,500</strong></div><div class="flex justify-between"><span>Remaining balance</span><strong id="summaryBalance">₹2,499</strong></div><p id="summaryCustom" class="hidden text-crown-goldLight">Custom upgrades and storage charges: quotation required. Amounts below exclude these charges.</p></div>
                             <!-- Total Payable -->
                             <div class="py-5 flex items-baseline justify-between">
                                 <div>
                                     <span class="text-sm font-semibold text-blue-100 block">Total Payable</span>
-                                    <span class="text-[11px] text-blue-200">Payable upon confirmation on WhatsApp</span>
+                                    <span class="text-[11px] text-blue-200">Base package · additional scope quoted separately</span>
                                 </div>
                                 <div class="text-right">
-                                    <span class="font-display font-extrabold text-3xl sm:text-4xl text-gold-bright">₹4,999/-</span>
+                                    <span id="summaryTotal" class="font-display font-extrabold text-3xl sm:text-4xl text-gold-bright">₹4,999/-</span>
                                 </div>
                             </div>
 
@@ -768,9 +805,9 @@
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
-                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee for standard whole-rupee orders (₹2,500 for the ₹4,999 package); remaining ₹2,499 upon final preview approval prior to go-live. Any additional or premium-domain charges require separate approval.</li>
+                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
                 <li><strong class="text-crown-deep">Delivery Timeline:</strong> Standard turnaround time is 3–5 working days after receiving brand content, logo, and business details.</li>
-                <li><strong class="text-crown-deep">Scope of Offer:</strong> Covers a professional single-page responsive website with all 10 listed integrations. Additional custom pages or e-commerce modules can be added at nominal charges.</li>
+                <li><strong class="text-crown-deep">Scope of Offer:</strong> Basic includes a responsive single-page website and up to 10 products; Growth supports up to 20 and Premium up to 50 products. Videos and animations are excluded from Basic and may be quoted separately. Additional media storage and work are assessed before agreement. E-commerce and additional pages are not automatically included.</li>
             </ul>
 
             <div class="mt-6 flex justify-end">
@@ -916,10 +953,37 @@
             }
             checkDomainBtn.addEventListener('click',checkDomain);
 
+
+            const packageCatalog = <?=json_encode(crown_packages(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?>;
+            const packageChoice=document.getElementById('packageChoice'), productCount=document.getElementById('productCount'), requestVideo=document.getElementById('requestVideo'), requestAnimation=document.getElementById('requestAnimation'), requestCustom=document.getElementById('requestCustom'), storageMB=document.getElementById('storageMB');
+            const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+            const selectedPackage=()=>packageCatalog[packageChoice.value]||packageCatalog.basic;
+            function mediaSelection(){return requestVideo.checked||requestAnimation.checked||requestCustom.checked;}
+            function updatePackageSummary(){
+                const p=selectedPackage(), custom=mediaSelection(), count=Number(productCount.value), advance=Math.ceil(p.price/2);
+                productCount.max=String(p.limit);
+                document.getElementById('packageLimit').textContent=p.label+' allows up to '+p.limit+' catalogue products.'+(count>p.limit?' Choose a larger package.':'');
+                document.getElementById('summaryPlan').textContent='Crownstun '+p.label;
+                document.getElementById('summaryPackageLabel').textContent=p.name;
+                document.getElementById('summaryPrice').textContent=money(p.price);
+                document.getElementById('summaryTotal').textContent=money(p.price);
+                document.getElementById('summaryProducts').textContent=productCount.value+' / '+p.limit;
+                document.getElementById('summaryAdvance').textContent=money(advance);
+                document.getElementById('summaryBalance').textContent=money(p.price-advance);
+                document.getElementById('summaryCustom').classList.toggle('hidden',!custom);
+                document.getElementById('storageRequest').classList.toggle('hidden',!custom);
+                if(!custom)storageMB.value='';
+                const pay=document.getElementById('payBookingBtn'), notice=document.getElementById('customBookingNotice'), amounts=document.getElementById('onlineBookingAmounts');
+                if(pay){pay.textContent='Book & Pay '+money(advance);pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
+            }
+            [packageChoice,productCount,requestVideo,requestAnimation,requestCustom,storageMB].forEach(el=>{el.addEventListener('input',updatePackageSummary);el.addEventListener('change',updatePackageSummary);});
+            document.querySelectorAll('.package-select').forEach(el=>el.addEventListener('click',()=>{packageChoice.value=el.dataset.package;updatePackageSummary();}));
+            updatePackageSummary();
+
             // Quick Add-on Chips Handler
             document.querySelectorAll('.addon-chip').forEach(chip => {
                 chip.addEventListener('click', () => {
-                    const addonText = chip.getAttribute('data-addon');
+                    const addonText = chip.getAttribute('data-addon'); if(addonText==='Logo Design Needed'||addonText==='Extra Pages Required'){requestCustom.checked=true;updatePackageSummary();}
                     const currentNotes = notesInput.value.trim();
                     if (!currentNotes.includes(addonText)) {
                         notesInput.value = currentNotes ? `${currentNotes}, ${addonText}` : addonText;
@@ -935,13 +999,18 @@
                 const category = categorySelect.value;
                 const rawDomain = formatDomainValue(domainInput.value);
                 const domain = rawDomain ? (rawDomain.includes('.') ? rawDomain : `${rawDomain}.com`) : 'Need domain suggestion';
-                const notes = notesInput.value.trim() || 'Standard ₹4,999/- MSME Package';
+                const p=selectedPackage(); const notes = notesInput.value.trim() || 'Standard package scope';
 
                 return [
                     `*NEW WEBSITE ORDER — CROWNSTUN* 👑`,
                     `----------------------------------`,
-                    `*Package:* Exclusive MSME Website Offer`,
-                    `*Offer Price:* ₹4,999/- (1-Year Domain FREE)`,
+                    `*Package:* ${p.name}`,
+                    `*Base Price:* ${money(p.price)}`,
+                    `*Products:* ${productCount.value} / ${p.limit}`,
+                    `*Video:* ${requestVideo.checked?"Requested":"No"}`,
+                    `*Animation:* ${requestAnimation.checked?"Requested":"No"}`,
+                    `*Estimated additional storage (MB):* ${storageMB.value||"Not measured"}`,
+                    `*Custom quotation:* ${mediaSelection()?"Required":"No"}`,
                     `----------------------------------`,
                     `*Client Name:* ${owner}`,
                     `*Phone:* ${document.getElementById("customerPhone").value.trim()}`,
@@ -986,13 +1055,17 @@
             async function submitApplication(openWhatsApp,book=false) {
                 if(book && !document.getElementById('bookingTerms')?.checked){showOrderError('Accept the booking terms before paying.');return;}
                 if (savingApplication) return;
+                const p=selectedPackage(), count=Number(productCount.value);
+                if(productCount.value===''||!Number.isInteger(count)||count<0||count>p.limit){showOrderError('Choose a package that supports your product count. For more than 50 products, contact support for a custom quotation.');return;}
+                if(book&&mediaSelection()){showOrderError('Submit an enquiry for custom media or additional scope before paying.');return;}
+                if(storageMB.value&&!storageMB.validity.valid){showOrderError('Enter a valid estimated storage in MB.');return;}
                 const phone = document.getElementById('customerPhone').value.trim();
                 const email = document.getElementById('customerEmail').value.trim();
                 let domain = formatDomainValue(domainInput.value);
                 if (domain && !domain.includes('.')) domain += '.com';
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and agree to the privacy notice.'); return;}
                 if (domain && !supportedDomain.test(domain)) {showOrderError('Enter a valid .com, .in or .org domain, or leave it blank for a domain suggestion.'); return;}
-                const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
+                const data = {package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;

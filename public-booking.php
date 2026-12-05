@@ -1,11 +1,13 @@
 <?php
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
+require_once __DIR__.'/package-catalog.php';
 function agency_public_enabled():bool{
- try{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['public_booking']??false)!==true||($c['terms_approved']??false)!==true||($c['auto_verify']??false)!==true||$c['mode']!=='live')return false;
+ try{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['public_booking']??false)!==true||($c['terms_approved']??false)!==true||($c['terms_version']??'')!=='2026-12-05-v2'||($c['auto_verify']??false)!==true||$c['mode']!=='live')return false;
  db()->query('SELECT id FROM agency_bookings LIMIT 0');db()->query('SELECT id FROM agency_payu_links LIMIT 0');db()->query('SELECT id FROM agency_mail_outbox LIMIT 0');db()->query('SELECT booking_id FROM agency_public_consents LIMIT 0');$mail=crown_mail_config();return ($mail['enabled']??false)===true&&is_readable(dirname(__DIR__).'/Crownstun_Strategy_Group_Letterhead_Final_A4.pdf')&&is_readable(dirname(__DIR__).'/crownstun-pdf/vendor/autoload.php');}catch(Throwable $e){return false;}
 }
-function agency_public_booking(PDO $d,string $requestId,array $fields):array{
+function agency_public_booking(PDO $d,string $requestId,array $fields,array $selection):array{
  if(!agency_public_enabled())throw new DomainException('Online booking is not available. Please submit an enquiry.');
+ if($selection['custom'])throw new DomainException('Custom quotation required.');$p=crown_packages()[$selection['key']]??null;if(!$p||$p['price']!==$selection['price'])throw new DomainException('Invalid package.');$total=$p['price']*100;$advance=crown_package_advance($p['price'])*100;
  $d->beginTransaction();try{
  $q=$d->prepare('SELECT * FROM website_orders WHERE request_id=? FOR UPDATE');$q->execute([$requestId]);$e=$q->fetch();if(!$e||$e['status']==='Cancelled')throw new DomainException('Application unavailable.');
  foreach($fields as $k=>$value)if((string)$e[$k]!==$value)throw new DomainException('Application details changed; start a new application.');
@@ -13,11 +15,11 @@ function agency_public_booking(PDO $d,string $requestId,array $fields):array{
  if(!$b){
  $q=$d->prepare('INSERT INTO agency_customers(name,business,phone,email,location) VALUES (?,?,?,?,?)');$q->execute([$e['owner_name'],$e['business_name'],$e['phone'],$e['email'],$e['business_location']]);$cid=(int)$d->lastInsertId();
  $ref='CS-B-'.strtoupper(bin2hex(random_bytes(8)));
- $d->prepare('INSERT INTO agency_bookings(reference,customer_id,enquiry_ref,service,domain,requirements,total_paise,advance_paise) VALUES (?,?,?,?,?,?,?,?)')->execute([$ref,$cid,$e['reference'],'Basic website package',$e['preferred_domain'],$e['notes'],499900,250000]);
- $b=['id'=>(int)$d->lastInsertId(),'reference'=>$ref,'total_paise'=>499900,'advance_paise'=>250000,'stage'=>'Awaiting advance'];
+ $d->prepare('INSERT INTO agency_bookings(reference,customer_id,enquiry_ref,service,domain,requirements,total_paise,advance_paise) VALUES (?,?,?,?,?,?,?,?)')->execute([$ref,$cid,$e['reference'],$p['name'],$e['preferred_domain'],$e['notes'],$total,$advance]);
+ $b=['id'=>(int)$d->lastInsertId(),'reference'=>$ref,'total_paise'=>$total,'advance_paise'=>$advance,'stage'=>'Awaiting advance'];
  }
- if((int)$b['total_paise']!==499900||(int)$b['advance_paise']!==250000)throw new DomainException('This application has a different agreed price. Contact support.');
- $d->prepare("INSERT INTO agency_public_consents(booking_id,terms_version,consent_at) VALUES (?,'2026-12-05-v1',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE booking_id=booking_id")->execute([$b['id']]);
+ if((int)$b['total_paise']!==$total||(int)$b['advance_paise']!==$advance)throw new DomainException('This application has a different agreed price. Contact support.');
+ $d->prepare("INSERT INTO agency_public_consents(booking_id,terms_version,consent_at) VALUES (?,'2026-12-05-v2',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE booking_id=booking_id")->execute([$b['id']]);
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  $_SESSION['public_booking_id']=(int)$b['id'];
