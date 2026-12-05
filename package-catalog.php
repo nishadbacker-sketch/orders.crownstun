@@ -2,10 +2,10 @@
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
 function crown_packages():array{
  return [
-  'basic'=>['name'=>'Basic website package','label'=>'Basic','price'=>4999,'limit'=>10,'scope'=>'Single-page website','description'=>'For organisations, professionals and small MSME catalogues.'],
-  'growth'=>['name'=>'Growth website package','label'=>'Growth','price'=>9999,'limit'=>20,'scope'=>'Up to 5 website pages','description'=>'For growing MSMEs with a wider range of products. Includes custom enquiry forms.'],
-  'professional'=>['name'=>'Professional website package','label'=>'Professional','price'=>14999,'limit'=>35,'scope'=>'Up to 8 website pages','description'=>'For established businesses. Includes advanced SEO setup and custom enquiry forms.'],
-  'premium'=>['name'=>'Premium website package','label'=>'Premium','price'=>19999,'limit'=>50,'scope'=>'Up to 12 website pages','description'=>'For MSMEs with extensive product ranges. Includes advanced SEO setup and custom enquiry forms.']
+  'basic'=>['name'=>'Basic website package','label'=>'Basic','price'=>4999,'regular_price'=>9999,'limit'=>10,'scope'=>'Single-page website','description'=>'For organisations, professionals and small MSME catalogues.'],
+  'growth'=>['name'=>'Growth website package','label'=>'Growth','price'=>9999,'regular_price'=>19999,'limit'=>20,'scope'=>'Up to 5 website pages','description'=>'For growing MSMEs with a wider range of products. Includes custom enquiry forms.'],
+  'professional'=>['name'=>'Professional website package','label'=>'Professional','price'=>14999,'regular_price'=>29999,'limit'=>35,'scope'=>'Up to 8 website pages','description'=>'For established businesses. Includes advanced SEO setup and custom enquiry forms.'],
+  'premium'=>['name'=>'Premium website package','label'=>'Premium','price'=>19999,'regular_price'=>39999,'limit'=>50,'scope'=>'Up to 12 website pages','description'=>'For MSMEs with extensive product ranges. Includes advanced SEO setup and custom enquiry forms.']
  ];
 }
 function crown_package_by_price(int $price):?array{
