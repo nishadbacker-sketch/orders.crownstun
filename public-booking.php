@@ -3,7 +3,7 @@ if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
 require_once __DIR__.'/package-catalog.php';
 require_once __DIR__.'/offer-campaign.php';
 function agency_public_enabled():bool{
- try{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['public_booking']??false)!==true||($c['terms_approved']??false)!==true||($c['terms_version']??'')!=='2026-12-05-v2'||($c['auto_verify']??false)!==true||$c['mode']!=='live')return false;
+ try{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['public_booking']??false)!==true||($c['terms_approved']??false)!==true||($c['terms_version']??'')!=='2026-12-05-v3'||($c['auto_verify']??false)!==true||$c['mode']!=='live')return false;
  db()->query('SELECT id FROM agency_bookings LIMIT 0');db()->query('SELECT id FROM agency_payu_links LIMIT 0');db()->query('SELECT id FROM agency_mail_outbox LIMIT 0');db()->query('SELECT booking_id FROM agency_public_consents LIMIT 0');$mail=crown_mail_config();return ($mail['enabled']??false)===true&&is_readable(dirname(__DIR__).'/Crownstun_Strategy_Group_Letterhead_Final_A4.pdf')&&is_readable(dirname(__DIR__).'/crownstun-pdf/vendor/autoload.php');}catch(Throwable $e){return false;}
 }
 function agency_public_booking(PDO $d,string $requestId,array $fields,array $selection):array{
@@ -23,7 +23,7 @@ function agency_public_booking(PDO $d,string $requestId,array $fields,array $sel
  $b=['id'=>(int)$d->lastInsertId(),'reference'=>$ref,'total_paise'=>$total,'advance_paise'=>$advance,'stage'=>'Awaiting advance'];
  }
  if((int)$b['total_paise']!==$total||(int)$b['advance_paise']!==$advance)throw new DomainException('This application has a different agreed price. Contact support.');
- $d->prepare("INSERT INTO agency_public_consents(booking_id,terms_version,consent_at) VALUES (?,'2026-12-05-v2',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE booking_id=booking_id")->execute([$b['id']]);
+ $d->prepare("INSERT INTO agency_public_consents(booking_id,terms_version,consent_at) VALUES (?,'2026-12-05-v3',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE booking_id=booking_id")->execute([$b['id']]);
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}finally{crown_offer_unlock($d);}
  $_SESSION['public_booking_id']=(int)$b['id'];

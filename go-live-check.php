@@ -34,7 +34,7 @@ if(in_array('--connections',$argv,true)){
 }else echo "SKIP | External authentication checks; rerun with --connections to check OAuth and SMTP.\n";
 check('PayU live environment',fn()=>crown_payu_config()['mode']==='live');
 foreach(['enabled','public_booking','auto_verify','terms_approved'] as $flag)check('PayU flag '.$flag,fn()=>(crown_payu_config()[$flag]??false)===true);
-check('Current terms version',fn()=>(crown_payu_config()['terms_version']??'')==='2026-12-05-v2');
+check('Current terms version',fn()=>(crown_payu_config()['terms_version']??'')==='2026-12-05-v3');
 check('Automatic email enabled',fn()=>(crown_mail_config()['enabled']??false)===true);
 check('Public checkout locally enabled',fn()=>agency_public_enabled()&&crown_offer_snapshot()['known']&&crown_offer_snapshot()['open']);
 echo "CHECK | Confirm worker schedules, delivery inbox, approved charges/refund terms and end-to-end test payments separately.\n";
