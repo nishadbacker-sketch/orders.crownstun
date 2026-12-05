@@ -183,7 +183,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <section id="offer" class="premium-hero">
  <div class="premium-hero-inner">
   <div class="premium-intro">
-   <p class="premium-eyebrow"><span></span> WEBSITE DESIGN FOR MSMEs &amp; ORGANISATIONS</p>
    <h1>Your business.<br>Your brand.<br><em>Your digital future.</em></h1>
    <p class="premium-lead" style="font-weight:700; margin-bottom:0;">We build your website.</p>
    <p class="premium-lead">Make your first impression count. We design professional websites that showcase your products, services and brand.</p>
@@ -208,6 +207,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
    <p class="stage-caption">Project-inspired device previews · explore the live websites below.</p>
   </div>
  </div>
+ <p class="premium-eyebrow" style="justify-content:center;text-align:center;margin:0;padding:0 18px 20px;"><span aria-hidden="true" style="flex-shrink:0;"></span> WEBSITE DESIGN FOR MSMEs &amp; ORGANISATIONS</p>
 </section>
 <div class="premium-trust"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure PayU payments</span><span><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Verified payment receipts</span><span><i class="fa-solid fa-check-double" aria-hidden="true"></i> Preview approval before final payment</span></div>
 <section id="recent-projects" class="premium-projects">
