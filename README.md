@@ -18,3 +18,6 @@ The supplied hosting invoice is recorded as a single reference subscription. Bac
 
 ## Internal agency bookings
 Back up MySQL and apply agency-orders.sql once. Existing public enquiries remain unchanged; administrator may explicitly convert an enquiry or create a manual booking. ₹2,000 advance is credited against agreed total. Verify receipts manually; no payment gateway, refunds, customer portal or automatic purchases. Test duplicate receipt reference, payment caps, advance and launch gates before use. Service master is editable reference pricing; agreed totals are entered manually. Receipt IDs are stored, printable PDFs pending.
+
+## PayU authentication test
+Keep crownstun-payu-config.php one directory above public_html with rotated credentials, mode live or test, merchant_id as a string, and enabled false. Do not commit secrets. After deploying, sign in to admin.php#payu and use Test PayU Connection. Requires PHP cURL and outbound HTTPS. This obtains a short-lived OAuth token only and discards it; no payment links, charges, webhook processing or automatic token caching are enabled. No database migration is required for this authentication test.
