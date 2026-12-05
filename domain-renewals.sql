@@ -2,6 +2,9 @@ CREATE TABLE IF NOT EXISTS website_domain_renewals (domain VARCHAR(253) CHARACTE
 
 -- Confirmed dates supplied by owner; preserve any existing manually edited rows.
 INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES
-('crownstun.com','2027-10-31',''),
-('gharnic.com','2027-11-06',''),
-('benusnaturals.com','2027-11-26','');
+('crownstun.com','2027-10-31','BigRock.in'),
+('gharnic.com','2027-11-06','BigRock.in'),
+('benusnaturals.com','2027-11-26','BigRock.in');
+
+-- Fill previously blank registrar values without changing existing expiry dates.
+UPDATE website_domain_renewals SET registrar='BigRock.in' WHERE domain IN ('crownstun.com','gharnic.com','benusnaturals.com') AND registrar='';
