@@ -157,7 +157,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
                     <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
                     <a href="#recent-projects" class="hover:text-crown-lightNavy transition-colors">Recent Projects</a>
-                    <a href="#order-builder" class="hover:text-crown-lightNavy transition-colors">Customize &amp; Order</a>
+                    <a href="#order-builder" class="hover:text-crown-lightNavy transition-colors">Book Online</a>
                 </nav>
 
                 <!-- Header actions including private administrator login -->
@@ -199,13 +199,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
             <!-- Main Headline -->
             <h1 class="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-crown-deep max-w-4xl mx-auto leading-[1.12]">
-                Your business <br class="hidden sm:inline">
-                <span class="text-crown-lightNavy">deserves a website.</span>
+                Your business deserves<br class="hidden sm:inline">
+                <span class="text-crown-lightNavy">a professional website.</span>
             </h1>
 
             <!-- Subtext -->
             <p class="mt-5 text-base sm:text-xl text-crown-slate max-w-2xl mx-auto font-medium leading-relaxed">
-                Build a professional digital presence with clear pricing, responsive design and a simple online booking process.
+                Professionally designed. Built for your business. Ready to grow.
             </p>
 
             <!-- Light Navy Price Spotlight Card -->
@@ -233,13 +233,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             </div>
                         </div>
 
+                        <div class="mt-5 border-t border-white/20 pt-4"><p class="font-display text-xl sm:text-2xl font-extrabold text-white">Book today with just ₹2,500</p><p class="text-sm text-blue-100 mt-1">Remaining balance after final preview approval, before launch.</p><p class="text-xs text-blue-100 mt-3">Responsive design · Eligible domain for one year · Clear package pricing</p></div>
                         <!-- Primary & Secondary CTAs -->
                         <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3.5">
                             <a
                                 href="#package"
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-gold-gradient text-crown-deep font-display font-extrabold text-sm sm:text-base shadow-gold-btn hover:scale-[1.02] active:scale-95 transition-all"
                             >
-                                <span>Explore Website Packages</span>
+                                <span>Compare Packages</span>
                                 <i class="fa-solid fa-arrow-down"></i>
                             </a>
                             <a
@@ -247,7 +248,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl border border-white/40 bg-white/10 hover:bg-white/20 text-white font-display font-bold text-sm sm:text-base transition-all"
                             >
                                 <i class="fa-solid fa-arrow-right text-sm"></i>
-                                <span>Book Your Website</span>
+                                <span>Book My Website Now</span>
                             </a>
                         </div>
                     </div>
@@ -299,7 +300,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         <li><?= $key==='basic'?'WhatsApp integration':'Custom enquiry forms' ?></li>
                     </ul>
                     <div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?></small></div>
-                    <a href="#order-builder" data-package="<?=h($key)?>" class="package-select pricing-button">Choose <?=h($plan['label'])?> <span aria-hidden="true">→</span></a>
+                    <a href="#order-builder" data-package="<?=h($key)?>" class="package-select pricing-button">Book at ₹<?=h(number_format(crown_package_advance($plan['price'])))?> <span aria-hidden="true">→</span></a>
                 </article>
                 <?php endforeach;?>
             </div>
@@ -474,10 +475,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             <?php endforeach;?>
         </div>
         <p class="mt-7 text-xs sm:text-sm text-crown-slate leading-relaxed">These projects illustrate different scopes of work. Advanced animation, video, custom portals and other bespoke features are not automatically included in standard website packages and require separate assessment and quotation.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><a href="#package" class="rounded-xl border border-crown-iceBorder bg-crown-ice px-5 py-3 text-sm font-bold text-crown-navy">Compare packages</a><a href="#order-builder" class="rounded-xl bg-crown-navy text-white px-5 py-3 text-sm font-bold">Request your website</a></div>
+        <div class="mt-8 flex flex-wrap gap-3"><a href="#package" class="rounded-xl border border-crown-iceBorder bg-crown-ice px-5 py-3 text-sm font-bold text-crown-navy">Compare packages</a><a href="#order-builder" class="rounded-xl bg-crown-navy text-white px-5 py-3 text-sm font-bold">Book your website</a></div>
     </div>
 </section>
 
+<section class="py-12 sm:py-16 bg-crown-ice border-t border-crown-iceBorder"><div class="max-w-6xl mx-auto px-4 sm:px-6"><h2 class="text-center font-display font-extrabold text-3xl text-crown-deep mb-7">How booking works</h2><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><?php foreach([['01','Choose your package','Select the website plan that fits your business.'],['02','Book with an advance','Enter your contact details and pay 50% when online checkout is available.'],['03','We develop your website','Share your logo, content and domain preferences during onboarding. Approve the final preview before paying the balance.']] as $step):?><article class="bg-white border border-crown-iceBorder rounded-2xl p-6"><span class="font-bold text-crown-goldDark text-sm"><?=h($step[0])?></span><h3 class="font-display font-bold text-lg mt-2"><?=h($step[1])?></h3><p class="text-sm text-crown-slate mt-2"><?=h($step[2])?></p></article><?php endforeach;?></div></div></section>
 <section id="order-builder" class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Section Heading -->
@@ -486,7 +488,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     <i class="fa-brands fa-whatsapp text-emerald-600"></i> Advance Payment &amp; Enquiries
                 </span>
                 <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-crown-deep">
-                    Book Your Website in <span class="text-crown-lightNavy">60 Seconds</span>
+                    Book Your Website <span class="text-crown-lightNavy">in a Few Steps</span>
                 </h2>
                 <p class="mt-3 text-crown-slate text-sm sm:text-base">
                     Choose your package, enter your business details and book your order directly by paying the advance. Enquiries are optional. You can also contact CROWNSTUN on WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
@@ -511,14 +513,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             </select>
                             <input id="productCount" type="hidden" value="0">
                             <p id="packageLimit" class="text-xs text-crown-slate">Basic allows up to 10 catalogue products.</p>
-                            <label class="flex gap-2 text-sm"><input type="checkbox" id="requestVideo"> Video upgrade (custom quote)</label>
+                            <details class="rounded-xl border border-crown-iceBorder bg-white p-3"><summary class="cursor-pointer font-semibold text-sm text-crown-navy">Need custom extras? (optional)</summary><div class="mt-3 space-y-3"><label class="flex gap-2 text-sm"><input type="checkbox" id="requestVideo"> Video upgrade (custom quote)</label>
                             <label class="flex gap-2 text-sm"><input type="checkbox" id="requestAnimation"> Animation upgrade (custom quote)</label>
                             <label class="flex gap-2 text-sm"><input type="checkbox" id="requestCustom"> Other custom requirements / additional pages</label>
                             <div id="storageRequest" class="hidden">
                                 <label for="storageMB" class="block text-xs font-bold text-crown-navy">Estimated additional media storage (MB, optional)</label>
                                 <input id="storageMB" type="number" min="0.01" max="9999999" step=".01" class="w-full mt-2 p-3 rounded-xl border border-crown-iceBorder bg-white text-sm">
                                 <p class="text-xs mt-2 text-crown-slate">Final custom storage charges are based on measured consumption and agreed rates.</p>
-                            </div>
+                            </div></div></details>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <!-- Full Name / Owner Name -->
@@ -563,7 +565,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 <label class="block text-xs font-bold uppercase text-crown-navy">WhatsApp / Mobile *<input id="customerPhone" type="tel" autocomplete="tel" required maxlength="24" placeholder="+91 98765 43210" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
 <label class="block text-xs font-bold uppercase text-crown-navy">Email *<input id="customerEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder text-sm normal-case"></label>
-</div><label class="block text-sm font-medium text-crown-navy">Business location (optional)<input id="customerLocation" maxlength="160" placeholder="City / district" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder"></label>
+</div><details class="rounded-xl border border-crown-iceBorder p-4 space-y-4"><summary class="cursor-pointer font-semibold text-sm text-crown-navy">Optional project details — can be provided after booking</summary><label class="block text-sm font-medium text-crown-navy">Business location (optional)<input id="customerLocation" maxlength="160" placeholder="City / district" class="mt-2 w-full p-3 rounded-xl bg-crown-ice border border-crown-iceBorder"></label>
 <!-- Business Category Dropdown -->
                         <div>
                             <label for="businessCategory" class="block text-xs font-bold uppercase tracking-wider text-crown-navy mb-2">
@@ -582,7 +584,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                     <option value="Service / Consultant">Service / Consultant</option>
                                     <option value="Food / Cafe">Food / Cafe</option>
                                     <option value="Healthcare / Clinic">Healthcare / Clinic</option>
-                                    <option value="Other">Other</option>
+                                    <option value="Other" selected>Other / To be discussed</option>
                                 </select>
                                 <span class="pointer-events-none absolute inset-y-0 right-0 pr-3.5 flex items-center text-crown-slate">
                                     <i class="fa-solid fa-chevron-down text-xs"></i>
@@ -659,8 +661,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 class="w-full px-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
                             ></textarea>
                         </div>
-                    <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
-<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Order · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php endif;?>
+                    </details><label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Order · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php else:?><p class="rounded-xl border border-crown-iceBorder bg-crown-ice p-3 text-sm text-crown-slate">Online payment is currently unavailable. Send an enquiry for booking assistance.</p><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
                         <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl border border-crown-iceBorder bg-white hover:bg-crown-ice text-crown-navy font-display font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enquiry Only</span></button>
                         <p class="text-xs text-center text-crown-slate">Enquiries are free and do not confirm a paid booking.</p>
@@ -732,7 +734,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 </div>
                             </div>
 
-                            <!-- Primary CTA: Enquire on WhatsApp -->
+                            <?php if($publicBooking):?><button type="button" id="summaryBook" class="w-full rounded-xl bg-gold-gradient text-crown-deep font-bold py-4 mb-3">Continue to secure booking</button><?php endif;?>
+                            <!-- Secondary CTA: Enquire on WhatsApp -->
                             <button
                                 type="button"
                                 id="placeWhatsappOrderBtn"
@@ -787,6 +790,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
         </div>
     </section>
 
+    <section id="faq" class="py-14 bg-white border-t border-crown-iceBorder"><div class="max-w-3xl mx-auto px-4 sm:px-6"><h2 class="font-display font-extrabold text-3xl text-center mb-7">Frequently asked questions</h2><?php foreach([['Do I need to pay the full amount today?','No. The advance is 50% rounded up to the next rupee. The remaining balance is due after final preview approval, before launch.'],['Is the domain included?','One eligible standard domain for the first year is included, subject to availability. Premium domains, renewals and hosting charges are confirmed separately before payment.'],['Do I need to prepare content before booking?','No. Your logo, preferred domain, content and product details can be discussed during project onboarding.'],['Are animation, video and e-commerce included?','These are not automatically included. Custom scope and additional storage are assessed and quoted separately.'],['When will my website be ready?','Standard projects typically take 3–5 working days after receipt of the required content and details. Custom projects may take longer.'],['How is my booking confirmed?','A paid booking is confirmed only after payment verification. See the booking terms for cancellation and refund details.']] as $faq):?><details class="border-b border-crown-iceBorder py-4"><summary class="cursor-pointer font-semibold text-crown-navy"><?=h($faq[0])?></summary><p class="mt-2 text-sm leading-relaxed text-crown-slate"><?=h($faq[1])?></p></details><?php endforeach;?><p class="text-sm mt-5"><a href="booking-terms.php" class="underline text-crown-navy">Booking and refund terms</a></p></div></section>
     <footer class="bg-white border-t border-crown-iceBorder pt-12 pb-24 sm:pb-14">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row items-center justify-between gap-8">
@@ -844,11 +848,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <!-- ===================================================================== -->
     <a
         href="#order-builder"
-        aria-label="Chat with CROWNSTUN on WhatsApp"
-        class="fixed bottom-5 right-5 z-50 wa-pulse flex items-center gap-2.5 bg-[#25D366] hover:bg-[#20bd5a] text-crown-deep font-display font-extrabold px-4 py-3.5 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
+        aria-label="Book your website"
+        class="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-gold-gradient text-crown-deep font-display font-extrabold px-4 py-3.5 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
     >
-        <i class="fa-brands fa-whatsapp text-2xl"></i>
-        <span class="hidden sm:inline text-sm">Order on WhatsApp</span>
+        <i class="fa-solid fa-calendar-check text-lg"></i>
+        <span class="text-sm">Book Now</span>
     </a>
 
     <!-- ===================================================================== -->
@@ -1127,6 +1131,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 else applicationReceipt.scrollIntoView({block:'center'});
             });
             successDialog.addEventListener('cancel',()=>{continueToWhatsApp=false;});
+            document.getElementById('summaryBook')?.addEventListener('click',()=>{document.getElementById('bookingTerms')?.scrollIntoView({block:'center'});document.getElementById('bookingTerms')?.focus({preventScroll:true});});
             orderForm.addEventListener('submit', e => {e.preventDefault(); submitApplication(false,e.submitter?.id==='payBookingBtn');});
             let requestId = null, lastPayload = null;
             function showOrderError(msg) { formAlertText.textContent = msg; formAlert.classList.remove('hidden'); formAlert.scrollIntoView({block:'center'}); }
