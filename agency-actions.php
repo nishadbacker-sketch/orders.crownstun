@@ -33,6 +33,9 @@ function agency_action(string $action):void{
  $d->prepare('INSERT INTO agency_bookings(reference,customer_id,enquiry_ref,service,domain,requirements,total_paise) VALUES (?,?,?,?,?,?,?)')->execute(['CS-B-'.strtoupper(bin2hex(random_bytes(8))),$customer,$enquiry,$service,$domain,$notes,$total]);
  }elseif(in_array($action,['booking_edit','payment_add','stage_update'],true)){
  $id=agency_id('booking_id');$q=$d->prepare('SELECT * FROM agency_bookings WHERE id=? FOR UPDATE');$q->execute([$id]);$b=$q->fetch();if(!$b)throw new DomainException('Booking not found');$q=$d->prepare('SELECT COALESCE(SUM(amount_paise),0) FROM agency_payments WHERE booking_id=?');$q->execute([$id]);$paid=(int)$q->fetchColumn();
+ if(in_array($action,['booking_edit','payment_add','stage_update'],true)){
+ try{$q=$d->prepare("SELECT COUNT(*) FROM agency_payu_links WHERE booking_id=? AND state<>'verified'");$q->execute([$id]);if((int)$q->fetchColumn()>0)throw new DomainException('Resolve the outstanding PayU payment link before changing this booking or recording another payment.');}catch(PDOException $e){if($e->getCode()!=='42S02')throw $e;}
+ }
  if($action==='booking_edit'){
  if($b['stage']==='Completed'||$b['stage']==='Cancelled')throw new DomainException('Closed booking');$total=agency_money('total');if($total<max(200000,$paid))throw new DomainException('Total cannot be below advance or receipts');
  $d->prepare('UPDATE agency_bookings SET service=?,domain=?,requirements=?,total_paise=? WHERE id=?')->execute([agency_text('service',160),agency_text('domain',253,false),agency_text('requirements',4000,false),$total,$id]);

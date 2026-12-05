@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS agency_payu_links (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ purpose ENUM('advance','balance') NOT NULL,
+ invoice_no VARCHAR(25) NOT NULL UNIQUE,
+ mode ENUM('test','live') NOT NULL,
+ amount_paise BIGINT UNSIGNED NOT NULL,
+ link_url VARCHAR(1000) NULL,
+ state ENUM('reserved','open','verified','review') NOT NULL DEFAULT 'reserved',
+ txn_id VARCHAR(160) NULL UNIQUE,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ verified_at DATETIME NULL,
+ UNIQUE KEY one_link_per_purpose(booking_id,purpose),
+ FOREIGN KEY (booking_id) REFERENCES agency_bookings(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
