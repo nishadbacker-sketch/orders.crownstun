@@ -1,4 +1,4 @@
-<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&agency_public_enabled(); ?>
+<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&$offer["known"]&&agency_public_enabled(); ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -228,8 +228,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 Basic single-page website &bull; Up to 10 products &bull; Terms apply
                             </p>
                             <div class="mt-4 pt-3 border-t border-white/20 w-full text-center">
-                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":"Year-end offer ended" ?></p>
+                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base"><?= $offer["open"]?"Exclusive year-end offer · First 50 MSMEs only":"Year-end offer closed" ?></p>
                                 <p class="mt-1 text-xs sm:text-sm text-blue-100"><?php if($offer["open"]):?>Valid until 31 December 2026 or the first 50 confirmed MSME bookings across all packages, whichever comes first.<?php else:?>Contact us for current pricing and booking assistance.<?php endif;?></p>
+                                <?php if($offer["open"]&&$offer["known"]):?><p class="mt-3 text-white font-bold" aria-live="polite"><?=h($offer["remaining"])?> of 50 slots available</p><p class="text-xs text-blue-100"><?=h($offer["confirmed"])?> confirmed · <?=h(max(0,$offer["held"]-$offer["confirmed"]))?> reserved pending verification</p><?php elseif($offer["open"]):?><p class="mt-3 text-xs text-blue-100">Contact us to confirm remaining offer availability.</p><?php endif;?>
                             </div>
                         </div>
 
@@ -886,7 +887,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             </div>
 
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
-                <li><strong class="text-crown-deep">Offer Validity:</strong> Available until 31 December 2026 (IST), or the first 50 confirmed MSME bookings across all four packages, whichever comes first. Crownstun monitors availability manually. Enquiries do not reserve an offer slot.</li>
+                <li><strong class="text-crown-deep">Offer Validity:</strong> Available until 31 December 2026 (IST), or the first 50 confirmed MSME bookings across all four packages, whichever comes first. Checkout reserves capacity pending verification. Enquiries do not reserve an offer slot.</li>
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
                 <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee on the selected package; remaining balance upon final preview approval before launch. Custom media, additional storage and premium-domain charges require separate approval.</li>
