@@ -444,13 +444,13 @@
             <!-- Section Heading -->
             <div class="text-center max-w-3xl mx-auto mb-12">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-crown-iceSoft border border-crown-iceBorder text-crown-navy text-xs font-bold uppercase tracking-widest">
-                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Online Application &amp; WhatsApp
+                    <i class="fa-brands fa-whatsapp text-emerald-600"></i> Advance Payment &amp; Enquiries
                 </span>
                 <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-crown-deep">
                     Book Your Website in <span class="text-crown-lightNavy">60 Seconds</span>
                 </h2>
                 <p class="mt-3 text-crown-slate text-sm sm:text-base">
-                    Customize your business details and preferred free domain below. Submit your application securely online, or continue to CROWNSTUN’s WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
+                    Choose your package and enter your business details. Pay the advance to book, or send an enquiry without payment. You can also contact CROWNSTUN on WhatsApp (<span class="text-crown-navy font-bold">+91 9072075455</span>).
                 </p>
             </div>
 
@@ -621,10 +621,10 @@
                             ></textarea>
                         </div>
                     <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
-<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book &amp; Pay ₹2,500</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php endif;?>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Pay Advance ₹2,500</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
-                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl bg-crown-navy hover:bg-crown-lightNavy text-white font-display font-bold text-base shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Submit Application</span></button>
-                        <p class="text-xs text-center text-crown-slate">Submit your request online. No payment or WhatsApp message is required.</p>
+                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl bg-crown-navy hover:bg-crown-lightNavy text-white font-display font-bold text-base shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Send Enquiry</span></button>
+                        <p class="text-xs text-center text-crown-slate">Enquiries are free and do not confirm a paid booking.</p>
                         <div id="applicationReceipt" role="status" aria-live="polite" class="hidden rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-sm text-emerald-800"></div>
 </form>
                 </div>
@@ -693,14 +693,14 @@
                                 </div>
                             </div>
 
-                            <!-- Primary CTA: Save Request &amp; Continue to WhatsApp -->
+                            <!-- Primary CTA: Enquire on WhatsApp -->
                             <button
                                 type="button"
                                 id="placeWhatsappOrderBtn"
                                 class="w-full py-4 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-crown-deep font-display font-extrabold text-base shadow-lg flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]"
                             >
                                 <i class="fa-brands fa-whatsapp text-2xl"></i>
-                                <span>Save Request &amp; Continue to WhatsApp</span>
+                                <span>Enquire on WhatsApp</span>
                             </button>
 
                             <!-- Secondary Fallback: Copy Order Summary -->
@@ -818,13 +818,13 @@
     <dialog id="applicationSuccessDialog" aria-labelledby="applicationSuccessTitle" aria-describedby="applicationDomainNotice" style="width:min(92vw,520px);max-width:520px;max-height:90vh;overflow:auto;padding:0;border:0;border-radius:22px;margin:auto;box-shadow:0 24px 80px rgba(14,34,71,.35);background:#fff;color:#0e2247">
         <div style="padding:28px;text-align:center">
             <div style="margin:0 auto 14px;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:#e8f6ee;color:#17834d;font-size:28px" aria-hidden="true">&#10003;</div>
-            <h2 id="applicationSuccessTitle" style="font-size:24px;font-weight:800;line-height:1.2;margin:0 0 10px">Application submitted successfully!</h2>
+            <h2 id="applicationSuccessTitle" style="font-size:24px;font-weight:800;line-height:1.2;margin:0 0 10px">Enquiry sent successfully!</h2>
             <p id="applicationSuccessReference" style="font-size:14px;font-weight:600;margin:0 0 18px"></p>
             <div style="padding:16px;text-align:left;background:#f4f7fc;border:1px solid #d8e3f2;border-radius:12px;font-size:14px;line-height:1.65">
                 <p style="font-weight:700;margin:0 0 6px">Important domain registration notice</p>
                 <p id="applicationDomainNotice" style="margin:0">Domain registration is subject to availability. Premium domain charges may apply and will be confirmed before registration. Standard domains within the offer budget are eligible for selection.</p>
             </div>
-            <p style="font-size:13px;line-height:1.5;margin:16px 0;color:#435777">Our team will contact you to confirm your application and next steps.</p>
+            <p style="font-size:13px;line-height:1.5;margin:16px 0;color:#435777">Our team will contact you to discuss your requirements and next steps.</p>
             <button id="applicationSuccessClose" type="button" autofocus style="display:block;width:100%;padding:14px 20px;border:0;border-radius:12px;background:#1a3a73;color:#fff;font-weight:700;cursor:pointer">OK</button>
         </div>
     </dialog>
@@ -1013,7 +1013,7 @@
                 document.getElementById('storageRequest').classList.toggle('hidden',!custom);
                 if(!custom)storageMB.value='';
                 const pay=document.getElementById('payBookingBtn'), notice=document.getElementById('customBookingNotice'), amounts=document.getElementById('onlineBookingAmounts');
-                if(pay){pay.textContent='Book & Pay '+money(advance);pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
+                if(pay){pay.textContent='Pay Advance '+money(advance);pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
             }
             [packageChoice,productCount,requestVideo,requestAnimation,requestCustom,storageMB].forEach(el=>{el.addEventListener('input',updatePackageSummary);el.addEventListener('change',updatePackageSummary);});
             document.querySelectorAll('.package-select').forEach(el=>el.addEventListener('click',()=>{packageChoice.value=el.dataset.package;updatePackageSummary();}));
@@ -1074,7 +1074,7 @@
             const successClose = document.getElementById('applicationSuccessClose');
             let continueToWhatsApp = false;
             function showApplicationSuccess(reference, openWhatsApp) {
-                successReference.textContent='Application reference: '+reference;
+                successReference.textContent='Enquiry reference: '+reference;
                 continueToWhatsApp=openWhatsApp;
                 successClose.textContent=openWhatsApp?'Continue to WhatsApp':'OK';
                 if(!successDialog.open) successDialog.showModal();
@@ -1116,7 +1116,7 @@
                 savingApplication=true;
                 placeWhatsappOrderBtn.disabled = true;
                 submitApplicationBtn.disabled = true; const payBtn=document.getElementById('payBookingBtn');if(payBtn)payBtn.disabled=true;
-                submitApplicationBtn.querySelector('span').textContent='Submitting…';
+                submitApplicationBtn.querySelector('span').textContent='Processing…';
                 formAlert.classList.add('hidden');
                 applicationReceipt.classList.add('hidden');
                 try {
@@ -1124,18 +1124,18 @@
                     const result = await res.json();
                     if (!res.ok || !result.reference) throw new Error(result.error || 'Unable to save your request. Please try again.');
                     if(book && result.booking_reference){location.assign(result.payment_url || result.status_url);return;}
-                    if(book){showOrderError('Application saved. Online payment is unavailable; contact support with reference '+result.reference);return;}
+                    if(book){showOrderError('Request saved. Online payment is unavailable; contact support with reference '+result.reference);return;}
                     const message = messageSnapshot + '\n*Order reference:* ' + result.reference;
                     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
                     savedPayload=fingerprint; savedReference=result.reference; savedWhatsAppUrl=waUrl;
                     applicationReceipt.replaceChildren();
-                    const title=document.createElement('strong');title.className='block';title.textContent='Application submitted successfully!';
+                    const title=document.createElement('strong');title.className='block';title.textContent='Enquiry sent successfully!';
                     const detail=document.createElement('p');detail.className='mt-1';detail.textContent='Reference: '+result.reference+'. Our team will contact you to confirm the next steps.';
                     const link=document.createElement('a');link.href=waUrl;link.textContent='Continue to WhatsApp (optional)';link.className='inline-block mt-2 underline font-bold';
                     applicationReceipt.append(title,detail,link);applicationReceipt.classList.remove('hidden');
                     showApplicationSuccess(result.reference,openWhatsApp);
                 } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');}
-                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Submit Application';}
+                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Send Enquiry';}
             }
 
             // Copy Order Summary Fallback
