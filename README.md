@@ -68,3 +68,6 @@ The December campaign is managed manually. `offer-campaign.php` contains `crown_
 
 ### Automatic year-end campaign (supersedes manual campaign section)
 The shared counter uses the existing agency booking, consent and payment tables; no separate campaign migration is required. Public checkout serializes discounted reservations using MySQL GET_LOCK; unpaid public bookings remain reserved. The homepage shows only database-backed availability, and unknown capacity blocks online checkout while allowing enquiries. Offer closes at midnight 1 January 2027 IST or when all 50 places are allocated. Manual bookings must be reconciled and managed by the administrator to prevent overselling; the automatic count includes matching discounted bookings with recorded advances. Existing payment safeguards remain unchanged.
+
+### Single-command production preflight
+From Hostinger SSH run `cd ~/domains/orders.crownstun.com/public_html && php go-live-check.php --connections`. This CLI-only script checks database tables, capacity, PDF generation using synthetic data, OAuth and SMTP authentication, and activation flags. It prints no secrets and makes no bookings, charges or sends email. A local PASS is not an end-to-end payment test. Keep payment activation off until sandbox tests, worker schedules, refund approval and charge disclosures are confirmed.
