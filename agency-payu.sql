@@ -20,3 +20,18 @@ CREATE TABLE IF NOT EXISTS agency_payu_poll (
  result VARCHAR(24) NOT NULL,
  FOREIGN KEY(link_id) REFERENCES agency_payu_links(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS agency_mail_outbox (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ event_key VARCHAR(100) NOT NULL UNIQUE,
+ kind ENUM('payment_link','receipt') NOT NULL,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ link_id BIGINT UNSIGNED NULL,
+ recipient VARCHAR(254) NOT NULL,
+ payload TEXT NOT NULL,
+ status ENUM('pending','sending','accepted','review','obsolete') NOT NULL DEFAULT 'pending',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ attempted_at DATETIME NULL,
+ accepted_at DATETIME NULL,
+ FOREIGN KEY(booking_id) REFERENCES agency_bookings(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

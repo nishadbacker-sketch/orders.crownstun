@@ -2,7 +2,7 @@
 // Hostinger cron invokes this file using PHP CLI, never HTTP.
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require __DIR__.'/bootstrap.php';define('CROWNSTUN_ADMIN_CONTROLLER',true);
-require __DIR__.'/payu-auth.php';require __DIR__.'/payu-links.php';
+require __DIR__.'/payu-auth.php';require __DIR__.'/payu-links.php';require __DIR__.'/agency-mail.php';
 try{
  $c=crown_payu_config();if(($c['enabled']??false)!==true||($c['auto_verify']??false)!==true){echo "PayU scheduled reconciliation disabled.\n";exit;}
  $lock=fopen(dirname(__DIR__).'/crownstun-payu-reconcile.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){echo "Reconciliation already running or lock unavailable.\n";exit;}

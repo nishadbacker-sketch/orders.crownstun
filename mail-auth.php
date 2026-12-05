@@ -20,7 +20,7 @@ function crown_smtp_command($socket,string $command,array $expected,string $fail
  $data=$command."\r\n";$offset=0;while($offset<strlen($data)){$n=fwrite($socket,substr($data,$offset));if($n===false||$n===0)throw new DomainException('SMTP connection interrupted.');$offset+=$n;}
  [$code,$lines]=crown_smtp_reply($socket);if(!in_array($code,$expected,true))throw new DomainException($failure.' (SMTP '.$code.').');return $lines;
 }
-function crown_smtp_authenticate(array $c,bool $sendTest=false):void{
+function crown_smtp_authenticate(array $c,bool $sendTest=false,?array $delivery=null):void{
  if(!extension_loaded('openssl'))throw new DomainException('PHP OpenSSL is unavailable.');
  $ctx=stream_context_create(['ssl'=>['verify_peer'=>true,'verify_peer_name'=>true,'peer_name'=>$c['host'],'SNI_enabled'=>true,'allow_self_signed'=>false]]);
  $socket=@stream_socket_client('tls://'.$c['host'].':465',$errno,$errstr,12,STREAM_CLIENT_CONNECT,$ctx);
@@ -37,6 +37,12 @@ function crown_smtp_authenticate(array $c,bool $sendTest=false):void{
  }elseif(in_array('PLAIN',$methods,true)){
  crown_smtp_command($socket,'AUTH PLAIN '.base64_encode("\0".$c['username']."\0".$c['password']),[235],'Zoho rejected authentication. Check app password and SMTP plan access');
  }else throw new DomainException('Zoho did not advertise supported SMTP password authentication.');
+ if($delivery!==null){
+ crown_smtp_command($socket,'MAIL FROM:<support@crownstun.com>',[250],'Sender rejected');
+ crown_smtp_command($socket,'RCPT TO:<'.$delivery['recipient'].'>',[250,251],'Recipient rejected');
+ crown_smtp_command($socket,'DATA',[354],'Message submission rejected');
+ crown_smtp_command($socket,$delivery['message']."\r\n.",[250],'Message acceptance uncertain');
+ }
  if($sendTest){
  crown_smtp_command($socket,'MAIL FROM:<support@crownstun.com>',[250],'Sender rejected');
  crown_smtp_command($socket,'RCPT TO:<support@crownstun.com>',[250,251],'Recipient rejected');
@@ -55,4 +61,13 @@ function crown_mail_test(bool $sendTest=false):void{
  try{$c=crown_mail_config();$r['host']=$c['host'];crown_smtp_authenticate($c,$sendTest);$r['ok']=true;$r['message']=$sendTest?'Zoho accepted the test email to support@crownstun.com. Check inbox and spam to confirm delivery.':'Zoho SMTP authentication succeeded. No email was sent.';}
  catch(Throwable $e){$r['message']=$e instanceof DomainException?$e->getMessage():'SMTP test unavailable. Check server configuration.';}
  $_SESSION['mail_test_result']=$r;header('Location: admin.php#mail');exit;
+}
+
+function crown_smtp_deliver(array $c,string $recipient,string $subject,string $body,?string $pdf,string $id):void{
+ if(($c['enabled']??false)!==true||!filter_var($recipient,FILTER_VALIDATE_EMAIL)||preg_match('/[\r\n]/',$recipient.$subject.$id)||!preg_match('/^[a-zA-Z0-9.@-]+$/D',$id))throw new DomainException('Email delivery unavailable.');
+ $headers=['From: Crownstun Support <support@crownstun.com>','Reply-To: support@crownstun.com','To: <'.$recipient.'>','Subject: =?UTF-8?B?'.base64_encode($subject).'?=','Date: '.gmdate('D, d M Y H:i:s').' +0000','Message-ID: <'.$id.'>','MIME-Version: 1.0'];
+ $encoded=rtrim(chunk_split(base64_encode($body),76,"\r\n"));
+ if($pdf===null){$headers[]='Content-Type: text/plain; charset=UTF-8';$headers[]='Content-Transfer-Encoding: base64';$message=implode("\r\n",$headers)."\r\n\r\n".$encoded;}
+ else{$boundary='crown'.bin2hex(random_bytes(16));$headers[]='Content-Type: multipart/mixed; boundary="'.$boundary.'"';$message=implode("\r\n",$headers)."\r\n\r\n--".$boundary."\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".$encoded."\r\n--".$boundary."\r\nContent-Type: application/pdf; name=\"crownstun-receipt.pdf\"\r\nContent-Disposition: attachment; filename=\"crownstun-receipt.pdf\"\r\nContent-Transfer-Encoding: base64\r\n\r\n".rtrim(chunk_split(base64_encode($pdf),76,"\r\n"))."\r\n--".$boundary."--";}
+ crown_smtp_authenticate($c,false,['recipient'=>$recipient,'message'=>$message]);
 }

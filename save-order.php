@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/bootstrap.php'; require __DIR__.'/domain-service.php'; start_session(); define('CROWNSTUN_ADMIN_CONTROLLER',true);require __DIR__.'/payu-auth.php';require __DIR__.'/payu-links.php';require __DIR__.'/public-booking.php'; header('Content-Type: application/json; charset=utf-8');
+require __DIR__.'/bootstrap.php'; require __DIR__.'/domain-service.php'; start_session(); define('CROWNSTUN_ADMIN_CONTROLLER',true);require __DIR__.'/payu-auth.php';require __DIR__.'/payu-links.php';require __DIR__.'/agency-mail.php';require __DIR__.'/public-booking.php'; header('Content-Type: application/json; charset=utf-8');
 function respond(int $code,array $data): never {http_response_code($code);echo json_encode($data,JSON_UNESCAPED_UNICODE);exit;}
 if($_SERVER['REQUEST_METHOD']!=='POST') respond(405,['error'=>'POST required']);
 if(!verify_csrf($_SERVER['HTTP_X_CSRF_TOKEN']??'')) respond(403,['error'=>'Session expired. Refresh the page and try again.']);

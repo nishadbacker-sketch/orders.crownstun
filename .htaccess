@@ -36,3 +36,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <Files "public-booking.php">
  Require all denied
 </Files>
+
+<FilesMatch "^(agency-documents\.php|agency-mail\.php|mail-outbox\.php|composer-pdf\.json)$">
+ Require all denied
+</FilesMatch>

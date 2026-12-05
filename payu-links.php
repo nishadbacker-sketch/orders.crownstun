@@ -64,6 +64,7 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  agency_payu_match($remote,$l);
  $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('Unexpected checkout URL. Confirm in PayU dashboard.');
  $d->prepare("UPDATE agency_payu_links SET link_url=?,state=IF(state='reserved','open',state) WHERE id=?")->execute([$url,$l['id']]);
+ if($c['mode']==='live'&&($action==='create'||agency_payu_paise($remote['totalAmountCollected']??0)===0)){crown_queue_link($d,(int)$l['id'],$id);}
  if($action==='refresh'){
  $collected=agency_payu_paise($remote['totalAmountCollected']??null);
  if($collected===(int)$l['amount_paise']){
@@ -83,7 +84,7 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  if(in_array($current['stage'],['Cancelled','Completed'],true)||$paid+(int)$fresh['amount_paise']>(int)$current['total_paise'])throw new DomainException('Payment conflicts with current balance. Manual reconciliation required.');
  $date=substr((string)($t['createdOn']??''),0,10);$dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date);if(!$dt||$dt->format('Y-m-d')!==$date)throw new DomainException('Payment date missing.');
  $d->prepare("UPDATE agency_payu_links SET state='verified',txn_id=?,verified_at=UTC_TIMESTAMP() WHERE id=?")->execute([$txn,$fresh['id']]);
- $d->prepare("INSERT INTO agency_payments(booking_id,receipt,amount_paise,method,payment_ref,paid_on) VALUES (?,?,?,'PayU',?,?)")->execute([$id,'CS-R-'.strtoupper(bin2hex(random_bytes(8))),$fresh['amount_paise'],'PAYU-'.$txn,$date]);
+ $receipt='CS-R-'.strtoupper(bin2hex(random_bytes(8)));$d->prepare("INSERT INTO agency_payments(booking_id,receipt,amount_paise,method,payment_ref,paid_on) VALUES (?,?,?,'PayU',?,?)")->execute([$id,$receipt,$fresh['amount_paise'],'PAYU-'.$txn,$date]);crown_queue_receipt($d,$id,$receipt,(int)$fresh['amount_paise'],'PayU','PAYU-'.$txn,$date,$paid+(int)$fresh['amount_paise']);
  if($current['stage']==='Awaiting advance'&&$paid+(int)$fresh['amount_paise']>=(int)$current['advance_paise'])$d->prepare("UPDATE agency_bookings SET stage='Advance verified' WHERE id=?")->execute([$id]);
  }
  $d->commit();
