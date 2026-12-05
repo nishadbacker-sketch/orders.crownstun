@@ -13,3 +13,8 @@ UPDATE website_domain_renewals SET registrar='BigRock.in' WHERE domain IN ('crow
 INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES ('swasthalearning.com','2027-11-23','Hostinger');
 UPDATE website_domain_renewals SET registrar='Hostinger' WHERE domain='swasthalearning.com' AND registrar='';
 UPDATE website_domain_renewals SET expiry_date='2027-11-23' WHERE domain='swasthalearning.com' AND expiry_date IS NULL;
+
+-- Wix renewal date supplied by owner; preserve existing manually edited records.
+INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES ('nbake.in','2029-08-30','Wix');
+UPDATE website_domain_renewals SET registrar='Wix' WHERE domain='nbake.in' AND registrar='';
+UPDATE website_domain_renewals SET expiry_date='2029-08-30' WHERE domain='nbake.in' AND expiry_date IS NULL;
