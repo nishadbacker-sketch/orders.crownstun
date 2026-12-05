@@ -4,3 +4,7 @@ DirectoryIndex index.php
  Require all denied
 </FilesMatch>
 RedirectMatch 404 "(^|/)\.git(/|$)"
+
+<Files "domain-renewals.sql">
+ Require all denied
+</Files>

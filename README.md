@@ -9,3 +9,6 @@ Deploy the main branch through the PHP/HTML website's Advanced > Git menu, root 
 ## Live domain availability
 
 Uses the free DigMyName public HTTPS API. PHP cURL and outbound HTTPS are needed for optional lookups. Results and price estimates are provisional. Customers can submit any syntactically valid supported preferred domain (.com, .in or .org) without an availability or price check, or leave it blank. Submission does not reserve, purchase or confirm eligibility for a domain. After successful database storage, the application shows the domain availability and premium charge notice. Crownstun confirms availability, standard-domain budget eligibility and any premium charges before registration. No automated purchases. Free service rate limits apply. Attribution is in the footer.
+
+## Renewal register
+Back up the existing database, then import domain-renewals.sql once using phpMyAdmin. No existing tables are modified. The renewal register shows an unavailable storage message until migration is applied. Record confirmed registrar expiry dates. Reminders display on dashboard access only.
