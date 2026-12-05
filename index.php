@@ -1,4 +1,4 @@
-<?php require __DIR__."/bootstrap.php"; start_session(); ?>
+<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/public-booking.php"; $publicBooking=agency_public_enabled(); ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -545,6 +545,7 @@
                             ></textarea>
                         </div>
                     <label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. This is an enquiry, not a confirmed paid order.</span></label>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong>Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Standard package only. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book &amp; Pay ₹2,500</button></div><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
                         <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl bg-crown-navy hover:bg-crown-lightNavy text-white font-display font-bold text-base shadow-md flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Submit Application</span></button>
                         <p class="text-xs text-center text-crown-slate">Submit your request online. No payment or WhatsApp message is required.</p>
@@ -767,7 +768,7 @@
             <ul class="mt-5 space-y-3 text-xs sm:text-sm text-crown-slate list-disc pl-5 leading-relaxed">
                 <li><strong class="text-crown-deep">Free Domain Registration:</strong> Includes 1 standard top-level domain (<code class="text-crown-lightNavy font-semibold">.com</code>, <code class="text-crown-lightNavy font-semibold">.in</code>, or <code class="text-crown-lightNavy font-semibold">.org</code>) free for the first 12 months, subject to availability and standard-domain eligibility. Premium domain charges may apply and will be confirmed before registration.</li>
                 <li><strong class="text-crown-deep">Renewal Policy:</strong> Domain renewal after the first year and hosting charges are confirmed separately before payment.</li>
-                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance payment to initiate design &amp; domain booking (₹2,499.50 for the ₹4,999 standard package); remaining balance of ₹2,499.50 upon final preview approval prior to go-live. For custom orders, advance is calculated on the agreed total, rounded up to the nearest paise.</li>
+                <li><strong class="text-crown-deep">Project Initiation &amp; Payment:</strong> 50% advance rounded up to the nearest whole rupee for standard whole-rupee orders (₹2,500 for the ₹4,999 package); remaining ₹2,499 upon final preview approval prior to go-live. Any additional or premium-domain charges require separate approval.</li>
                 <li><strong class="text-crown-deep">Delivery Timeline:</strong> Standard turnaround time is 3–5 working days after receiving brand content, logo, and business details.</li>
                 <li><strong class="text-crown-deep">Scope of Offer:</strong> Covers a professional single-page responsive website with all 10 listed integrations. Additional custom pages or e-commerce modules can be added at nominal charges.</li>
             </ul>
@@ -978,11 +979,12 @@
                 else applicationReceipt.scrollIntoView({block:'center'});
             });
             successDialog.addEventListener('cancel',()=>{continueToWhatsApp=false;});
-            orderForm.addEventListener('submit', e => {e.preventDefault(); submitApplication(false);});
+            orderForm.addEventListener('submit', e => {e.preventDefault(); submitApplication(false,e.submitter?.id==='payBookingBtn');});
             let requestId = null, lastPayload = null;
             function showOrderError(msg) { formAlertText.textContent = msg; formAlert.classList.remove('hidden'); formAlert.scrollIntoView({block:'center'}); }
             placeWhatsappOrderBtn.addEventListener('click', () => submitApplication(true));
-            async function submitApplication(openWhatsApp) {
+            async function submitApplication(openWhatsApp,book=false) {
+                if(book && !document.getElementById('bookingTerms')?.checked){showOrderError('Accept the booking terms before paying.');return;}
                 if (savingApplication) return;
                 const phone = document.getElementById('customerPhone').value.trim();
                 const email = document.getElementById('customerEmail').value.trim();
@@ -990,18 +992,18 @@
                 if (domain && !domain.includes('.')) domain += '.com';
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and agree to the privacy notice.'); return;}
                 if (domain && !supportedDomain.test(domain)) {showOrderError('Enter a valid .com, .in or .org domain, or leave it blank for a domain suggestion.'); return;}
-                const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, fax:document.getElementById('companyFax').value};
+                const data = {owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;
-                if (savedPayload===fingerprint && savedReference) {
+                if (!book && savedPayload===fingerprint && savedReference) {
                     showApplicationSuccess(savedReference,openWhatsApp);
                     return;
                 }
                 const messageSnapshot=buildOrderMessage();
                 savingApplication=true;
                 placeWhatsappOrderBtn.disabled = true;
-                submitApplicationBtn.disabled = true;
+                submitApplicationBtn.disabled = true; const payBtn=document.getElementById('payBookingBtn');if(payBtn)payBtn.disabled=true;
                 submitApplicationBtn.querySelector('span').textContent='Submitting…';
                 formAlert.classList.add('hidden');
                 applicationReceipt.classList.add('hidden');
@@ -1009,6 +1011,8 @@
                     const res = await fetch('save-order.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('meta[name="order-csrf"]').content},body:JSON.stringify(data)});
                     const result = await res.json();
                     if (!res.ok || !result.reference) throw new Error(result.error || 'Unable to save your request. Please try again.');
+                    if(book && result.booking_reference){location.assign(result.payment_url || result.status_url);return;}
+                    if(book){showOrderError('Application saved. Online payment is unavailable; contact support with reference '+result.reference);return;}
                     const message = messageSnapshot + '\n*Order reference:* ' + result.reference;
                     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
                     savedPayload=fingerprint; savedReference=result.reference; savedWhatsAppUrl=waUrl;
@@ -1019,7 +1023,7 @@
                     applicationReceipt.append(title,detail,link);applicationReceipt.classList.remove('hidden');
                     showApplicationSuccess(result.reference,openWhatsApp);
                 } catch(e) {showOrderError(e.message || 'Unable to save. Please retry.');}
-                finally {savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Submit Application';}
+                finally {if(payBtn)payBtn.disabled=false;savingApplication=false;placeWhatsappOrderBtn.disabled=false;submitApplicationBtn.disabled=false;submitApplicationBtn.querySelector('span').textContent='Submit Application';}
             }
 
             // Copy Order Summary Fallback

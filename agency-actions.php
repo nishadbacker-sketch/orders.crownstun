@@ -8,7 +8,7 @@ function agency_money($key):int{
  $v=agency_text($key,15);if(!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D',$v))throw new DomainException('Enter a valid INR amount');$p=explode('.',$v);return (int)$p[0]*100+(int)str_pad($p[1]??'',2,'0');
 }
 function agency_id($key):int{$v=agency_text($key,18);if(!ctype_digit($v)||(int)$v<1)throw new DomainException('Invalid record');return (int)$v;}
-function agency_half_advance(int $total):int{return intdiv($total+1,2);}
+function agency_half_advance(int $total):int{return $total%100===0?min($total,100*intdiv($total+199,200)):intdiv($total+1,2);}
 function agency_inr($p):string{return '₹'.number_format((int)$p/100,2);}
 function agency_customer_fields():array{
  $name=agency_text('name',120);$business=agency_text('business',160);$phone=agency_text('phone',24);$email=agency_text('email',254,false);$location=agency_text('location',160,false);

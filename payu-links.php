@@ -47,6 +47,7 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  if($purpose==='balance'&&($paid<(int)$b['advance_paise']||$b['stage']!=='Ready for launch'))throw new DomainException('Balance link available after advance and customer approval.');
  if($amount<=0||$amount>(int)$b['total_paise']-$paid)throw new DomainException('No outstanding amount for this payment.');
  $q=$d->prepare("SELECT COUNT(*) FROM agency_payu_links WHERE booking_id=? AND state<>'verified'");$q->execute([$id]);if((int)$q->fetchColumn()>0)throw new DomainException('An unresolved payment link already exists.');
+ if($amount%100!==0)throw new DomainException('PayU documents whole-INR payment links. Use manual reconciliation for fractional-rupee agreed amounts until decimal support is verified.');
  $invoice='CS'.strtoupper(bin2hex(random_bytes(10)));$d->prepare('INSERT INTO agency_payu_links(booking_id,purpose,invoice_no,mode,amount_paise) VALUES (?,?,?,?,?)')->execute([$id,$purpose,$invoice,$c['mode'],$amount]);
  $l=['id'=>(int)$d->lastInsertId(),'invoice_no'=>$invoice,'mode'=>$c['mode'],'amount_paise'=>$amount,'state'=>'reserved','created_at'=>gmdate('Y-m-d H:i:s')];$new=true;
  }
@@ -58,7 +59,7 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  if($new){
  $phone=preg_replace('/\D/','',$b['phone']);if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $customer=['name'=>$b['name']];if(filter_var($b['email'],FILTER_VALIDATE_EMAIL))$customer['email']=$b['email'];if(preg_match('/^[0-9]{10}$/D',$phone))$customer['phone']=$phone;
- $remote=agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$l['invoice_no'],'description'=>'Crownstun website '.$purpose.' '.$b['reference'],'subAmount'=>(int)$l['amount_paise']/100,'currency'=>'INR','maxPaymentsAllowed'=>1,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'customer'=>$customer]);
+ $remote=agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$l['invoice_no'],'description'=>'Crownstun website '.$purpose.' '.$b['reference'],'subAmount'=>intdiv((int)$l['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>'https://orders.crownstun.com/booking-status.php','failureURL'=>'https://orders.crownstun.com/booking-status.php','customer'=>$customer]);
  }else{$remote=agency_payu_api($c,$path);}
  agency_payu_match($remote,$l);
  $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('Unexpected checkout URL. Confirm in PayU dashboard.');
