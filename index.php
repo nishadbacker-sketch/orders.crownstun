@@ -130,6 +130,7 @@
                 <nav class="hidden xl:flex items-center space-x-5 text-sm font-semibold text-crown-slate">
                     <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
                     <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
+                    <a href="#recent-projects" class="hover:text-crown-lightNavy transition-colors">Recent Projects</a>
                     <a href="#order-builder" class="hover:text-crown-lightNavy transition-colors">Customize &amp; Order</a>
                 </nav>
 
@@ -399,7 +400,44 @@
     <!-- ===================================================================== -->
     <!-- 4. INTERACTIVE ORDER & DOMAIN CHECKER (WHATSAPP ORDER BUILDER)        -->
     <!-- ===================================================================== -->
-    <section id="order-builder" class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
+    <section id="recent-projects" class="py-16 sm:py-24 bg-white border-t border-crown-iceBorder scroll-mt-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-10">
+            <div class="max-w-3xl">
+                <p class="text-xs font-bold tracking-[0.25em] uppercase text-crown-goldDark">Selected work</p>
+                <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-5xl text-crown-deep leading-tight">Recent <span class="text-crown-lightNavy">Projects</span></h2>
+                <p class="mt-4 text-sm sm:text-base text-crown-slate leading-relaxed">Explore examples of Crownstun's website design and development work across food, wellness, retail and education. Visit the project websites to review their design, content and customer experience.</p>
+            </div>
+            <a href="#order-builder" class="inline-flex items-center gap-2 font-semibold text-sm text-crown-navy">Start your own project <i class="fa-solid fa-arrow-right text-crown-goldDark" aria-hidden="true"></i></a>
+        </div>
+        <?php $publicProjects=[
+            ['name'=>'N BAKE','category'=>'Bakery & confectionery','url'=>'https://www.nbake.in/','domain'=>'nbake.in','icon'=>'fa-cake-candles','description'=>'A rose-gold bakery catalogue showcasing cake collections, occasions and custom product animations.','features'=>'Product catalogue · Custom visual experience'],
+            ['name'=>'BENU’S NATURALS','category'=>'Natural products & wellness','url'=>'https://benusnaturals.com/','domain'=>'benusnaturals.com','icon'=>'fa-leaf','description'=>'A branded product website presenting natural skincare, personal care and food collections.','features'=>'Brand identity · Product collections'],
+            ['name'=>'GHARNIC','category'=>'Food & snacks','url'=>'https://www.gharnic.com/','domain'=>'gharnic.com','icon'=>'fa-bag-shopping','description'=>'A product-focused website for chips, traditional snacks and convenient food products.','features'=>'Product presentation · Brand website'],
+            ['name'=>'Swastha Learning Clinic','category'=>'Child development & education','url'=>'https://swasthalearning.com/','domain'=>'swasthalearning.com','icon'=>'fa-graduation-cap','description'=>'A service-focused website presenting the clinic, its learning and developmental support services, and assessment access.','features'=>'Service website · Assessment integration']
+        ];?>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <?php foreach($publicProjects as $project):?>
+            <article class="rounded-3xl overflow-hidden border border-crown-iceBorder shadow-sm flex flex-col bg-white">
+                <div class="bg-light-navy-gradient px-6 py-9 min-h-[150px] flex flex-col items-start justify-between gap-4 text-white">
+                    <i class="fa-solid <?=h($project['icon'])?> text-2xl text-crown-goldLight" aria-hidden="true"></i>
+                    <div><p class="text-[10px] font-semibold uppercase tracking-widest text-blue-100"><?=h($project['category'])?></p><h3 class="font-display font-bold text-xl leading-tight mt-2"><?=h($project['name'])?></h3></div>
+                </div>
+                <div class="flex flex-col flex-1 p-5 sm:p-6">
+                    <p class="text-sm text-crown-slate leading-relaxed"><?=h($project['description'])?></p>
+                    <p class="mt-4 mb-6 text-xs font-semibold text-crown-navy"><?=h($project['features'])?></p>
+                    <a href="<?=h($project['url'])?>" target="_blank" rel="noopener noreferrer" class="mt-auto border border-crown-iceBorder rounded-xl px-4 py-3 font-semibold text-sm text-crown-navy inline-flex items-center justify-between gap-2 hover:bg-crown-ice transition-colors" aria-label="<?=h('Visit '.$project['name'].' website (opens in a new tab)')?>">Visit website <i class="fa-solid fa-arrow-up-right-from-square text-xs text-crown-goldDark" aria-hidden="true"></i></a>
+                    <p class="text-xs text-crown-slate mt-2 break-all"><?=h($project['domain'])?></p>
+                </div>
+            </article>
+            <?php endforeach;?>
+        </div>
+        <p class="mt-7 text-xs sm:text-sm text-crown-slate leading-relaxed">These projects illustrate different scopes of work. Advanced animation, video, custom portals and other bespoke features are not automatically included in standard website packages and require separate assessment and quotation.</p>
+        <div class="mt-8 flex flex-wrap gap-3"><a href="#package" class="rounded-xl border border-crown-iceBorder bg-crown-ice px-5 py-3 text-sm font-bold text-crown-navy">Compare packages</a><a href="#order-builder" class="rounded-xl bg-crown-navy text-white px-5 py-3 text-sm font-bold">Request your website</a></div>
+    </div>
+</section>
+
+<section id="order-builder" class="py-20 sm:py-28 bg-crown-ice relative border-t border-crown-iceBorder">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Section Heading -->
             <div class="text-center max-w-3xl mx-auto mb-12">
