@@ -1,4 +1,4 @@
-<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/public-booking.php"; $publicBooking=agency_public_enabled(); ?>
+<?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; $publicBooking=agency_public_enabled(); ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>

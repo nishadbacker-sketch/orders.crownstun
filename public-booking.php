@@ -1,8 +1,8 @@
 <?php
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
 function agency_public_enabled():bool{
- try{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['public_booking']??false)!==true||($c['terms_approved']??false)!==true||$c['mode']!=='live')return false;
- db()->query('SELECT id FROM agency_bookings LIMIT 0');db()->query('SELECT id FROM agency_payu_links LIMIT 0');return true;}catch(Throwable $e){return false;}
+ try{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['public_booking']??false)!==true||($c['terms_approved']??false)!==true||($c['auto_verify']??false)!==true||$c['mode']!=='live')return false;
+ db()->query('SELECT id FROM agency_bookings LIMIT 0');db()->query('SELECT id FROM agency_payu_links LIMIT 0');db()->query('SELECT id FROM agency_mail_outbox LIMIT 0');db()->query('SELECT booking_id FROM agency_public_consents LIMIT 0');$mail=crown_mail_config();return ($mail['enabled']??false)===true&&is_readable(dirname(__DIR__).'/Crownstun_Strategy_Group_Letterhead_Final_A4.pdf')&&is_readable(dirname(__DIR__).'/crownstun-pdf/vendor/autoload.php');}catch(Throwable $e){return false;}
 }
 function agency_public_booking(PDO $d,string $requestId,array $fields):array{
  if(!agency_public_enabled())throw new DomainException('Online booking is not available. Please submit an enquiry.');
@@ -17,6 +17,7 @@ function agency_public_booking(PDO $d,string $requestId,array $fields):array{
  $b=['id'=>(int)$d->lastInsertId(),'reference'=>$ref,'total_paise'=>499900,'advance_paise'=>250000,'stage'=>'Awaiting advance'];
  }
  if((int)$b['total_paise']!==499900||(int)$b['advance_paise']!==250000)throw new DomainException('This application has a different agreed price. Contact support.');
+ $d->prepare("INSERT INTO agency_public_consents(booking_id,terms_version,consent_at) VALUES (?,'2026-12-05-v1',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE booking_id=booking_id")->execute([$b['id']]);
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  $_SESSION['public_booking_id']=(int)$b['id'];

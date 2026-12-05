@@ -48,3 +48,10 @@ CREATE TABLE IF NOT EXISTS agency_project_expenses (
  UNIQUE KEY one_expense(booking_id,expense_ref),
  FOREIGN KEY(booking_id) REFERENCES agency_bookings(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS agency_public_consents (
+ booking_id BIGINT UNSIGNED PRIMARY KEY,
+ terms_version VARCHAR(40) NOT NULL,
+ consent_at DATETIME NOT NULL,
+ FOREIGN KEY(booking_id) REFERENCES agency_bookings(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

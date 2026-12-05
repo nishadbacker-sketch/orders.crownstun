@@ -40,3 +40,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(agency-documents\.php|agency-mail\.php|mail-outbox\.php|composer-pdf\.json)$">
  Require all denied
 </FilesMatch>
+
+<Files "agency-setup.sql">
+ Require all denied
+</Files>
