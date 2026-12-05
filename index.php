@@ -185,6 +185,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
   <div class="premium-intro">
    <p class="premium-eyebrow"><span></span> WEBSITE DESIGN FOR MSMEs &amp; ORGANISATIONS</p>
    <h1>Your business.<br>Your brand.<br><em>Your digital future.</em></h1>
+   <p class="premium-lead" style="font-weight:700; margin-bottom:0;">We build your website.</p>
    <p class="premium-lead">Make your first impression count. We design professional websites that showcase your products, services and brand.</p>
    <div class="premium-price">
     <div><span><?= $offer["open"]?"Year-end offer · from":"Contact us for current pricing" ?></span><?php if($offer["open"]):?><div><del>₹9,999</del> <strong>₹4,999</strong></div><small>Basic · single page · up to 10 products</small><?php endif;?></div>
