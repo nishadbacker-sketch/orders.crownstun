@@ -44,3 +44,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <Files "agency-setup.sql">
  Require all denied
 </Files>
+
+<Files "payment-unit.php">
+ Require all denied
+</Files>

@@ -47,3 +47,6 @@ Reimport agency-payu.sql to add agency_project_expenses. Record actual domain, h
 
 ## Consolidated go-live setup
 After backing up the existing database, import agency-setup.sql once (includes domain, hosting, booking, PayU, mail outbox, expenses and public consent tables; no DROP/ALTER). Use admin.php#readiness to check prerequisites. New online bookings record terms version and time. Public checkout requires mail enabled, original letterhead and PDF dependencies present, live PayU enabled, public_booking, auto_verify and terms_approved true; leave all off until separate sandbox tests and explicit terms approval. The draft cancellation wording is displayed until the terms flag is approved. Run PHP CLI cron for payu-reconcile.php and mail-outbox.php. Verify the receipt preview against the approved PDF. Public checkout must not go live before external gateway tests and deployment verification. The consolidated file replaces the need to import individual migrations separately.
+
+### Automated code checks
+GitHub Actions lints PHP and runs pure unit checks without secrets, network payments, or customer emails. These checks do not exercise MySQL transactions, PDF layout, SMTP delivery or real PayU responses. Run integration tests separately before enabling collection.
