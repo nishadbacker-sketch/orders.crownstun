@@ -13,3 +13,10 @@ CREATE TABLE IF NOT EXISTS agency_payu_links (
  UNIQUE KEY one_link_per_purpose(booking_id,purpose),
  FOREIGN KEY (booking_id) REFERENCES agency_bookings(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS agency_payu_poll (
+ link_id BIGINT UNSIGNED PRIMARY KEY,
+ checked_at DATETIME NOT NULL,
+ result VARCHAR(24) NOT NULL,
+ FOREIGN KEY(link_id) REFERENCES agency_payu_links(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

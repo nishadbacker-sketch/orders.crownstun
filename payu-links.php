@@ -1,7 +1,7 @@
 <?php
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
 function agency_payu_api(array $c,string $path,?array $payload=null):array{
- $token=crown_payu_token($c);
+ static $tokens=[];$key=hash('sha256',$c['mode'].'|'.$c['merchant_id'].'|'.$c['client_id'].'|'.$c['client_secret']);if(!isset($tokens[$key])||$tokens[$key]['expires_at']<=time()+60)$tokens[$key]=crown_payu_token($c);$token=$tokens[$key];
  $url=($c['mode']==='live'?'https://oneapi.payu.in':'https://uatoneapi.payu.in').'/payment-links'.$path;
  if(!preg_match('/^[0-9]+$/D',$c['merchant_id']))throw new DomainException('Invalid merchant ID.');
  $ch=curl_init($url);if(!$ch)throw new DomainException('API connection unavailable.');
@@ -26,8 +26,12 @@ function agency_payu_match(array $remote,array $local):void{
 }
 function agency_payu_action(string $action):void{
  if(empty($_SESSION['admin']))throw new DomainException('Sign in required.');
+ $id=agency_id('booking_id');$purpose=agency_text('purpose',7);
+ $_SESSION['agency_notice']=agency_payu_process($id,$purpose,$action);
+}
+function agency_payu_process(int $id,string $purpose,string $action):string{
  $c=crown_payu_config();if(($c['enabled']??false)!==true)throw new DomainException('PayU collection disabled in private configuration. Keep disabled until testing.');
- $d=db();$id=agency_id('booking_id');$purpose=agency_text('purpose',7);if(!in_array($purpose,['advance','balance'],true))throw new DomainException('Invalid payment purpose.');
+ $d=db();if(!in_array($purpose,['advance','balance'],true))throw new DomainException('Invalid payment purpose.');
  if(!in_array($action,['create','refresh'],true))throw new DomainException('Invalid PayU action.');
  // Reserve a unique invoice before contacting the gateway. Uncertain outcomes can only be recovered by lookup.
  $d->beginTransaction();
@@ -48,7 +52,7 @@ function agency_payu_action(string $action):void{
  if($l['mode']!==$c['mode'])throw new DomainException('Payment link belongs to another environment.');
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
- if($l['state']==='verified'){$_SESSION['agency_notice']='Payment already verified.';header('Location: admin.php#bookings');exit;}
+ if($l['state']==='verified')return 'Payment already verified.';
  $path='/'.rawurlencode($l['invoice_no']);
  if($new){
  $phone=preg_replace('/\D/','',$b['phone']);if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
@@ -82,8 +86,8 @@ function agency_payu_action(string $action):void{
  }
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
- $_SESSION['agency_notice']='PayU payment verified and recorded.';
- }else{$_SESSION['agency_notice']='Payment not verified. Check PayU status before taking further action.';}
- }else{$_SESSION['agency_notice']='Payment link available. Share only after confirming the intended customer and amount.';}
+ return 'PayU payment verified and recorded.';
+ }else{return 'Payment not verified. Check PayU status before taking further action.';}
+ }else{return 'Payment link available. Share only after confirming the intended customer and amount.';}
  header('Location: admin.php#bookings');exit;
 }

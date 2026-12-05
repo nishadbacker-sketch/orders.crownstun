@@ -28,3 +28,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(payu-links\.php|agency-payu\.sql)$">
  Require all denied
 </FilesMatch>
+
+<Files "payu-reconcile.php">
+ Require all denied
+</Files>
