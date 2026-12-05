@@ -92,7 +92,7 @@
             animation: pulse-ring 2.2s infinite;
         }
     </style>
-<meta name="crownstun-release" content="booking-first-v8">
+<meta name="crownstun-release" content="booking-first-v9">
 <style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
 <style>
 html{scroll-padding-top:96px}
@@ -301,7 +301,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         <li><?= $key==='basic'?'WhatsApp integration':'Custom enquiry forms' ?></li>
                     </ul>
                     <?php if($offer["open"]):?><div class="pricing-payment"><span>Booking advance</span><strong>₹<?=h(number_format(crown_package_advance($plan['price'])))?></strong><small>Balance ₹<?=h(number_format($plan['price']-crown_package_advance($plan['price'])))?> after preview approval</small></div><?php endif;?>
-                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" data-package="<?=h($key)?>" class="package-select pricing-button"><?= $offer["open"]?($publicBooking?"Book at ₹":"Start at ₹").h(number_format(crown_package_advance($plan["price"]))):"Contact us" ?> <span aria-hidden="true">→</span></a>
+                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" data-package="<?=h($key)?>" class="package-select pricing-button"><?= $offer["open"]?"Book at ₹".h(number_format(crown_package_advance($plan["price"]))):"Contact us" ?> <span aria-hidden="true">→</span></a>
                 </article>
                 <?php endforeach;?>
             </div>
@@ -328,7 +328,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     Complete Your <span class="text-crown-lightNavy">Website Booking</span>
                 </h2>
                 <p class="mt-3 text-crown-slate text-sm sm:text-base">
-                    Select a package and provide four contact details. <?= $publicBooking?"Continue to secure PayU checkout.":"Request a secure advance-payment link from our team; direct online checkout is temporarily unavailable." ?> Your website booking is confirmed only after payment verification.
+                    Select a package and provide four contact details. <?= $publicBooking?"Continue to secure PayU checkout.":"Start your booking today. Our team will arrange your secure advance-payment link." ?> Your website booking is confirmed only after payment verification.
                 </p>
             </div>
 
@@ -499,10 +499,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                             ></textarea>
                         </div>
                     </details><label class="flex items-start gap-3 text-xs text-crown-slate leading-relaxed"><input id="customerConsent" type="checkbox" required class="mt-1"><span>I agree that Crownstun may store the details I submit and contact me about this website request by phone, email or WhatsApp. <a href="privacy.php" target="_blank" rel="noopener" class="underline">Privacy notice</a>. Submitting an enquiry does not confirm a paid order. Online booking, if selected, is confirmed only after payment verification.</span></label>
-<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Order · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php else:?><p class="rounded-xl border border-crown-iceBorder bg-crown-ice p-3 text-sm text-crown-slate">Direct online checkout is temporarily unavailable. Request your advance-payment link below. This saves your selected package and contact details; no payment is taken and no slot is reserved yet.</p><?php endif;?>
+<?php if($publicBooking):?><div class="rounded-xl p-4 border border-crown-iceBorder text-sm"><strong id="onlineBookingAmounts">Book online: ₹2,500 advance · ₹2,499 balance</strong><p class="mt-2">Base package only; custom media or other extras require an enquiry. Domain purchase is subject to availability and confirmation; premium charges require approval. Refund and cancellation terms: <a class="underline" href="booking-terms.php" target="_blank" rel="noopener">read booking terms</a>.</p><label class="flex gap-2 mt-3"><input type="checkbox" id="bookingTerms"> I agree to the booking terms and authorize this one-time payment through PayU.</label><button type="submit" id="payBookingBtn" class="mt-3 w-full py-3 rounded-xl bg-crown-navy text-white font-bold">Book Now · Pay ₹2,500 Advance</button><p id="customBookingNotice" class="hidden text-xs text-crown-slate mt-2">Submit an enquiry for custom scope and storage pricing before paying.</p></div><?php else:?><p class="rounded-xl border border-crown-iceBorder bg-crown-ice p-3 text-sm text-crown-slate">Book now to submit your selected package. Our team will arrange your secure advance-payment link. Direct online checkout is temporarily unavailable.</p><?php endif;?>
 <input type="text" id="companyFax" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px" />
-                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl <?= $publicBooking?'border border-crown-iceBorder bg-white text-crown-navy':'bg-crown-navy text-white' ?> font-display font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span><?= $publicBooking?"Ask a question":"Request Payment Link" ?></span></button>
-                        <p class="text-xs text-center text-crown-slate">A payment-link request does not reserve a slot or confirm a paid order.</p>
+                        <button type="submit" id="submitApplicationBtn" class="w-full py-4 px-6 rounded-2xl <?= $publicBooking?'border border-crown-iceBorder bg-white text-crown-navy':'bg-crown-navy text-white' ?> font-display font-semibold text-sm flex items-center justify-center gap-2 transition disabled:opacity-60"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span><?= $publicBooking?"Ask a question":"Book Now" ?></span></button>
+                        <p class="text-xs text-center text-crown-slate">Your order and offer slot are confirmed only after advance payment is verified.</p>
                         <div id="applicationReceipt" role="status" aria-live="polite" class="hidden rounded-xl p-4 border border-emerald-300 bg-emerald-50 text-sm text-emerald-800"></div>
 </form>
                 </div>
@@ -1045,8 +1045,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 document.getElementById('storageRequest').classList.toggle('hidden',!custom);
                 if(!custom)storageMB.value='';
                 const pay=document.getElementById('payBookingBtn'), notice=document.getElementById('customBookingNotice'), amounts=document.getElementById('onlineBookingAmounts');
-                if(!pay){const fallback=document.getElementById('submitApplicationBtn');if(fallback)fallback.querySelector('span').textContent=custom?'Request Custom Quote':'Request Payment Link';}
-                if(pay){const fallback=document.getElementById('submitApplicationBtn');fallback.querySelector('span').textContent=custom?'Request Custom Quote':'Ask a question';pay.textContent='Book Order · Pay '+money(advance)+' Advance';pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
+                if(!pay){const fallback=document.getElementById('submitApplicationBtn');if(fallback)fallback.querySelector('span').textContent=custom?'Request Custom Quote':'Book Now';}
+                if(pay){const fallback=document.getElementById('submitApplicationBtn');fallback.querySelector('span').textContent=custom?'Request Custom Quote':'Ask a question';pay.textContent='Book Now · Pay '+money(advance)+' Advance';pay.classList.toggle('hidden',custom);notice.classList.toggle('hidden',!custom);amounts.textContent='Book online: '+money(advance)+' advance · '+money(p.price-advance)+' balance';}
             }
             [packageChoice,productCount,requestVideo,requestAnimation,requestCustom,storageMB].forEach(el=>{el.addEventListener('input',updatePackageSummary);el.addEventListener('change',updatePackageSummary);});
             document.querySelectorAll('.package-select').forEach(el=>el.addEventListener('click',()=>{packageChoice.value=el.dataset.package;updatePackageSummary();}));
@@ -1107,9 +1107,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             const successClose = document.getElementById('applicationSuccessClose');
             let continueToWhatsApp = false;
             const directCheckoutAvailable=<?= $publicBooking?'true':'false' ?>;
-            const normalSubmitLabel=directCheckoutAvailable?'Ask a question':'Request Payment Link';
+            const normalSubmitLabel=directCheckoutAvailable?'Ask a question':'Book Now';
             function showApplicationSuccess(reference, openWhatsApp, assistance=false) {
-                document.getElementById('applicationSuccessTitle').textContent=assistance?'Payment link requested':'Request received';
+                document.getElementById('applicationSuccessTitle').textContent=assistance?'Booking request received':'Request received';
                 successReference.textContent='Request reference: '+reference;
                 continueToWhatsApp=openWhatsApp;
                 successClose.textContent=openWhatsApp?'Continue to WhatsApp':'OK';
@@ -1165,7 +1165,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                     const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
                     savedPayload=fingerprint; savedReference=result.reference; savedWhatsAppUrl=waUrl;
                     applicationReceipt.replaceChildren();
-                    const title=document.createElement('strong');title.className='block';title.textContent=assistance?'Payment link requested':'Request received';
+                    const title=document.createElement('strong');title.className='block';title.textContent=assistance?'Booking request received':'Request received';
                     const detail=document.createElement('p');detail.className='mt-1';detail.textContent='Reference: '+result.reference+(assistance?'. Our team will confirm scope and availability and arrange payment instructions. No payment taken.':'. Our team will contact you to confirm the next steps.');
                     
                     applicationReceipt.append(title,detail);applicationReceipt.classList.remove('hidden');
