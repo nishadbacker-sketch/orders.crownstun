@@ -171,8 +171,6 @@
                 </span>
             </div>
 
-            <div class="mx-auto mb-6 max-w-xl rounded-2xl border border-crown-iceBorder bg-white px-5 py-3 text-crown-navy shadow-sm"><p class="font-display font-bold text-base sm:text-lg">Exclusive year-end offer · First 50 MSMEs only</p><p class="mt-1 text-xs sm:text-sm text-crown-slate">Valid until 31 December 2026 or until the first 50 MSME bookings are confirmed, whichever comes first.</p></div>
-
             <!-- Main Headline -->
             <h1 class="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight text-crown-deep max-w-4xl mx-auto leading-[1.12]">
                 YOUR BUSINESS <br class="hidden sm:inline">
@@ -203,6 +201,10 @@
                             <p class="mt-2 text-xs sm:text-sm text-blue-100/90">
                                 Basic single-page website &bull; Up to 10 products &bull; Terms apply
                             </p>
+                            <div class="mt-4 pt-3 border-t border-white/20 w-full text-center">
+                                <p class="text-crown-goldLight font-display font-bold text-sm sm:text-base">Exclusive year-end offer · First 50 MSMEs only</p>
+                                <p class="mt-1 text-xs sm:text-sm text-blue-100">Valid until 31 December 2026 or 50 confirmed MSME bookings, whichever comes first.</p>
+                            </div>
                         </div>
 
                         <!-- Primary & Secondary CTAs -->
