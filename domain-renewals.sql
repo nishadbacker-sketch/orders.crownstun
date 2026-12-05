@@ -8,3 +8,8 @@ INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES
 
 -- Fill previously blank registrar values without changing existing expiry dates.
 UPDATE website_domain_renewals SET registrar='BigRock.in' WHERE domain IN ('crownstun.com','gharnic.com','benusnaturals.com') AND registrar='';
+
+-- Hostinger registration confirmed by owner; preserve existing manually edited records.
+INSERT IGNORE INTO website_domain_renewals (domain,expiry_date,registrar) VALUES ('swasthalearning.com','2027-11-23','Hostinger');
+UPDATE website_domain_renewals SET registrar='Hostinger' WHERE domain='swasthalearning.com' AND registrar='';
+UPDATE website_domain_renewals SET expiry_date='2027-11-23' WHERE domain='swasthalearning.com' AND expiry_date IS NULL;
