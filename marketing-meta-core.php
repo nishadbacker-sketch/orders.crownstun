@@ -1,0 +1,66 @@
+<?php
+declare(strict_types=1);
+if(!defined('CROWN_MARKETING_SUITE')){http_response_code(403);exit;}
+function ms_meta_get(string $version,string $path,array $params,string $token):array{
+ if(!preg_match('/^v[0-9]{1,2}\.0$/D',$version)||!preg_match('~^act_[0-9]{5,32}(?:/(?:campaigns|adsets|ads|insights))?$~D',$path)||preg_match('/[\r\n]/',$token)||$token==='')throw new DomainException('Invalid API configuration.');
+ $url='https://graph.facebook.com/'.$version.'/'.$path.'?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
+ $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token,'Accept: application/json']]);
+ try{$body=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);}finally{curl_close($ch);}
+ if(!is_string($body)||strlen($body)>8*1024*1024||$code!==200)throw new RuntimeException('Meta request failed (HTTP '.(int)$code.').');
+ $v=json_decode($body,true,32,JSON_THROW_ON_ERROR);if(!is_array($v)||isset($v['error']))throw new RuntimeException('Meta API error.');
+ return $v;
+}
+function ms_meta_pages(callable $get,string $path,array $params):array{
+ $all=[];$after=null;$seen=[];
+ for($i=0;$i<20;$i++){
+  $p=$params;if($after!==null)$p['after']=$after;$v=$get($path,$p);
+  if(!isset($v['data'])||!is_array($v['data']))throw new RuntimeException('Missing data.');
+  foreach($v['data'] as $r){if(!is_array($r))throw new RuntimeException('Invalid data row.');$all[]=$r;}
+  // Never follow external pagination URLs or expose their credentials.
+  if(empty($v['paging']['next']))return $all;
+  $after=$v['paging']['cursors']['after']??null;
+  if(!is_string($after)||strlen($after)>4096||isset($seen[$after]))throw new RuntimeException('Invalid pagination.');
+  $seen[$after]=true;
+ }
+ throw new RuntimeException('Pagination limit reached; previous snapshots retained.');
+}
+function ms_meta_num(mixed $v,bool $decimal=false):?string{
+ if($v===null)return null;if(!is_int($v)&&!is_float($v)&&!is_string($v))throw new RuntimeException('Invalid metric.');
+ $v=(string)$v;if(!preg_match($decimal?'/^[0-9]{1,14}(?:\.[0-9]{1,4})?$/D':'/^[0-9]{1,18}$/D',$v))throw new RuntimeException('Invalid metric.');
+ return $v;
+}
+function ms_meta_apply(PDO $d,array $account,array $meta,array $objects,array $insights):void{
+ $currency=$meta['currency']??null;$zone=$meta['timezone_name']??null;
+ if(!is_string($currency)||!preg_match('/^[A-Z]{3}$/D',$currency)||!is_string($zone)||!in_array($zone,DateTimeZone::listIdentifiers(),true))throw new RuntimeException('Unverified account currency or timezone.');
+ if((string)($meta['account_id']??'')!==$account['external_id'])throw new RuntimeException('Account identity mismatch.');
+ $d->beginTransaction();
+ try{
+  $q=$d->prepare('SELECT a.id FROM marketing_accounts a JOIN marketing_clients c ON c.id=a.client_id WHERE a.id=? AND a.client_id=? AND a.provider=? AND a.external_id=? AND a.sync_requested=1 AND c.archived=0 FOR UPDATE');$q->execute([$account['id'],$account['client_id'],'meta',$account['external_id']]);if(!$q->fetchColumn())throw new DomainException('Account disabled or remapped.');
+  $old=$d->prepare('SELECT configured_status,effective_status,attributes_json FROM marketing_provider_objects WHERE account_id=? AND object_type=? AND external_id=?');
+  $put=$d->prepare('INSERT INTO marketing_provider_objects(account_id,object_type,external_id,name,parent_id,configured_status,effective_status,attributes_json,first_seen_at,last_seen_at) VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE name=VALUES(name),parent_id=VALUES(parent_id),configured_status=VALUES(configured_status),effective_status=VALUES(effective_status),attributes_json=VALUES(attributes_json),last_seen_at=UTC_TIMESTAMP()');
+  $event=$d->prepare('INSERT INTO marketing_sync_events(account_id,event_type,object_type,external_id,detail,created_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP())');
+  foreach($objects as $type=>$rows){
+   if(!in_array($type,['campaign','adset','ad'],true))throw new RuntimeException('Invalid object type.');
+   foreach($rows as $r){
+    $external=(string)($r['id']??'');if(!preg_match('/^[0-9]{5,32}$/D',$external))throw new RuntimeException('Invalid provider object.');
+    $name=ms_text($r['name']??'',255,true);$parent=$type==='ad'?($r['adset_id']??null):($type==='adset'?($r['campaign_id']??null):null);
+    if($parent!==null&&!preg_match('/^[0-9]{5,32}$/D',(string)$parent))throw new RuntimeException('Invalid parent.');
+    $configured=isset($r['status'])?ms_text($r['status'],40):null;$effective=isset($r['effective_status'])?ms_text($r['effective_status'],40):null;
+    $attrs=[];foreach(['daily_budget','lifetime_budget','objective','start_time','end_time','created_time','campaign_id'] as $k)if(isset($r[$k]))$attrs[$k]=ms_text((string)$r[$k],180);
+    $json=json_encode($attrs,JSON_THROW_ON_ERROR);
+    $old->execute([$account['id'],$type,$external]);$prev=$old->fetch();
+    $put->execute([$account['id'],$type,$external,$name,$parent,$configured,$effective,$json]);
+    if(!$prev)$event->execute([$account['id'],'discovered',$type,$external,'First observed in Crownstun']);
+    elseif($prev['configured_status']!==$configured||$prev['effective_status']!==$effective||$prev['attributes_json']!==$json)$event->execute([$account['id'],'changed',$type,$external,'Status or attributes changed']);
+   }
+  }
+  $put=$d->prepare('INSERT INTO marketing_account_insights(account_id,period_date,spend,impressions,reach,clicks,fetched_at) VALUES(?,?,?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE spend=VALUES(spend),impressions=VALUES(impressions),reach=VALUES(reach),clicks=VALUES(clicks),fetched_at=UTC_TIMESTAMP()');
+  foreach($insights as $r){
+   $date=ms_date($r['date_start']??'');if(!$date||($r['date_stop']??null)!==$date)throw new RuntimeException('Invalid daily insight period.');
+   $put->execute([$account['id'],$date,ms_meta_num($r['spend']??null,true),ms_meta_num($r['impressions']??null),ms_meta_num($r['reach']??null),ms_meta_num($r['clicks']??null)]);
+  }
+  $d->prepare("UPDATE marketing_accounts SET sync_state='connected',last_sync_at=UTC_TIMESTAMP(),currency=?,account_timezone=? WHERE id=?")->execute([$currency,$zone,$account['id']]);
+  $event->execute([$account['id'],'sync_success',null,null,'Read-only snapshot saved']);
+  $d->commit();
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+}
