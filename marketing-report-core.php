@@ -91,3 +91,11 @@ function mk_mime(array $r,string $recipient):string{
  $headers=['From: Crownstun Strategy Group <support@crownstun.com>','Reply-To: support@crownstun.com','To: <'.$recipient.'>','Subject: =?UTF-8?B?'.base64_encode($r['subject']).'?=','Date: '.gmdate('D, d M Y H:i:s').' +0000','Message-ID: <marketing-'.$r['id'].'-'.substr(hash('sha256',strtolower($recipient)),0,20).'@crownstun.com>','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'.$mix.'"'];
  return implode("\r\n",$headers)."\r\n\r\n--".$mix."\r\nContent-Type: multipart/alternative; boundary=\"".$alt."\"\r\n\r\n--".$alt."\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".$enc($r['plain_body'])."\r\n--".$alt."\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n".$enc($r['html_body'])."\r\n--".$alt."--\r\n--".$mix."\r\nContent-Type: application/pdf; name=\"".$name."\"\r\nContent-Disposition: attachment; filename=\"".$name."\"\r\nContent-Transfer-Encoding: base64\r\n\r\n".$enc($r['pdf'])."\r\n--".$mix."--";
 }
+
+function mk_legacy_blocks(array $cfg,int $clientId):bool{
+ if((int)($cfg['legacy_binding']['client_id']??0)!==$clientId)return false;
+ if(($cfg['legacy_archive_enabled']??false)===true)return true;
+ $p=dirname(__DIR__).'/crownstun-report-relay-config.php';
+ if(!is_readable($p))return true;
+ try{$legacy=require $p;return !is_array($legacy)||($legacy['enabled']??null)!==false;}catch(Throwable $e){return true;}
+}
