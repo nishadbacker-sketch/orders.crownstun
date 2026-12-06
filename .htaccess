@@ -60,3 +60,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(marketing-(suite|reporting|management)\.sql|marketing-(suite-core|suite-setup|suite-test|meta-core|sync|test)\.php|crownstun-marketing-platforms\.php)$">
  Require all denied
 </FilesMatch>
+
+<FilesMatch "^(marketing-viewers\.sql|marketing-(connect|viewer-core|viewer-admin|viewer-test)\.php)$">
+ Require all denied
+</FilesMatch>
