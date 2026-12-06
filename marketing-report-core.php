@@ -99,3 +99,13 @@ function mk_legacy_blocks(array $cfg,int $clientId):bool{
  if(!is_readable($p))return true;
  try{$legacy=require $p;return !is_array($legacy)||($legacy['enabled']??null)!==false;}catch(Throwable $e){return true;}
 }
+
+function mk_bridge_recipients(PDO $db,array $client):array{
+ if(!$client['reporting_requested'])throw new DomainException('reporting_disabled');
+ $q=$db->prepare('SELECT email FROM marketing_recipients WHERE client_id=? AND active=1 ORDER BY email');$q->execute([$client['id']]);
+ $addresses=$q->fetchAll(PDO::FETCH_COLUMN);
+ // Temporary synchronous relay safety ceiling, not a register limit. Never silently omit addresses.
+ if(!$addresses||count($addresses)>10)throw new DomainException('bridge_recipient_count_requires_review');
+ foreach($addresses as $email)if(!is_string($email)||!filter_var($email,FILTER_VALIDATE_EMAIL)||preg_match('/[\r\n]/',$email))throw new DomainException('invalid_recipient');
+ return $addresses;
+}

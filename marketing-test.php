@@ -27,3 +27,7 @@ $row=$d->query("SELECT * FROM marketing_reports WHERE client_id=1")->fetch();
 $msg=mk_mime($row,'a@example.invalid');check(str_contains($msg,'multipart/alternative')&&str_contains($msg,'application/pdf')&&str_contains($msg,'support@crownstun.com'),'HTML, plain and PDF MIME');
 check(mk_legacy_blocks(['legacy_binding'=>['client_id'=>1],'legacy_archive_enabled'=>true],1),'legacy sender blocks same-client cutover');
 echo "No SMTP or provider requests performed.\n";
+
+check(mk_bridge_recipients($d,mk_bound_client($d,$a))===['a@example.invalid'],'bridge uses only active bound client recipients');
+$d->exec("UPDATE marketing_clients SET reporting_requested=0 WHERE id=1");
+rejects(fn()=>mk_bridge_recipients($d,mk_bound_client($d,$a)),'reporting_disabled');
