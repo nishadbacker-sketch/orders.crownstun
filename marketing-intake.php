@@ -24,6 +24,8 @@ try{
   mk_reply(200,['status'=>'configured','meta_account_id'=>$c['meta_account_id'],'report_time'=>$c['report_time'],'timezone'=>$c['report_timezone'],'reporting_requested'=>(bool)$c['reporting_requested'],'final_report_requested'=>(bool)$c['final_report_requested'],'delivery_enabled'=>($b['delivery_enabled']??false)===true,'active_recipient_count'=>(int)$q->fetchColumn()]);
  }
  if(($p['action']??'')!=='report')mk_reply(400,['status'=>'invalid_action']);
+ // Legacy reporting and the new delivery queue must not own the same client at the same time.
+ if(($cfg['legacy_archive_enabled']??false)===true && ($cfg['legacy_binding']['client_id']??null)===($b['client_id']??null))mk_reply(409,['status'=>'legacy_client_still_active']);
  $r=mk_enqueue($d,$b,$p);mk_reply(200,$r);
 }catch(DomainException $e){mk_reply(409,['status'=>$e->getMessage()]);}
 catch(Throwable $e){mk_reply(503,['status'=>'unavailable']);}
