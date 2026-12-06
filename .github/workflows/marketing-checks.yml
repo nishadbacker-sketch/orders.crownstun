@@ -38,3 +38,6 @@ jobs:
 
       - name: Digital marketing workspace integration
         run: MARKETING_TEST_DB=marketing_test php marketing-suite-test.php
+
+      - name: Client viewer access checks
+        run: MARKETING_TEST_DB=marketing_test php marketing-viewer-test.php
