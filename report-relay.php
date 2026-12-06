@@ -68,10 +68,8 @@ try {
     $bridge=false;$mc=[];$d=null;
     $mp=dirname(__DIR__).'/crownstun-marketing-config.php';
     if(is_readable($mp)){
-        require_once __DIR__.'/bootstrap.php';
-        if(!defined('CROWNSTUN_MARKETING_INTERNAL'))define('CROWNSTUN_MARKETING_INTERNAL',true);
-        require_once __DIR__.'/marketing-report-core.php';
-        $mc=mk_report_config();
+        $mc=require $mp;
+        if(!is_array($mc))throw new RuntimeException('Invalid marketing config');
         $from=$mc['portal_recipients_from']??null;
         if(is_string($from)&&$date >= $from && ($mc['legacy_archive_enabled']??false)===true){
             // Never add a new address to an already registered legacy report.
@@ -79,6 +77,9 @@ try {
         }
     }
     if($bridge){
+        require_once __DIR__.'/bootstrap.php';
+        if(!defined('CROWNSTUN_MARKETING_INTERNAL'))define('CROWNSTUN_MARKETING_INTERNAL',true);
+        require_once __DIR__.'/marketing-report-core.php';
         $d=db();$c=mk_bound_client($d,$mc['legacy_binding']??[]);
         $active=mk_bridge_recipients($d,$c);
         if(isset($state['recipient_mode'])){
