@@ -29,7 +29,7 @@ try{
    foreach(($cfg['producers']??[]) as $binding){
     if(($binding['delivery_enabled']??false)===true&&(int)($binding['client_id']??0)===(int)$r['client_id']&&($binding['meta_account_id']??null)===$r['meta_account_id']){$allowed=true;break;}
    }
-   if(($cfg['legacy_archive_enabled']??false)===true&&(int)($cfg['legacy_binding']['client_id']??0)===(int)$r['client_id'])$allowed=false;
+   if(mk_legacy_blocks($cfg,(int)$r['client_id']))$allowed=false;
    if(!$allowed){$d->rollBack();echo "Pending client not enabled; no mail sent\n";break;}
    $q=$d->prepare('SELECT COUNT(*) FROM marketing_recipients WHERE id=? AND client_id=? AND email=? AND active=1');
    $q->execute([$r['recipient_id'],$r['client_id'],$r['email']]);
