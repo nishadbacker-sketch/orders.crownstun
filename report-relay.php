@@ -79,6 +79,21 @@ try {
         catch (Throwable $e) { $state['recipients'][$rid]='review'; relay_state_write($path,$state); relay_response(409,['status'=>'review_required']); }
         $state['recipients'][$rid]='accepted'; relay_state_write($path,$state);
     }
-    relay_response(200,['status'=>'accepted','recipient_count'=>count($recipients),'report_date'=>$date]);
+    // Optional archive AFTER existing SMTP acceptance. Archiving never sends or changes legacy delivery.
+    $archive='disabled';
+    try {
+        $mp=dirname(__DIR__).'/crownstun-marketing-config.php';
+        if(is_readable($mp)){
+            require_once __DIR__.'/bootstrap.php';
+            define('CROWNSTUN_MARKETING_INTERNAL',true);
+            require_once __DIR__.'/marketing-report-core.php';
+            $mc=mk_report_config();
+            if(($mc['legacy_archive_enabled']??false)===true){
+                mk_archive_legacy(db(),$mc['legacy_binding']??[],$p,$recipients);
+                $archive='archived';
+            }
+        }
+    }catch(Throwable $e){$archive='review';}
+    relay_response(200,['status'=>'accepted','recipient_count'=>count($recipients),'report_date'=>$date,'portal_archive'=>$archive]);
 } catch (Throwable $e) { relay_response(409,['status'=>'review_required']); }
 finally { flock($lock,LOCK_UN); fclose($lock); }
