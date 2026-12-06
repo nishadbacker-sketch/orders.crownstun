@@ -1,4 +1,4 @@
--- Additive; import after marketing-management.sql, following a database backup.
+-- Additive migration. Import after marketing-management.sql, following a database backup.
 CREATE TABLE IF NOT EXISTS marketing_reports (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  client_id BIGINT UNSIGNED NOT NULL,
