@@ -64,7 +64,37 @@ try {
     $state=is_file($path)?json_decode((string)file_get_contents($path),true,16,JSON_THROW_ON_ERROR):['digest'=>$digest,'recipients'=>[]];
     if (!is_array($state)||!isset($state['digest'],$state['recipients'])||!is_array($state['recipients'])) relay_response(409,['status'=>'review_required']);
     if (!hash_equals($state['digest'],$digest)) relay_response(409,['status'=>'different_report_already_registered']);
+    // Existing report dates retain their original recipient set. New dates may use the portal.
+    $bridge=false;$mc=[];$d=null;
+    $mp=dirname(__DIR__).'/crownstun-marketing-config.php';
+    if(is_readable($mp)){
+        require_once __DIR__.'/bootstrap.php';
+        if(!defined('CROWNSTUN_MARKETING_INTERNAL'))define('CROWNSTUN_MARKETING_INTERNAL',true);
+        require_once __DIR__.'/marketing-report-core.php';
+        $mc=mk_report_config();
+        $from=$mc['portal_recipients_from']??null;
+        if(is_string($from)&&$date >= $from && ($mc['legacy_archive_enabled']??false)===true){
+            // Never add a new address to an already registered legacy report.
+            $bridge=!is_file($path)||($state['recipient_mode']??'')==='portal';
+        }
+    }
+    if($bridge){
+        $d=db();$c=mk_bound_client($d,$mc['legacy_binding']??[]);
+        $active=mk_bridge_recipients($d,$c);
+        if(isset($state['recipient_mode'])){
+            if($state['recipient_mode']!=='portal'||!isset($state['recipient_snapshot'])||$state['recipient_snapshot']!==$active)
+                relay_response(409,['status'=>'recipient_list_changed_review_required']);
+        }else{
+            $state['recipient_mode']='portal';$state['recipient_snapshot']=$active;
+            relay_state_write($path,$state);
+        }
+        $recipients=$active;
+    }elseif(($state['recipient_mode']??'')==='portal'){
+        relay_response(409,['status'=>'portal_recipient_mode_changed_review_required']);
+    }
     foreach ($recipients as $recipient) {
+        if($bridge && !in_array($recipient,mk_bridge_recipients($d,mk_bound_client($d,$mc['legacy_binding']??[])),true))
+            relay_response(409,['status'=>'recipient_list_changed_review_required']);
         $rid=hash('sha256',strtolower($recipient)); $status=$state['recipients'][$rid]??'new';
         if ($status==='accepted') continue;
         if ($status!=='new') relay_response(409,['status'=>'review_required']);
@@ -85,7 +115,7 @@ try {
         $mp=dirname(__DIR__).'/crownstun-marketing-config.php';
         if(is_readable($mp)){
             require_once __DIR__.'/bootstrap.php';
-            define('CROWNSTUN_MARKETING_INTERNAL',true);
+            if(!defined('CROWNSTUN_MARKETING_INTERNAL'))define('CROWNSTUN_MARKETING_INTERNAL',true);
             require_once __DIR__.'/marketing-report-core.php';
             $mc=mk_report_config();
             if(($mc['legacy_archive_enabled']??false)===true){
