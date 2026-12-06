@@ -1,0 +1,34 @@
+-- Additive migration. Back up the database before importing.
+CREATE TABLE IF NOT EXISTS marketing_clients (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(160) NOT NULL,
+ website VARCHAR(255) NULL,
+ meta_account_id VARCHAR(32) NULL,
+ report_time TIME NOT NULL DEFAULT '09:00:00',
+ report_timezone VARCHAR(64) NOT NULL DEFAULT 'Asia/Kolkata',
+ reporting_requested TINYINT(1) NOT NULL DEFAULT 0,
+ final_report_requested TINYINT(1) NOT NULL DEFAULT 1,
+ archived TINYINT(1) NOT NULL DEFAULT 0,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY marketing_meta_account (meta_account_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS marketing_recipients (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ client_id BIGINT UNSIGNED NOT NULL,
+ email VARCHAR(254) NOT NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY marketing_client_email (client_id,email),
+ FOREIGN KEY (client_id) REFERENCES marketing_clients(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS marketing_audit (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ client_id BIGINT UNSIGNED NOT NULL,
+ event_type VARCHAR(48) NOT NULL,
+ recipient_id BIGINT UNSIGNED NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY marketing_audit_client (client_id,id),
+ FOREIGN KEY (client_id) REFERENCES marketing_clients(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
