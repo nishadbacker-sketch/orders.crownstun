@@ -1,0 +1,37 @@
+name: Marketing queue safety checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: synthetic-root-only
+          MYSQL_DATABASE: marketing_test
+          MYSQL_USER: marketing_test
+          MYSQL_PASSWORD: synthetic-ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, mbstring
+          coverage: none
+      - name: Lint marketing PHP
+        run: |
+          for f in marketing*.php report-relay.php; do php -l "$f"; done
+      - name: Synthetic MySQL integration
+        run: MARKETING_TEST_DB=marketing_test php marketing-test.php
