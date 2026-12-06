@@ -13,7 +13,7 @@ try{
  $limit=$cfg['daily_send_limit']??0;
  if(!is_int($limit)||$limit<1||$limit>10000)throw new DomainException('Set a verified daily mail quota before enabling.');
  $mail=crown_mail_config();if(($mail['enabled']??false)!==true)throw new DomainException('SMTP disabled');
- $d=db();$lock=$d->query("SELECT GET_LOCK('crownstun_marketing_worker_v1',0)")->fetchColumn();
+ $d=db();$d->exec("SET time_zone = '+00:00'");$lock=$d->query("SELECT GET_LOCK('crownstun_marketing_worker_v1',0)")->fetchColumn();
  if((int)$lock!==1){echo "Worker already running\n";exit;}
  try{
   // A crash during SMTP is ambiguous. Never retry such deliveries automatically.
@@ -29,6 +29,7 @@ try{
    foreach(($cfg['producers']??[]) as $binding){
     if(($binding['delivery_enabled']??false)===true&&(int)($binding['client_id']??0)===(int)$r['client_id']&&($binding['meta_account_id']??null)===$r['meta_account_id']){$allowed=true;break;}
    }
+   if(($cfg['legacy_archive_enabled']??false)===true&&(int)($cfg['legacy_binding']['client_id']??0)===(int)$r['client_id'])$allowed=false;
    if(!$allowed){$d->rollBack();echo "Pending client not enabled; no mail sent\n";break;}
    $q=$d->prepare('SELECT COUNT(*) FROM marketing_recipients WHERE id=? AND client_id=? AND email=? AND active=1');
    $q->execute([$r['recipient_id'],$r['client_id'],$r['email']]);
