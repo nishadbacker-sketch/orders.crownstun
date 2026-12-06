@@ -35,3 +35,6 @@ jobs:
           for f in marketing*.php report-relay.php; do php -l "$f"; done
       - name: Synthetic MySQL integration
         run: MARKETING_TEST_DB=marketing_test php marketing-test.php
+
+      - name: Digital marketing workspace integration
+        run: MARKETING_TEST_DB=marketing_test php marketing-suite-test.php
