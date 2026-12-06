@@ -6,7 +6,7 @@ define('CROWNSTUN_MARKETING_INTERNAL',true);
 require __DIR__.'/marketing-report-core.php';
 try{
  $cmd=$argv[1]??'--check';
- if(!in_array($cmd,['--setup-shadow','--check'],true))throw new DomainException('Usage: php marketing-setup.php --setup-shadow META_ACCOUNT_ID OR --check');
+ if(!in_array($cmd,['--setup-shadow','--check','--enable-portal-recipients'],true))throw new DomainException('Usage: php marketing-setup.php --setup-shadow META_ACCOUNT_ID OR --enable-portal-recipients OR --check');
  $d=db();
  if($cmd==='--setup-shadow'){
   $account=$argv[2]??'';
@@ -30,6 +30,23 @@ try{
  }
  foreach(['marketing_clients','marketing_recipients','marketing_reports','marketing_deliveries'] as $t){$d->query('SELECT 1 FROM '.$t.' LIMIT 1');echo $t.": PASS\n";}
  $cfg=mk_report_config();
+ if($cmd==='--enable-portal-recipients'){
+  if(($cfg['legacy_archive_enabled']??false)!==true||($cfg['worker_enabled']??false)===true||($cfg['intake_enabled']??false)===true)throw new DomainException('Shadow archive must be enabled and independent sender disabled.');
+  $client=mk_bound_client($d,$cfg['legacy_binding']??[]);
+  if($client['report_timezone']!=='Asia/Kolkata')throw new DomainException('Legacy relay requires Asia/Kolkata.');
+  $addresses=mk_bridge_recipients($d,$client);
+  $legacy=require dirname(__DIR__).'/crownstun-report-relay-config.php';
+  if(!is_array($legacy)||($legacy['enabled']??false)!==true)throw new DomainException('Existing relay is not enabled.');
+  if(!isset($cfg['portal_recipients_from'])){
+   $cfg['portal_recipients_from']=(new DateTimeImmutable('today',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
+   $path=dirname(__DIR__).'/crownstun-marketing-config.php';
+   $tmp=$path.'.'.bin2hex(random_bytes(8)).'.tmp';
+   $old=umask(0077);$v="<?php\nreturn ".var_export($cfg,true).";\n";$n=file_put_contents($tmp,$v,LOCK_EX);umask($old);
+   if($n!==strlen($v)||!chmod($tmp,0600)||!rename($tmp,$path)){@unlink($tmp);throw new DomainException('Private config update failed.');}
+  }
+  echo 'Portal recipient mode enabled for new reports from '.$cfg['portal_recipients_from'].'; active recipients: '.count($addresses)."\n";
+ }
+ echo 'Portal recipient mode: '.($cfg['portal_recipients_from']??'disabled')."\n";
  echo 'Legacy mirror: '.(($cfg['legacy_archive_enabled']??false)===true?'enabled':'disabled')."\n";
  if(($cfg['legacy_archive_enabled']??false)===true){
   $c=mk_bound_client($d,$cfg['legacy_binding']??[]);
