@@ -27,7 +27,7 @@ function mv_session(PDO $d,int $viewer,int $version):?array{
  $q=$d->prepare('SELECT v.id,v.client_id,v.session_version,c.name AS client_name FROM marketing_viewers v JOIN marketing_clients c ON c.id=v.client_id WHERE v.id=? AND v.session_version=? AND v.active=1 AND c.archived=0');$q->execute([$viewer,$version]);return $q->fetch()?:null;
 }
 function mv_report(PDO $d,int $client,int $report):?array{
- $q=$d->prepare('SELECT id,report_date,pdf FROM marketing_reports WHERE id=? AND client_id=?');$q->execute([$report,$client]);return $q->fetch()?:null;
+ $q=$d->prepare('SELECT id,report_date,pdf,plain_body FROM marketing_reports WHERE id=? AND client_id=?');$q->execute([$report,$client]);return $q->fetch()?:null;
 }
 function mv_disable(PDO $d,string $username):void{
  $d->beginTransaction();
