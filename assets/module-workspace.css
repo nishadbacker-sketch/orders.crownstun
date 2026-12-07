@@ -29,3 +29,6 @@
 .cw-module-tabs[hidden],.workspace-tabs[hidden]{display:none!important}
 .cw-report .cw-subsection-tabs a.active{color:#193b72}
 @media(max-width:650px){.cw-subsection-tabs{flex-wrap:nowrap;overflow-x:auto}.cw-subsection-tabs a{white-space:nowrap}.cw-module-sidebar .cw-module-brand strong{font-size:15px}.cw-module-sidebar nav a{min-height:40px}}
+
+/* Compact four-module navigation on mobile. */
+@media(max-width:650px){.cw-module-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.cw-module-sidebar nav a{min-height:36px}.cw-module-sidebar .cw-module-brand strong{font-size:15px}}
