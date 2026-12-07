@@ -17,17 +17,20 @@ function mk_bound_client(PDO $db,array $binding,bool $lock=false):array{
  if(!$c)throw new DomainException('client_not_bound');
  return $c;
 }
-function mk_report_input(array $p,array $c):array{
+function mk_report_input(array $p,array $c,bool $allowEmailOnly=false):array{
  $date=$p['report_date']??null;$kind=$p['report_kind']??'daily';
  if(!is_string($date)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$date)||!in_array($kind,['daily','final'],true))throw new DomainException('invalid_period');
  $tz=new DateTimeZone($c['report_timezone']);$today=new DateTimeImmutable('today',$tz);
  $dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date,$tz);
  if(!$dt||$dt->format('Y-m-d')!==$date||$dt>$today||$dt<$today->modify('-7 days'))throw new DomainException('invalid_date');
  $html=$p['html']??null;$plain=$p['plain']??null;$encoded=$p['pdf_base64']??null;
+ $format=$p['report_format']??'pdf';
+ if(!in_array($format,['pdf','email_only'],true)||($format==='email_only'&&!$allowEmailOnly))throw new DomainException('invalid_report_format');
+ if($format==='email_only'&&($encoded===null||$encoded===''))$encoded='';
  if(!is_string($html)||!is_string($plain)||!is_string($encoded)||!mb_check_encoding($html,'UTF-8')||!mb_check_encoding($plain,'UTF-8')||trim($html)===''||trim($plain)===''||strlen($html)>250000||strlen($plain)>100000||strlen($encoded)>8*1024*1024)throw new DomainException('invalid_body');
  // No rendering of submitted HTML in the portal. The producer must generate email-safe content.
  $pdf=base64_decode($encoded,true);
- if($pdf===false||!str_starts_with($pdf,'%PDF-')||strlen($pdf)>6*1024*1024)throw new DomainException('invalid_pdf');
+ if($pdf===false||($format==='email_only'?$pdf!=='':!str_starts_with($pdf,'%PDF-'))||strlen($pdf)>6*1024*1024)throw new DomainException('invalid_pdf');
  $metrics=null;
  if(isset($p['metrics'])){
   $m=$p['metrics'];if(!is_array($m))throw new DomainException('invalid_metrics');
@@ -69,10 +72,10 @@ function mk_enqueue(PDO $db,array $binding,array $p):array{
  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 // Optional copy of the existing relay's accepted report; never queues or changes recipients.
-function mk_archive_legacy(PDO $db,array $binding,array $p,array $recipients):void{
+function mk_archive_legacy(PDO $db,array $binding,array $p,array $recipients,bool $allowEmailOnly=false):void{
  $db->beginTransaction();
  try{
-  $c=mk_bound_client($db,$binding,true);$x=mk_report_input($p,$c);
+  $c=mk_bound_client($db,$binding,true);$x=mk_report_input($p,$c,$allowEmailOnly);
   $q=$db->prepare('SELECT id,source,digest FROM marketing_reports WHERE client_id=? AND report_date=?');
   $q->execute([$c['id'],$x['date']]);$old=$q->fetch();
   if($old){if($old['source']!=='legacy_relay'||!hash_equals($old['digest'],$x['digest']))throw new DomainException('date_already_registered');$db->commit();return;}
