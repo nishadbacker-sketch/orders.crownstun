@@ -33,4 +33,13 @@ exd_check(str_contains($html,'Client &lt;test&gt;')&&!str_contains($html,'Client
 foreach(['At a Glance','Spend &amp; Reach Timeline','Campaign Performance','Audience Insights','Optimisation Recommendations','No recommendations recorded'] as $expected)exd_check(str_contains($html,$expected),'Missing executive panel '.$expected);
 ob_start();exd_render(['name'=>'Empty'],[],[],[],[],[],[],[],['leads'=>['statuses'=>['New'],'name'=>'Leads']],null,[],1,0);$empty=ob_get_clean();
 exd_check(str_contains($empty,'No verified completed day')&&str_contains($empty,'N/A'),'Empty state explicit.');
+$clock=new DateTimeImmutable('2026-12-07 10:00:00',new DateTimeZone('Asia/Kolkata'));
+$today=exd_period($rows,7,$clock,'today');
+exd_check($today['day']==='2026-12-07'&&$today['row']['spend']===900,'Today uses current day only.');
+$yesterday=exd_period($rows,7,$clock,'yesterday');
+exd_check($yesterday['day']==='2026-12-06'&&$yesterday['row']['spend']===20,'Yesterday is exact completed day.');
+$missing=exd_period($rows,7,$clock->modify('+1 day'),'today');
+exd_check($missing['row']===[],'Missing today must not fall back to older data.');
+exd_check(exd_age('2026-12-07 04:15:00',$clock->getTimestamp())===15,'Freshness in UTC.');
+exd_check(exd_age('2026-12-07 05:00:00',$clock->getTimestamp())===null,'Reject future timestamp.');
 echo "Executive dashboard checks passed.\n";
