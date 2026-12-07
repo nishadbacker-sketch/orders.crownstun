@@ -16,6 +16,7 @@ try{
  }catch(FFInvoiceNotFound $e){$notice='PayU reports that this payment request is missing. No booking is confirmed. Return to the workshop to start again after the failed request is cleared.';}
  catch(Throwable $e){$notice='Gateway check unsuccessful. Do not pay again if already charged. Crownstun can review this booking in Workshop Admin.';}
  $seats=ff_seats($d,(int)$b['id']);
+ if($b['state']==='paid'&&(count($seats)!==(int)$b['seats']||empty($b['txn_id'])||empty($b['receipt'])||empty($b['verified_at'])))throw new DomainException('Verified booking details require review.');
 }catch(Throwable $e){$b=null;}
 ?><!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fusion Fresh | Booking status</title><style>body{background:#f1faee;color:#1b4332;font:16px/1.6 system-ui;max-width:640px;margin:40px auto;padding:20px}main{background:white;padding:28px;border-radius:18px;border:1px solid #b7e4c7}a{color:#1b4332}strong{font-weight:750}button,.btn{display:inline-block;padding:12px 20px;background:#1b4332;color:white;border:0;border-radius:8px;text-decoration:none;font:inherit;cursor:pointer}@media print{button,.btn,.support{display:none}}</style><main><p>CROWNSTUN · FUSION FRESH</p><h1><?= $b&&$b['state']==='paid'?'Workshop booking confirmed':'Workshop payment status' ?></h1><p>20 December 2026 · 10:00 AM · Thrissur</p>
 <?php if($b):?><p>Reference: <strong><?=h($b['reference'])?></strong></p><p>Full fee: <strong>₹<?=h(number_format($b['amount_paise']/100,2))?></strong></p>
