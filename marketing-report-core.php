@@ -45,14 +45,15 @@ function mk_report_input(array $p,array $c):array{
  $digest=hash('sha256',$date."\0".$kind."\0".$html."\0".$plain."\0".$pdf."\0".($metrics??''));
  return compact('date','kind','html','plain','pdf','metrics','subject','digest');
 }
-function mk_enqueue(PDO $db,array $binding,array $p):array{
+function mk_enqueue(PDO $db,array $binding,array $p,string $source='signed_worker',?string $observedState=null):array{
+ if(!in_array($source,['signed_worker','native_worker'],true)||($source==='native_worker'&&!in_array($observedState,['active','unknown','stopped'],true)))throw new DomainException('invalid_source');
  $db->beginTransaction();
  try{
   $c=mk_bound_client($db,$binding,true);$x=mk_report_input($p,$c);
   $q=$db->prepare('SELECT id,digest,source FROM marketing_reports WHERE client_id=? AND report_date=?');
   $q->execute([$c['id'],$x['date']]);$prev=$q->fetch();
   if($prev){
-   if($prev['source']!=='signed_worker'||!hash_equals($prev['digest'],$x['digest']))throw new DomainException('date_already_registered');
+   if($prev['source']!==$source||!hash_equals($prev['digest'],$x['digest']))throw new DomainException('date_already_registered');
    $db->commit();return ['status'=>'already_queued','report_id'=>(int)$prev['id']];
   }
   if(!$c['reporting_requested']||($x['kind']==='final'&&!$c['final_report_requested']))throw new DomainException('reporting_disabled');
@@ -60,11 +61,18 @@ function mk_enqueue(PDO $db,array $binding,array $p):array{
   if(!$recipients)throw new DomainException('no_active_recipients');
   // Explicit operator-managed mode; never accept portal work for a legacy-owned client accidentally.
   if(($binding['delivery_enabled']??false)!==true)throw new DomainException('delivery_not_enabled');
-  $q=$db->prepare("INSERT INTO marketing_reports(client_id,report_date,report_kind,source,digest,subject,plain_body,html_body,pdf,metrics_json) VALUES(?,?,?,'signed_worker',?,?,?,?,?,?)");
-  $q->execute([$c['id'],$x['date'],$x['kind'],$x['digest'],$x['subject'],$x['plain'],$x['html'],$x['pdf'],$x['metrics']]);
+  $q=$db->prepare("INSERT INTO marketing_reports(client_id,report_date,report_kind,source,digest,subject,plain_body,html_body,pdf,metrics_json) VALUES(?,?,?,?,?,?,?,?,?,?)");
+  $q->execute([$c['id'],$x['date'],$x['kind'],$source,$x['digest'],$x['subject'],$x['plain'],$x['html'],$x['pdf'],$x['metrics']]);
   $id=(int)$db->lastInsertId();
   $q=$db->prepare('INSERT INTO marketing_deliveries(report_id,recipient_id,email) VALUES(?,?,?)');
   foreach($recipients as $r){if(!filter_var($r['email'],FILTER_VALIDATE_EMAIL)||preg_match('/[\r\n]/',$r['email']))throw new DomainException('invalid_recipient');$q->execute([$id,$r['id'],$r['email']]);}
+  if($source==='native_worker'){
+   // Record episode state in the same transaction as the queued report.
+   if($x['kind']==='final'||$observedState==='active'){
+    $open=$x['kind']==='final'?0:1;
+    $db->prepare('INSERT INTO marketing_native_episode(client_id,episode_open,last_report_id,updated_at) VALUES(?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE episode_open=VALUES(episode_open),last_report_id=VALUES(last_report_id),updated_at=UTC_TIMESTAMP()')->execute([$c['id'],$open,$id]);
+   }
+  }
   $db->commit();return ['status'=>'queued','report_id'=>$id,'recipient_count'=>count($recipients)];
  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
@@ -108,4 +116,11 @@ function mk_bridge_recipients(PDO $db,array $client):array{
  if(!$addresses||count($addresses)>10)throw new DomainException('bridge_recipient_count_requires_review');
  foreach($addresses as $email)if(!is_string($email)||!filter_var($email,FILTER_VALIDATE_EMAIL)||preg_match('/[\r\n]/',$email))throw new DomainException('invalid_recipient');
  return $addresses;
+}
+
+function mk_native_binding(array $cfg,int $clientId,string $account,string $date):?array{
+ $b=$cfg['native_clients'][$clientId]??null;
+ if(!is_array($b)||($b['delivery_enabled']??false)!==true||($b['client_id']??null)!==$clientId||($b['meta_account_id']??null)!==$account||!is_string($b['from']??null)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$b['from'])||$date<$b['from']||mk_legacy_blocks($cfg,$clientId))return null;
+ foreach(($cfg['producers']??[]) as $other)if(($other['delivery_enabled']??false)===true&&(int)($other['client_id']??0)===$clientId)return null;
+ return $b;
 }
