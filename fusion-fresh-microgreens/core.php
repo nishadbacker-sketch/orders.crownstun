@@ -33,7 +33,7 @@ function ff_get(PDO $d,string $ref):array{
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE reference=?');$q->execute([$ref]);$b=$q->fetch();if(!$b)throw new DomainException('Booking not found.');return $b;
 }
 function ff_seats(PDO $d,int $id):array{
- $q=$d->prepare('SELECT seat_no FROM ff_workshop_seats WHERE booking_id=? ORDER BY seat_no');$q->execute([$id]);return array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));
+ $q=$d->prepare('SELECT s.seat_no FROM ff_workshop_seats s JOIN ff_workshop_bookings b ON b.id=s.booking_id WHERE s.booking_id=? AND b.state='paid' AND b.txn_id IS NOT NULL AND b.receipt IS NOT NULL AND b.verified_at IS NOT NULL ORDER BY s.seat_no');$q->execute([$id]);return array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));
 }
 function ff_check(array $remote,array $b):void{
  if(($remote['invoiceNumber']??null)!==$b['invoice']||agency_payu_paise($remote['totalAmount']??null)!==(int)$b['amount_paise']||($remote['isPartialPaymentAllowed']??null)!==false)throw new DomainException('Payment identity or amount mismatch. Contact support.');
@@ -129,6 +129,7 @@ function ff_verify(PDO $d,array $b):array{
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);$fresh=$q->fetch();
  if($fresh['state']!=='paid'){
  if(!in_array($fresh['state'],['reserved','open'],true))throw new DomainException('Payment requires manual review: reservation no longer active.');
+ if($fresh['invoice']!==$b['invoice']||(int)$fresh['amount_paise']!==$amount||(int)$fresh['seats']!==(int)$b['seats']||$fresh['txn_id']!==null||$fresh['receipt']!==null||$fresh['verified_at']!==null)throw new DomainException('Payment request changed or has inconsistent verification history. Manual review required.');
  $n=(int)$fresh['seats'];$owned=array_values(array_filter($all,fn($s)=>(int)($s['booking_id']??0)===(int)$fresh['id']));$free=array_values(array_filter($all,fn($s)=>$s['booking_id']===null));
  if(count($owned)>$n||count($owned)+count($free)<$n)throw new DomainException('Payment received; seat capacity conflict. Manual resolution required.');
  $q=$d->prepare('UPDATE ff_workshop_seats SET booking_id=? WHERE seat_no=? AND booking_id IS NULL');foreach(array_slice($free,0,$n-count($owned)) as $s){$q->execute([$fresh['id'],$s['seat_no']]);if($q->rowCount()!==1)throw new DomainException('Seat allocation conflict.');}
