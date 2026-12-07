@@ -3,6 +3,7 @@ declare(strict_types=1);
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
 // All prices are server-owned integers in paise. Never use a browser-supplied amount as a price.
 const CROWN_FUSION_WORKSHOP_UNIT_PAISE=80000;
+const CROWN_FUSION_WORKSHOP_TEST_PAISE=1000;
 function crown_price_total(int $unitPaise,int $quantity=1):int{
  if($unitPaise<=0||$unitPaise>9999999900||$quantity<1||$quantity>100000||$unitPaise>intdiv(9999999900,$quantity))throw new DomainException('Invalid payment price or quantity.');
  return $unitPaise*$quantity;
