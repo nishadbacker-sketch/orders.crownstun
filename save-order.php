@@ -13,6 +13,7 @@ if($domain!==''&&!valid_offer_domain($domain))respond(400,['error'=>'Enter a val
 try{$selection=crown_package_selection($x);}catch(DomainException $e){respond(400,['error'=>$e->getMessage()]);}
 $price=$selection['price'];$notes=crown_package_notes($selection,$notes);
 $book=($x['book']??false)===true;$assistance=($x['booking_assistance']??false)===true;
+if($book&&array_key_exists('displayed_payable_paise',$x)&&(!is_int($x['displayed_payable_paise'])||$x['displayed_payable_paise']!==crown_price_half_advance(crown_price_total($price*100))))respond(409,['error'=>'Booking price changed. Refresh the page before payment.']);
 if($assistance&&($book||$selection['custom']))respond(400,['error'=>'Payment-link assistance is for standard packages only.']);
 if($assistance)$notes="Booking assistance: customer requests an advance-payment link. No payment or slot reserved.\n".$notes;
 $offer=crown_offer_snapshot();if(!$offer['open']||($book&&!$offer['known']))respond(409,['error'=>'The year-end offer is closed or unavailable. Please enquire for current pricing.']);if($book&&$selection['custom'])respond(409,['error'=>'Custom media and additional scope require an approved quotation before payment. Submit an enquiry.']);if($book&&(($x['booking_terms']??false)!==true||!agency_public_enabled()))respond(409,['error'=>'Online booking unavailable or terms not accepted. Submit an enquiry.']);
