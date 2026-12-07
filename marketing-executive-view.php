@@ -14,6 +14,19 @@ function exd_daily(array $rows,int $account,string $today):array{
  krsort($by);
  return $by;
 }
+// Select an exact provider day, never silently substitute an older date.
+function exd_period(array $rows,int $account,DateTimeImmutable $now,string $mode):array{
+ $today=$now->format('Y-m-d');$yesterday=$now->modify('-1 day')->format('Y-m-d');
+ $all=exd_daily($rows,$account,$now->modify('+1 day')->format('Y-m-d'));
+ $day=$mode==='yesterday'?$yesterday:$today;
+ return ['day'=>$day,'today'=>$today,'yesterday'=>$yesterday,'row'=>$all[$day]??[],'days'=>exd_daily($rows,$account,$today),'prior'=>$all[$now->modify($mode==='yesterday'?'-2 days':'-1 day')->format('Y-m-d')]??[]];
+}
+function exd_age(mixed $stamp,int $now):?int{
+ if(!is_string($stamp)||$stamp==='')return null;
+ $dt=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$stamp,new DateTimeZone('UTC'));
+ if(!$dt||$dt->format('Y-m-d H:i:s')!==$stamp||$dt->getTimestamp()>$now)return null;
+ return (int)floor(($now-$dt->getTimestamp())/60);
+}
 function exd_values(array $r):array{
  $spend=cw_metric_value($r['spend']??null);$impr=cw_metric_value($r['impressions']??null);$reach=cw_metric_value($r['reach']??null);$clicks=cw_metric_value($r['clicks']??null);
  return ['spend'=>$spend,'reach'=>$reach,'impressions'=>$impr,'clicks'=>$clicks,'ctr'=>$impr!==null&&$impr>0&&$clicks!==null?100*$clicks/$impr:null,'cpm'=>$impr!==null&&$impr>0&&$spend!==null?1000*$spend/$impr:null,'conversations'=>null,'cpr'=>null,'frequency'=>$reach!==null&&$reach>0&&$impr!==null?$impr/$reach:null,'cpc'=>$clicks!==null&&$clicks>0&&$spend!==null?$spend/$clicks:null];
@@ -52,16 +65,19 @@ function exd_open(string $title,int $number=0):void{?><section class="ex-panel e
 function exd_close():void{echo '</div></section>';}
 function exd_kv(string $label,string $value):void{?><div class="ex-kv"><span><?=h($label)?></span><strong><?=h($value)?></strong></div><?php }
 function exd_link(string $url,string $label):void{?><div class="ex-links"><a href="<?=h($url)?>"><?=h($label)?> →</a></div><?php }
-function exd_render(array $client,array $accounts,array $insights,array $objects,array $fund,array $fees,array $counts,array $statuses,array $modules,?array $report,array $actions,int $id,int $accountId):void{
+function exd_render(array $client,array $accounts,array $insights,array $objects,array $fund,array $fees,array $counts,array $statuses,array $modules,?array $report,array $actions,int $id,int $accountId,string $mode='today'):void{
  $account=null;foreach($accounts as $a)if((int)$a['id']===$accountId){$account=$a;break;}
  $currency=(string)($account['currency']??'');$tzName=(string)($account['account_timezone']??'');
  $knownZone=true;try{$tz=new DateTimeZone($tzName!==''?$tzName:'UTC');if($tzName==='')$knownZone=false;}catch(Throwable $e){$tz=new DateTimeZone('UTC');$knownZone=false;}
- $today=(new DateTimeImmutable('now',$tz))->format('Y-m-d');
- $days=$knownZone?exd_daily($insights,$accountId,$today):[];
- $day=array_key_first($days)??'';
- $current=$day!==''?$days[$day]:[];
- $previous=$day!==''?(new DateTimeImmutable($day,$tz))->modify('-1 day')->format('Y-m-d'):'';
- $v=exd_values($current);$p=exd_values($days[$previous]??[]);
+ $mode=$mode==='yesterday'?'yesterday':'today';
+ $now=new DateTimeImmutable('now',$tz);
+ $period=exd_period($knownZone?$insights:[],$accountId,$now,$mode);
+ $days=$period['days'];$day=$knownZone?$period['day']:'';
+ $current=$period['row'];$v=exd_values($current);$p=exd_values($period['prior']);
+ $age=exd_age($account['last_sync_at']??null,$now->getTimestamp());
+ $rowAge=exd_age($current['fetched_at']??null,$now->getTimestamp());
+ $stale=($account['sync_state']??'')!=='connected'||empty($account['sync_requested'])||$age===null||$age>=30||$rowAge===null||$rowAge>=30;
+ $priorFull=exd_values($days[$period['yesterday']]??[]);
  $campaigns=array_values(array_filter($objects,fn($o)=>(int)$o['account_id']===$accountId&&$o['object_type']==='campaign'));
  $active=count(array_filter($campaigns,fn($o)=>($o['effective_status']??null)==='ACTIVE'));
  $approved=cw_metric_value($fund['Budget approved']??null);$recharge=cw_metric_value($fund['Recharge confirmed']??null);$recorded=cw_metric_value($fund['Spend recorded']??null);
@@ -70,12 +86,19 @@ function exd_render(array $client,array $accounts,array $insights,array $objects
  $reportUrl='marketing.php?client='.$id.'#report-centre';
  ?>
  <div class="exd">
- <div class="ex-head"><div><div class="ex-brand">CROWNSTUN <small>STRATEGY GROUP</small></div><h2 class="ex-title"><?=h($client['name'])?> · Meta Ads Executive Intelligence</h2><p class="ex-meta">Daily stakeholder dashboard · stored provider snapshots · <?=h($tzName!==''?$tzName:'provider timezone unverified')?></p></div>
- <form class="ex-filter" method="get"><input type="hidden" name="tab" value="overview"><input type="hidden" name="client" value="<?=h($id)?>"><label>Advertising account<select name="account"><?php foreach($accounts as $a):?><option value="<?=h($a['id'])?>" <?=(int)$a['id']===$accountId?'selected':''?>><?=h($a['label'])?></option><?php endforeach;?></select></label><button <?=$accounts?'':'disabled'?>>View account</button></form></div>
+ <div class="ex-head"><div><div class="ex-brand">CROWNSTUN <small>STRATEGY GROUP</small></div><h2 class="ex-title"><?=h($client['name'])?> · Meta Ads Executive Intelligence</h2><p class="ex-meta">Executive monitoring · latest synchronized provider snapshots · <?=h($tzName!==''?$tzName:'provider timezone unverified')?></p></div>
+ <form class="ex-filter" method="get"><input type="hidden" name="tab" value="overview"><input type="hidden" name="client" value="<?=h($id)?>"><label>Advertising account<select name="account"><?php foreach($accounts as $a):?><option value="<?=h($a['id'])?>" <?=(int)$a['id']===$accountId?'selected':''?>><?=h($a['label'])?></option><?php endforeach;?></select></label><label>Period<select name="period"><option value="today" <?=$mode==='today'?'selected':''?>>Today · partial</option><option value="yesterday" <?=$mode==='yesterday'?'selected':''?>>Yesterday · complete calendar day</option></select></label><button <?=$accounts?'':'disabled'?>>Refresh view</button></form></div>
  <div class="ex-links"><a href="<?=h(ms_url('analytics',$id))?>">Performance details →</a><a href="<?=h($reportUrl)?>">Report centre →</a><a href="marketing.php?client=<?=h($id)?>#recipients">Email recipients →</a><a href="<?=h(ms_url('integrations',$id))?>">Connections →</a></div>
- <div class="ex-strip">At a Glance — Account performance <span><?=h($day!==''?$day.' · completed provider calendar day':'No verified completed day')?> · <?=h($account['label']??'No account')?></span></div>
- <div class="ex-kpis"><?php foreach(['spend'=>'Spend','reach'=>'Reach','impressions'=>'Impressions','clicks'=>'All clicks','ctr'=>'CTR (all)','cpm'=>'CPM','conversations'=>'WhatsApp enquiries','cpr'=>'Cost per enquiry'] as $k=>$name):?><div class="ex-kpi"><small><?=h($name)?></small><strong><?=h(exd_value($v[$k],$k,$currency))?></strong><em><?=h(in_array($k,['conversations','cpr'],true)?'Not synced':exd_delta($v[$k],$p[$k],$k))?></em></div><?php endforeach;?></div>
- <section class="ex-panel"><h2>Spend &amp; Reach Timeline</h2><div class="ex-inner"><?php exd_chart($days,$day,$currency);?></div></section>
+ 
+ <div class="ex-fresh <?=$stale?'ex-stale':'ex-current'?>" role="status">
+ <strong><?=h(!$knownZone?'Account timezone unavailable':(!$current?'No snapshot for selected date':($stale?'Stored data — freshness warning':'Recently synchronized')))?></strong>
+ <span>Last account sync: <?=h($account['last_sync_at']??'Never')?> UTC<?=h($age!==null?' · '.$age.' min ago':'')?> · Selected snapshot: <?=h($current['fetched_at']??'Unavailable')?> UTC</span>
+ <?php if($stale):?><small>Check the 15-minute server synchronization. Refreshing this page reloads stored data; it does not call Meta directly. Older data is never substituted for a missing selected day.</small><?php endif;?>
+ </div>
+ <div class="ex-strip">At a Glance — Account performance <span><?=h($day!==''?$day.($mode==='today'?' · partial provider day':' · completed provider calendar day'):'No verified completed day')?> · <?=h($account['label']??'No account')?></span></div>
+ <div class="ex-kpis"><?php foreach(['spend'=>'Spend','reach'=>'Reach','impressions'=>'Impressions','clicks'=>'All clicks','ctr'=>'CTR (all)','cpm'=>'CPM','conversations'=>'WhatsApp enquiries','cpr'=>'Cost per enquiry'] as $k=>$name):?><div class="ex-kpi"><small><?=h($name)?></small><strong><?=h(exd_value($v[$k],$k,$currency))?></strong><em><?=h(in_array($k,['conversations','cpr'],true)?'Not synced':($mode==='today'?'Partial day · no full-day comparison':exd_delta($v[$k],$p[$k],$k)))?></em></div><?php endforeach;?></div>
+ <?php if($mode==='today'&&$knownZone):?><section class="ex-panel ex-section"><h2>Yesterday — <?=h($period['yesterday'])?> · completed calendar day</h2><div class="ex-inner"><div class="cw-stat-grid"><?php foreach(['spend'=>'Spend','reach'=>'Reach','impressions'=>'Impressions','clicks'=>'All clicks'] as $k=>$label):?><div class="cw-stat"><span><?=h($label)?></span><strong><?=h(exd_value($priorFull[$k],$k,$currency))?></strong></div><?php endforeach;?></div><p class="ex-note">Separate from today's partial-day metrics. Provider values may still be revised.</p></div></section><?php endif;?>
+ <section class="ex-panel"><h2>Spend &amp; Reach Timeline — last seven completed dates</h2><div class="ex-inner"><?php exd_chart($days,$knownZone?$period['yesterday']:'',$currency);?></div></section>
  <div class="ex-three">
  <section class="ex-panel"><h3>Campaign Performance</h3><div class="ex-inner"><p class="ex-note">Latest discovered campaign status (up to four, not ranked by performance); performance by campaign is not synced.</p><?php if($campaigns):?><div class="ex-table"><table><thead><tr><th>Campaign</th><th>Effective status</th></tr></thead><tbody><?php foreach(array_slice($campaigns,0,4) as $c):?><tr><td><?=h($c['name'])?></td><td><span class="ex-tag"><?=h($c['effective_status']??'Unknown')?></span></td></tr><?php endforeach;?></tbody></table></div><?php else:?><p class="ex-empty">No discovered campaigns in the stored selection.</p><?php endif;exd_link(ms_url('discovery',$id),'Campaign details');?></div></section>
  <section class="ex-panel"><h3>Conversion Journey</h3><div class="ex-inner"><?php foreach(['Ad reach'=>$v['reach'],'All clicks'=>$v['clicks'],'Enquiries'=>null,'Assessment bookings'=>null] as $label=>$n):?><div class="ex-stage"><span><?=h($label)?></span><strong><?=h(exd_value($n,'reach',$currency))?></strong></div><?php endforeach;?><p class="ex-note">Independent counts, not a tracked funnel. All clicks are not link clicks. No attributed bookings available.</p></div></section>
@@ -88,7 +111,7 @@ function exd_render(array $client,array $accounts,array $insights,array $objects
  </div>
  <?php exd_open('Executive Summary & KPI Snapshot',1);?>
  <div class="ex-two"><div><?php exd_kv('Average frequency',exd_value($v['frequency'],'frequency',$currency));exd_kv('Cost per all click',exd_value($v['cpc'],'cpc',$currency));?></div><div><?php exd_kv('Account connection',(string)($account['sync_state']??'Unregistered'));exd_kv('Last successful sync (UTC)',(string)($account['last_sync_at']??'Never'));exd_kv('Snapshot fetched (UTC)',(string)($current['fetched_at']??'Not available'));?></div></div>
- <p class="ex-note"><?=h($day!==''&&$day!==(new DateTimeImmutable('yesterday',$tz))->format('Y-m-d')?'Latest stored completed day is older than yesterday. Review sync freshness.':'Completed-day metrics use stored provider observations, not a live API refresh.')?> <?=h($knownZone?'':'Account timezone is unverified; daily KPIs are withheld.')?></p><?php exd_close();?>
+ <p class="ex-note"><?=h(!$current?'No data stored for the selected date. Older values are not substituted.':($mode==='today'?'Current-day metrics are partial and use the latest stored provider observation.':'Completed-day metrics use stored provider observations, not a live API refresh.'))?> <?=h($knownZone?'':'Account timezone is unverified; daily KPIs are withheld.')?></p><?php exd_close();?>
  <?php exd_open('Budget & Pacing Report',2);?>
  <div class="ex-two"><div><?php foreach(['Approved budget'=>$approved,'Confirmed recharge'=>$recharge,'Recorded spend'=>$recorded,'Fees received'=>cw_metric_value($fees['Fee received']??null),'Agency expenses'=>cw_metric_value($fees['Agency expense']??null)] as $label=>$n)exd_kv($label,exd_value($n,'spend','INR'));?></div><div><?php exd_kv('Recorded budget utilization',$pct===null?'N/A':number_format($pct,1).'%');if($pct!==null):?><div class="ex-bar"><i style="width:<?=h(min(100,$pct))?>%"></i></div><?php endif;?><p class="ex-note">Client-wide manual ledger, current IST month. Not a Meta wallet balance or verified account budget. No automatic recharge.</p><?php exd_link(ms_url('budget',$id),'Budget & funding');?></div></div><?php exd_close();?>
  <?php exd_open('Campaign & Ad Set Breakdown',3);?>
