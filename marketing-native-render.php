@@ -13,7 +13,7 @@ function nr_sections(array $client,array $snapshot,string $kind):array{
  foreach($snapshot['accounts'] as $a){
   $cc=$a['currency'];$m=$a['daily'];$prior=$a['previous'];$label=$a['label'];
   $add=static function(string $title,string $note,array $headers,array $rows,array $bars=[])use(&$sections,$label):void{
-   $chunks=array_chunk($rows,12);if(!$chunks)$chunks=[[]];
+   $chunks=array_chunk($rows,8);if(!$chunks)$chunks=[[]];
    foreach($chunks as $i=>$chunk)$sections[]=['account'=>$label,'title'=>$title.(count($chunks)>1?' ('.($i+1).'/'.count($chunks).')':''),'note'=>$note,'headers'=>$headers,'rows'=>$chunk,'bars'=>$i===0?$bars:[]];
   };
   $rows=[];foreach(nr_cells($m,$cc) as $k=>$v)$rows[]=[$k,$v,nr_cells($prior,$cc)[$k]];
@@ -103,7 +103,7 @@ function nr_pdf(array $client,array $snapshot,string $kind,array $sections):stri
   $columns=count($s['headers']);$widths=$columns===5?[57,30,29,29,29]:($columns===4?[66,36,36,36]:($columns===3?[72,51,51]:[77,97]));
   $x=18;$pdf->SetFillColor(...$navy);$pdf->Rect(18,$y,174,9,'F');
   foreach($s['headers'] as $j=>$head){$text($x+2,$y+2,$widths[$j]-4,nr_short($head,30),7.2,'B',[255,255,255]);$x+=$widths[$j];}$y+=11;
-  foreach($s['rows'] as $r){$x=18;$bottom=$y;foreach($r as $j=>$value){$bottom=max($bottom,$text($x+2,$y,$widths[$j]-4,nr_short($value,$j===0?95:55),8));$x+=$widths[$j];}$y=$bottom+2;$pdf->SetDrawColor(221,229,238);$pdf->Line(18,$y,192,$y);$y+=2;}
+  foreach($s['rows'] as $r){$x=18;$bottom=$y;foreach($r as $j=>$value){$bottom=max($bottom,$text($x+2,$y,$widths[$j]-4,nr_short($value,$j===0?80:40),8));$x+=$widths[$j];}$y=$bottom+2;$pdf->SetDrawColor(221,229,238);$pdf->Line(18,$y,192,$y);$y+=2;}
   if(!$s['rows'])$y=$text(18,$y,174,'No verified rows available.',10,'',$muted)+5;
   if($s['bars']&&$y<180){
    $y+=4;$max=max(array_column($s['bars'],'value'));$y=$text(18,$y,174,'Observed values',9,'B',$navy)+3;
