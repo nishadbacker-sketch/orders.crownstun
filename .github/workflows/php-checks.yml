@@ -16,3 +16,6 @@ jobs:
           find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
       - name: Payment calculation and link validation
         run: php tests/payment-unit.php
+
+      - name: Workspace visualization validation
+        run: php tests/workspace-visuals-unit.php
