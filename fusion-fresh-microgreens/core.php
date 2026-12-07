@@ -6,6 +6,7 @@ define('CROWNSTUN_ADMIN_CONTROLLER',true);
 require_once dirname(__DIR__).'/payu-auth.php';
 require_once dirname(__DIR__).'/payu-links.php';
 const FF_PRICE=80000;
+function ff_session():void{if(session_status()===PHP_SESSION_ACTIVE)return;ini_set('session.use_strict_mode','1');session_name('CROWNSTUN_FF_WORKSHOP');session_set_cookie_params(['lifetime'=>0,'path'=>'/fusion-fresh-microgreens/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);session_start();}
 function ff_config():array{
  $c=crown_payu_config();
  if(($c['enabled']??false)!==true||($c['workshop_enabled']??false)!==true||($c['mode']??'')!=='live')throw new DomainException('Workshop checkout is not enabled. Contact Crownstun.');
@@ -32,8 +33,10 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  $c=ff_config();
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
- $remote=$new?agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):agency_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $remote=$new?agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'expiryDate'=>'2026-12-20 10:00:00','isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):agency_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
+ if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
+ if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
  $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('Invalid checkout URL. Contact support.');
  $d->prepare("UPDATE ff_workshop_bookings SET payment_url=?,state='open' WHERE id=? AND state IN ('reserved','open')")->execute([$url,$b['id']]);
  return ff_get($d,$b['reference']);
