@@ -23,3 +23,9 @@
 .cw-module-sidebar nav a:focus-visible,.cw-module-tabs a:focus-visible,.cw-training button:focus-visible,.cw-training input:focus-visible,.cw-training select:focus-visible{outline:2px solid #c69c4c;outline-offset:2px}
 @media(max-width:1000px){.cw-training .main .cw-four-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cw-training .main .cw-course-card{grid-template-columns:1fr}.cw-workflow-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.cw-training .main .cw-four-metrics{gap:8px}.cw-section-tabs{flex-wrap:nowrap;overflow-x:auto}.cw-training .main .cw-course-card{padding:14px}.cw-course-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.cw-page-head{gap:10px}}
+
+.cw-subsection-tabs{border-color:#e1e7ef;background:#f8fafc;padding:5px 7px;margin-top:-6px;margin-bottom:14px;gap:5px}
+.cw-subsection-tabs a{font-size:12px;padding:7px 10px}.cw-subsection-tabs a.active{background:#e1eaf7;color:#193b72;box-shadow:inset 0 -2px #315d89}
+.cw-module-tabs[hidden],.workspace-tabs[hidden]{display:none!important}
+.cw-report .cw-subsection-tabs a.active{color:#193b72}
+@media(max-width:650px){.cw-subsection-tabs{flex-wrap:nowrap;overflow-x:auto}.cw-subsection-tabs a{white-space:nowrap}.cw-module-sidebar .cw-module-brand strong{font-size:15px}.cw-module-sidebar nav a{min-height:40px}}
