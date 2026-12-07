@@ -97,7 +97,7 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
  $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'));$end=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata'));if($new&&$now>=$end)throw new DomainException('Workshop checkout has closed.');$expiry=min($now->modify('+20 minutes'),$end)->format('Y-m-d H:i:s');
- $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','tax'=>0,'shippingCharge'=>0,'discount'=>0,'adjustment'=>0,'maxPaymentsAllowed'=>1,'expiryDate'=>$expiry,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','tax'=>0,'shippingCharge'=>0,'discount'=>0,'adjustment'=>0,'maxPaymentsAllowed'=>1,'expiryDate'=>$expiry,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successUrl'=>$return,'failureUrl'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
@@ -147,6 +147,30 @@ function ff_release_expired(PDO $d,array $b):bool{
  $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
  $q=$d->prepare('SELECT state FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);if(!in_array($q->fetchColumn(),['reserved','open'],true)){$d->rollBack();return false;}
  $d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=?")->execute([$b['id']]);$d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);$d->commit();return true;
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+ }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
+}
+
+/** Reset only the abandoned private pilot, with no loss of financial records. */
+function ff_reset_private_test(PDO $d):void{
+ $c=ff_config();if(($c['workshop_public']??false)===true)throw new DomainException('Disable public workshop checkout before resetting.');
+ $rows=$d->query("SELECT * FROM ff_workshop_bookings WHERE state IN ('reserved','open','paid') ORDER BY id")->fetchAll();
+ if(count($rows)===0)return;
+ if(count($rows)!==1||(int)$rows[0]['seats']!==1||$rows[0]['state']==='paid')throw new DomainException('Reset refused: paid or multiple active bookings require individual reconciliation.');
+ $b=$rows[0];$lock='ff_retry_'.$b['id'];$q=$d->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);if((int)$q->fetchColumn()!==1)throw new DomainException('Checkout in progress. Reset refused.');
+ try{
+ $b=ff_get($d,$b['reference']);
+ if(!in_array($b['state'],['reserved','open'],true)||$b['txn_id']!==null||$b['receipt']!==null||$b['verified_at']!==null)throw new DomainException('Reset refused: payment history requires review.');
+ $missing=false;
+ try{$remote=ff_payu_api($c,'/'.rawurlencode($b['invoice']));}
+ catch(FFInvoiceNotFound $e){$missing=true;}
+ if(!$missing)throw new DomainException('PayU has an existing link for this invoice. Deactivate and reconcile it before resetting.');
+ if($b['state']!=='reserved'||$b['payment_url']!==null)throw new DomainException('Previously issued checkout requires manual reconciliation.');
+ $d->beginTransaction();try{
+ $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
+ $q=$d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=? AND state='reserved' AND payment_url IS NULL AND txn_id IS NULL AND receipt IS NULL AND verified_at IS NULL");$q->execute([$b['id']]);if($q->rowCount()!==1)throw new DomainException('Booking changed during reset; no reset performed.');
+ $d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);
+ $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
 }
