@@ -8,7 +8,7 @@ function agency_public_enabled():bool{
 }
 function agency_public_booking(PDO $d,string $requestId,array $fields,array $selection):array{
  if(!agency_public_enabled())throw new DomainException('Online booking is not available. Please submit an enquiry.');
- if($selection['custom'])throw new DomainException('Custom quotation required.');$p=crown_packages()[$selection['key']]??null;if(!$p||$p['price']!==$selection['price'])throw new DomainException('Invalid package.');$total=$p['price']*100;$advance=crown_package_advance($p['price'])*100;
+ if($selection['custom'])throw new DomainException('Custom quotation required.');$p=crown_packages()[$selection['key']]??null;if(!$p||$p['price']!==$selection['price'])throw new DomainException('Invalid package.');$total=crown_price_total($p['price']*100);$advance=crown_price_half_advance($total);
  crown_offer_lock($d);
  try{
  $d->beginTransaction();
