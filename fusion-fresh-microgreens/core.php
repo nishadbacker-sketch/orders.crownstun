@@ -53,7 +53,13 @@ function ff_payu_api(array $c,string $path,?array $payload=null):array{
  $data=json_decode($raw,true);
  if($http<200||$http>=300||!is_array($data)||(string)($data['status']??'')!=='0'||!is_array($data['result']??null)){
  $message=strtolower(trim((string)($data['message']??'')));
- if($payload===null&&$http===200&&is_array($data)&&(string)($data['status']??'')==='-1'&&$message==='paymentlink not found'&&array_key_exists('result',$data)&&$data['result']===null)throw new FFInvoiceNotFound('PayU confirms invoice not found. No payment link retrieved.');
+ // Only an authenticated, single-invoice GET can establish a missing link.
+ $singleInvoice=$payload===null&&preg_match('~^/FW[A-F0-9]{22}$~D',$path)===1;
+ $legacyMissing=$http===200&&(string)($data['status']??'')==='-1'&&$message==='paymentlink not found'&&array_key_exists('result',$data)&&$data['result']===null;
+ // Production returned HTTP 400 / errorCode 104 with a not-found message.
+ // Do not classify other HTTP errors or transaction lookups as missing invoices.
+ $liveMissing=$http===400&&(string)($data['errorCode']??'')==='104'&&str_contains($message,'not found')&&($data['result']??null)===null&&(string)($data['status']??'-1')==='-1';
+ if($singleInvoice&&is_array($data)&&($legacyMissing||$liveMissing))throw new FFInvoiceNotFound('PayU confirms invoice not found. No payment link retrieved.');
  $category=match(true){
  str_contains($message,'not found')=>'invoice not found',
  str_contains($message,'already exists')=>'invoice already exists',
