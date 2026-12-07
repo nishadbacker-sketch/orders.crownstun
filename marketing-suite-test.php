@@ -30,3 +30,7 @@ ok((int)$d->query("SELECT COUNT(*) FROM marketing_sync_events WHERE account_id="
 ms_account_toggle($d,1,$a,false);reject(fn()=>ms_meta_apply($d,$acct,$meta,$objects,$insights));
 ms_archive($d,1,'leads',$id);ok((int)$d->query("SELECT archived FROM marketing_workspace_records WHERE id=".$id)->fetchColumn()===1,'archive not destructive');
 echo "No live API, email or payment request performed.\n";
+
+$err=ms_meta_error(400,0,['error'=>['code'=>190,'error_subcode'=>463,'message'=>'synthetic-secret-should-not-be-printed']]);
+ok($err->getMessage()==='HTTP 400; Meta code 190; Meta error_subcode 463','safe API diagnostic omits raw error body');
+$err=ms_meta_error(0,60,['error'=>['code'=>'secret-token']]);ok($err->getMessage()==='HTTP 0; cURL error 60','network diagnostics omit nonnumeric data');

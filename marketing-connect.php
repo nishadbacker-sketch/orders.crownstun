@@ -3,6 +3,11 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require __DIR__.'/bootstrap.php';define('CROWN_MARKETING_SUITE',true);require __DIR__.'/marketing-suite-core.php';require __DIR__.'/marketing-meta-core.php';
 function ms_cli_hidden(string $prompt):string{
+ if(in_array('--stdin',$_SERVER['argv']??[],true)){
+  $line=fgets(STDIN,8192);
+  if($line===false)throw new DomainException('No token supplied on stdin.');
+  return trim($line);
+ }
  if(!function_exists('stream_isatty')||!stream_isatty(STDIN)||!function_exists('exec'))throw new DomainException('Run interactively in the Hostinger SSH terminal.');
  fwrite(STDOUT,$prompt);
  $code=1;exec('stty -echo',$unused,$code);if($code!==0)throw new DomainException('Cannot securely hide input.');
@@ -44,15 +49,20 @@ try{
   if($cfg['meta_accounts']&&($cfg['meta_version']??'')!==$version)throw new DomainException('Existing accounts use a different API version. Review them before changing the shared version.');
   echo 'Connecting '.$a['label'].' (account '.$account.', client '.$a['client_id'].").\n";
   echo "Use only a token with authorized ads_read / reporting access for this account. Do not paste it into chat or a command argument.\n";
+  $stage='Token input';
   $token=ms_cli_hidden('Meta read-only access token (hidden): ');
   if(strlen($token)<20||strlen($token)>4096||preg_match('/\s/',$token))throw new DomainException('Invalid token format.');
   $get=static fn(string $p,array $params):array=>ms_meta_get($version,$p,$params,$token);
+  $stage='Account identity';
   $base='act_'.$account;$meta=$get($base,['fields'=>'account_id,currency,timezone_name']);
   if((string)($meta['account_id']??'')!==$account)throw new DomainException('Account identity verification failed.');
+  echo "Account identity: PASS\n";$stage='Campaign read';
   $check=$get($base.'/campaigns',['fields'=>'id','limit'=>1]);if(!isset($check['data'])||!is_array($check['data']))throw new DomainException('Campaign read access not verified.');
+  echo "Campaign read: PASS\n";$stage='Insights read';
   $check=$get($base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,impressions','date_preset'=>'last_7d','time_increment'=>1,'limit'=>1]);if(!isset($check['data'])||!is_array($check['data']))throw new DomainException('Insights read access not verified.');
+  echo "Insights read: PASS\n";$stage='Private configuration save';
   $cfg['meta_version']=$version;$cfg['meta_accounts'][$account]=['client_id'=>(int)$a['client_id'],'token'=>$token];$cfg['enabled']=true;
-  ms_private_write($path,$cfg);ms_account_toggle($d,(int)$a['client_id'],(int)$a['id'],true);
+  ms_private_write($path,$cfg);$stage='Database activation';ms_account_toggle($d,(int)$a['client_id'],(int)$a['id'],true);
   echo "Account identity, campaign and insights read requests succeeded. Token stored privately. Run php marketing-sync.php for full discovery. No advertisements changed.\n";
  }finally{$d->query("SELECT RELEASE_LOCK('crownstun_meta_sync_v1')");}
-}catch(Throwable $e){fwrite(STDERR,($e instanceof DomainException?$e->getMessage():'Connection failed. Review Meta permissions, API version, cURL and private config. No token printed.')."\n");exit(1);}
+}catch(Throwable $e){fwrite(STDERR,($e instanceof DomainException?$e->getMessage():('Connection failed at '.($stage??'server setup').'. '.($e instanceof MsMetaRequestException?$e->getMessage(): 'Review server configuration and PHP extensions.').' No token printed.'))."\n");exit(1);}
