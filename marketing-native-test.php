@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'||getenv('MARKETING_TEST_DB')!=='marketing_test')exit(1);
+define('CROWNSTUN_MARKETING_INTERNAL',true);define('CROWN_MARKETING_SUITE',true);
+require __DIR__.'/marketing-report-core.php';require __DIR__.'/marketing-suite-core.php';require __DIR__.'/marketing-meta-core.php';require __DIR__.'/marketing-native-core.php';require __DIR__.'/marketing-native-render.php';
+$d=new PDO('mysql:host=127.0.0.1;port=3306;dbname=marketing_test;charset=utf8mb4','marketing_test','synthetic-ci-only',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false]);
+function nr_ok(bool $ok,string $msg):void{if(!$ok)throw new RuntimeException($msg);echo "PASS ".$msg."\n";}
+$d->exec("ALTER TABLE marketing_reports MODIFY source ENUM('signed_worker','legacy_relay','native_worker') NOT NULL");
+foreach(explode(';',file_get_contents(__DIR__.'/marketing-native.sql')) as $sql)if(trim($sql)!=='')$d->exec($sql);
+$c=['report_timezone'=>'Asia/Kolkata','report_time'=>'08:00:00'];
+nr_ok(nr_due($c,new DateTimeImmutable('2026-12-07T02:30:00Z')),'client-specific timezone due time');
+nr_ok(!nr_due($c,new DateTimeImmutable('2026-12-07T02:29:00Z')),'no early reports');
+nr_ok(!nr_due($c,new DateTimeImmutable('2026-12-07T04:00:00Z')),'bounded late window');
+$campaign=[['id'=>'10001','status'=>'ACTIVE','effective_status'=>'ACTIVE']];
+$sets=[['id'=>'20001','status'=>'ACTIVE','effective_status'=>'ACTIVE']];
+$ads=[['id'=>'30001','campaign_id'=>'10001','adset_id'=>'20001','status'=>'ACTIVE','effective_status'=>'PENDING_REVIEW']];
+nr_ok(nr_status($ads,$sets,$campaign)==='active','intended active under review does not count as stop');
+nr_ok(nr_status([],[],$campaign)==='unknown','empty inventory does not count as stop');
+$sets[0]['status']='PAUSED';nr_ok(nr_status($ads,$sets,$campaign)==='stopped','explicit parent pause counts as stop');
+nr_ok(nr_kind('stopped','daily',true)==='final'&&nr_kind('stopped',null,true)===null,'final once per observed episode');
+nr_ok(nr_kind('unknown','daily',true)==='daily'&&nr_kind('active','final',true)==='daily','diagnostic and automatic resume');
+$m=nr_metrics(['spend'=>'19.44','impressions'=>'199','reach'=>'170','clicks'=>'0']);
+nr_ok($m['clicks']===0.0&&$m['link_clicks']===null&&$m['conversations']===null&&abs($m['cpm']-97.688442)<0.001,'zero vs missing metrics and CPM calculation');
+$d->exec("INSERT INTO marketing_clients(name,meta_account_id,reporting_requested,final_report_requested) VALUES('Synthetic native','99999',1,1)");$id=(int)$d->lastInsertId();
+$d->prepare("INSERT INTO marketing_recipients(client_id,email,active) VALUES(?,'native@example.invalid',1)")->execute([$id]);
+$date=(new DateTimeImmutable('today',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
+$b=['client_id'=>$id,'meta_account_id'=>'99999','delivery_enabled'=>true,'from'=>$date];
+$cfg=['native_clients'=>[$id=>$b],'legacy_binding'=>['client_id'=>1],'legacy_archive_enabled'=>true];
+nr_ok(mk_native_binding($cfg,$id,'99999',$date)===$b&&mk_native_binding($cfg,$id,'99998',$date)===null,'native ownership bound to client and account');
+nr_ok(mk_native_binding($cfg,$id,'99999','2000-01-01')===null,'no delivery before authorized date');
+nr_ok(mk_native_binding(array_replace($cfg,['legacy_binding'=>['client_id'=>$id]]),$id,'99999',$date)===null,'legacy owner blocks native delivery');
+nr_ok(mk_native_binding(array_replace($cfg,['producers'=>[['client_id'=>$id,'delivery_enabled'=>true]]]),$id,'99999',$date)===null,'external producer conflict blocks native delivery');
+$p=['report_date'=>$date,'report_kind'=>'daily','html'=>'<p>Synthetic</p>','plain'=>'Synthetic','pdf_base64'=>base64_encode("%PDF-1.4\nsynthetic only\n%%EOF")];
+$r=mk_enqueue($d,$b,$p,'native_worker','active');nr_ok($r['recipient_count']===1,'native queues only authorized active recipients');
+nr_ok((int)$d->query('SELECT episode_open FROM marketing_native_episode WHERE client_id='.$id)->fetchColumn()===1,'episode state committed with queued report');
+nr_ok(mk_enqueue($d,$b,$p,'native_worker','active')['status']==='already_queued','native idempotent same date');
+try{mk_enqueue($d,$b,$p);throw new RuntimeException('expected ownership conflict');}catch(DomainException $e){nr_ok($e->getMessage()==='date_already_registered','external producer cannot replace native report');}
+$a=['label'=>'Synthetic <script>','currency'=>'INR','timezone'=>'Asia/Kolkata','state'=>'active','today'=>$date,'yesterday'=>'2026-12-06','daily'=>$m,'previous'=>$m,'week'=>$m,'prior_week'=>$m,'month'=>$m,'today_partial'=>$m,'campaigns'=>[],'sets'=>[],'ads'=>[],'trend'=>[],'breakdowns'=>[],'unavailable'=>[]];
+$snapshot=['accounts'=>[$a],'state'=>'active','asof'=>'2026-12-07T02:30:00+00:00'];
+$html=nr_html(['name'=>'Client <script>'],$snapshot,'daily');
+nr_ok(!str_contains($html,'<script>')&&str_contains($html,'&lt;script&gt;'),'email escapes provider and client text');
+nr_ok(count(nr_sections(['name'=>'Client'],$snapshot,'daily'))>=10,'report subject sections generated');
+echo "No provider calls, actual letterhead rendering or SMTP delivery tested.\n";
