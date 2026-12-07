@@ -1,0 +1,17 @@
+<?php
+declare(strict_types=1);
+define('FF_WORKSHOP',true);require __DIR__.'/core.php';start_session();
+header('X-Robots-Tag: noindex, nofollow');$b=null;$seats=[];$notice='';
+try{
+ $ref=is_string($_GET['ref']??null)?$_GET['ref']:($_SESSION['ff_reference']??'');
+ $d=db();$b=ff_get($d,$ref);
+ // The opaque 96-bit booking reference grants read-only access to non-PII receipt details.
+ try{if(!in_array($b['state'],['paid','released'],true)&&rate('ff-status',30))$b=ff_verify($d,$b);}catch(Throwable $e){$notice='Verification pending. Do not pay again if already charged.';}
+ $seats=ff_seats($d,(int)$b['id']);
+}catch(Throwable $e){$b=null;}
+?><!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fusion Fresh | Booking status</title><style>body{background:#f1faee;color:#1b4332;font:16px/1.6 system-ui;max-width:640px;margin:40px auto;padding:20px}main{background:white;padding:28px;border-radius:18px;border:1px solid #b7e4c7}a{color:#1b4332}strong{font-weight:750}button,.btn{display:inline-block;padding:12px 20px;background:#1b4332;color:white;border:0;border-radius:8px;text-decoration:none;font:inherit;cursor:pointer}@media print{button,.btn,.support{display:none}}</style><main><p>CROWNSTUN · FUSION FRESH</p><h1>Workshop booking</h1><p>20 December 2026 · 10:00 AM · Thrissur</p>
+<?php if($b):?><p>Reference: <strong><?=h($b['reference'])?></strong></p><p>Full fee: <strong>₹<?=h(number_format($b['amount_paise']/100,2))?></strong></p>
+<?php if($b['state']==='paid'):?><h2>Payment verified — seats confirmed</h2><p>Seat numbers: <strong><?=h(implode(', ',array_map(fn($n)=>sprintf('%02d',$n),$seats)))?></strong></p><p>Receipt: <?=h($b['receipt'])?></p><p>PayU transaction: <?=h($b['txn_id'])?></p><p>Verified at (UTC): <?=h($b['verified_at'])?></p><button onclick="window.print()">Print / save receipt</button>
+<?php elseif($b['state']==='released'):?><h2>Reservation released</h2><p>Contact Crownstun for assistance.</p>
+<?php else:?><h2>Awaiting payment verification</h2><p>Reserved seats: <?=h(implode(', ',array_map(fn($n)=>sprintf('%02d',$n),$seats)))?> (not confirmed).</p><p><?=h($notice)?></p><p>If already charged, do not pay again. Refresh to check status.</p><?php if($b['state']==='open'&&agency_payu_url($b['payment_url'])):?><a class="btn" href="<?=h($b['payment_url'])?>" rel="noopener noreferrer">Pay only if unpaid</a><?php endif;?><p><button onclick="location.reload()">Refresh status</button></p><?php endif;?>
+<?php else:?><p>Booking status unavailable. Contact support with your transaction reference if you have paid.</p><?php endif;?><p class="support"><a href="https://wa.me/919072075455">Crownstun support</a> · <a href="./">Workshop page</a></p></main></html>
