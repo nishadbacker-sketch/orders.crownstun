@@ -31,3 +31,14 @@ echo "No SMTP or provider requests performed.\n";
 check(mk_bridge_recipients($d,mk_bound_client($d,$a))===['a@example.invalid'],'bridge uses only active bound client recipients');
 $d->exec("UPDATE marketing_clients SET reporting_requested=0 WHERE id=1");
 rejects(fn()=>mk_bridge_recipients($d,mk_bound_client($d,$a)),'reporting_disabled');
+
+$email=array_replace($p,['report_format'=>'email_only','pdf_base64'=>'']);
+rejects(fn()=>mk_report_input($email,mk_bound_client($d,$b)),'invalid_report_format');
+$x=mk_report_input($email,mk_bound_client($d,$b),true);
+check($x['pdf']==='','explicit authorized email-only report does not require PDF');
+rejects(fn()=>mk_report_input(array_replace($email,['pdf_base64'=>$p['pdf_base64']]),mk_bound_client($d,$b),true),'invalid_pdf');
+rejects(fn()=>mk_report_input(array_replace($p,['pdf_base64'=>'']),mk_bound_client($d,$b),true),'invalid_pdf');
+$email['report_date']=(new DateTimeImmutable('yesterday',new DateTimeZone('Asia/Kolkata')))->format('Y-m-d');
+mk_archive_legacy($d,$b,$email,['legacy@example.invalid'],true);
+$q=$d->prepare('SELECT OCTET_LENGTH(pdf) FROM marketing_reports WHERE client_id=2 AND report_date=?');$q->execute([$email['report_date']]);
+check((int)$q->fetchColumn()===0,'email-only archive saves zero PDF bytes');
