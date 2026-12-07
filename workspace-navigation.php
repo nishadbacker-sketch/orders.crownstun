@@ -17,5 +17,11 @@ function crown_marketing_tabs(string $active,int $client=0):void{
  'Intelligence'=>['discovery'=>'Campaign discovery','analytics'=>'Performance analytics','seo'=>'SEO & local marketing','competitors'=>'Competitor intelligence','actions'=>'Suggestions & improvements'],
  'Reporting & admin'=>['reports'=>'Reports & clients','billing'=>'Billing & profitability','integrations'=>'Platform integrations']
  ];
- ?><nav class="cw-module-tabs cw-marketing-tabs" aria-label="Marketing sections"><?php foreach($groups as $label=>$links):?><div class="cw-tab-group"><span><?=h($label)?></span><div><?php foreach($links as $key=>$name):$params=$key==='reports'?($client?['client'=>$client]:[]):(['tab'=>$key]+($client?['client'=>$client]:[]));$url=($key==='reports'?'/marketing.php':'/marketing-suite.php').($params?'?'.http_build_query($params):'');?><a href="<?=h($url)?>" class="<?=$active===$key?'active':''?>" <?=$active===$key?'aria-current="page"':''?>><?=h($name)?></a><?php endforeach;?></div></div><?php endforeach;?></nav><?php
+ $current='Overview';
+ foreach($groups as $group=>$links){if(isset($links[$active])){$current=$group;break;}}
+ $urlFor=static function(string $key)use($client):string{
+ $params=$key==='reports'?($client?['client'=>$client]:[]):(['tab'=>$key]+($client?['client'=>$client]:[]));
+ return ($key==='reports'?'/marketing.php':'/marketing-suite.php').($params?'?'.http_build_query($params):'');
+ };
+ ?><nav class="cw-module-tabs cw-section-tabs" aria-label="Marketing workstreams"><?php foreach($groups as $label=>$links):?><a href="<?=h($urlFor(array_key_first($links)))?>" class="<?=$label===$current?'active':''?>" <?=$label===$current?'aria-current="true"':''?>><?=h($label)?></a><?php endforeach;?></nav><?php if(count($groups[$current])>1):?><nav class="cw-module-tabs cw-subsection-tabs" aria-label="<?=h($current)?> sections"><?php foreach($groups[$current] as $key=>$name):?><a href="<?=h($urlFor($key))?>" class="<?=$active===$key?'active':''?>" <?=$active===$key?'aria-current="page"':''?>><?=h($name)?></a><?php endforeach;?></nav><?php endif;
 }
