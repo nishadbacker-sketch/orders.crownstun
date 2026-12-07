@@ -22,11 +22,12 @@ try{
   $budget=min(5,max(0,$limit-$sent));
   for($i=0;$i<$budget;$i++){
    $d->beginTransaction();
-   $q=$d->query("SELECT md.id AS delivery_id,md.email,md.recipient_id,mr.*,mc.meta_account_id,mc.archived,mc.reporting_requested,mc.final_report_requested FROM marketing_deliveries md JOIN marketing_reports mr ON mr.id=md.report_id JOIN marketing_clients mc ON mc.id=mr.client_id WHERE md.status='queued' AND mr.source='signed_worker' ORDER BY md.id LIMIT 1 FOR UPDATE");
+   $q=$d->query("SELECT md.id AS delivery_id,md.email,md.recipient_id,mr.*,mc.meta_account_id,mc.archived,mc.reporting_requested,mc.final_report_requested FROM marketing_deliveries md JOIN marketing_reports mr ON mr.id=md.report_id JOIN marketing_clients mc ON mc.id=mr.client_id WHERE md.status='queued' AND mr.source IN ('signed_worker','native_worker') ORDER BY md.id LIMIT 1 FOR UPDATE");
    $r=$q->fetch();
    if(!$r){$d->commit();break;}
    $allowed=false;
-   foreach(($cfg['producers']??[]) as $binding){
+   if($r['source']==='native_worker')$allowed=mk_native_binding($cfg,(int)$r['client_id'],(string)$r['meta_account_id'],$r['report_date'])!==null;
+   else foreach(($cfg['producers']??[]) as $binding){
     if(($binding['delivery_enabled']??false)===true&&(int)($binding['client_id']??0)===(int)$r['client_id']&&($binding['meta_account_id']??null)===$r['meta_account_id']){$allowed=true;break;}
    }
    if(mk_legacy_blocks($cfg,(int)$r['client_id']))$allowed=false;
