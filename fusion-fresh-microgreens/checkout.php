@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+define('FF_WORKSHOP',true);require __DIR__.'/core.php';start_session();
+header('Content-Type: application/json; charset=utf-8');
+function out(array $v,int $code=200):never{http_response_code($code);echo json_encode($v,JSON_UNESCAPED_UNICODE);exit;}
+try{
+ $d=db();
+ if($_SERVER['REQUEST_METHOD']==='GET'){
+ $enabled=false;try{ff_config();$enabled=true;}catch(Throwable $e){}
+ out(['available'=>ff_available($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>bin2hex(random_bytes(32))]);
+ }
+ if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
+ $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
+ $p=json_decode($raw,true,16,JSON_THROW_ON_ERROR);if(!is_array($p)||!is_string($p['csrf']??null)||!verify_csrf($p['csrf']))out(['error'=>'Refresh this page and try again.'],403);
+ ff_config();if(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'))>=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata')))throw new DomainException('Workshop booking is closed.');
+ if(!rate('ff-workshop',8))out(['error'=>'Too many requests. Contact support.'],429);
+ $name=trim(is_string($p['name']??null)?$p['name']:'');$phone=preg_replace('/\D/','',is_string($p['phone']??null)?$p['phone']:'');if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
+ $email=trim(is_string($p['email']??null)?$p['email']:'');$locality=trim(is_string($p['locality']??null)?$p['locality']:'');$n=$p['seats']??null;$key=$p['request_key']??'';
+ if($name===''||mb_strlen($name)>120||!preg_match('/^[0-9]{10}$/D',$phone)||strlen($email)>254||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||$locality===''||mb_strlen($locality)>120||!is_int($n)||$n<1||$n>20||!is_string($key)||!preg_match('/^[a-f0-9]{64}$/D',$key)||($p['consent']??false)!==true)throw new DomainException('Check your participant details and consent.');
+ $key=hash_hmac('sha256',session_id().'|'.$key,config()['rate_secret']);
+ $d->beginTransaction();try{
+ // Lock the entire 20-seat inventory in consistent order before allocating.
+ $all=$d->query('SELECT seat_no,booking_id FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
+ if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
+ $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE request_key=? FOR UPDATE');$q->execute([$key]);$b=$q->fetch();$new=false;
+ if(!$b){
+ $free=array_values(array_filter($all,fn($s)=>$s['booking_id']===null));if(count($free)<$n)throw new DomainException('Not enough available seats.');
+ $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW-'.strtoupper(bin2hex(random_bytes(12)));
+ $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,$n*FF_PRICE,$inv]);
+ $id=(int)$d->lastInsertId();$q=$d->prepare('UPDATE ff_workshop_seats SET booking_id=? WHERE seat_no=? AND booking_id IS NULL');foreach(array_slice($free,0,$n) as $s){$q->execute([$id,$s['seat_no']]);if($q->rowCount()!==1)throw new DomainException('Seat allocation conflict.');}
+ $b=ff_get($d,$ref);$new=true;
+ }elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing reservation details differ. Contact support.');}
+ $d->commit();
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+ $_SESSION['ff_reference']=$b['reference'];
+ try{$b=ff_create_link($d,$b,$new);}catch(Throwable $e){error_log('Workshop payment link requires review '.$b['reference']);}
+ out(['reference'=>$b['reference'],'status_url'=>ff_return($b['reference']),'payment_url'=>$b['state']==='open'&&agency_payu_url($b['payment_url'])?$b['payment_url']:null]);
+}catch(Throwable $e){out(['error'=>$e instanceof DomainException?$e->getMessage():'Workshop booking temporarily unavailable. Contact Crownstun.'],503);}
