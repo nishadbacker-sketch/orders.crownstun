@@ -17,7 +17,7 @@ function route(){
  get('settings-navigation').hidden=!settings.includes(view);
  get('portfolio-navigation').hidden=view!=='portfolio';
  groups.forEach(g=>{if(!g)return;g.hidden=view==='portfolio'&&((groups.some(x=>x.id===hash)&&g.id!==hash)||(target&&target.id.startsWith('project-')&&!g.contains(target)))});
- document.querySelectorAll('.sidebar nav a').forEach(a=>{const active=a.getAttribute('href')==='#overview';a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('.sidebar nav a').forEach(a=>{const active=a.dataset.module==='crm';a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.querySelectorAll('.workspace-tabs a').forEach(a=>{const active=a.closest('#crm-navigation')?a.hash==='#'+parent:a.hash==='#'+(view==='portfolio'?(groups.some(g=>g.id===hash)?hash:'portfolio'):view);a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  const [title,subtitle]=titles[view]||titles.overview;get('view-title').textContent=title;get('view-subtitle').textContent=subtitle;
  main.scrollTop=0;if(matchMedia('(max-width:650px)').matches)window.scrollTo(0,0);
