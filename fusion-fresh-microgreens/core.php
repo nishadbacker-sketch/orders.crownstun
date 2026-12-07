@@ -39,16 +39,17 @@ function ff_check(array $remote,array $b):void{
  if(($remote['invoiceNumber']??null)!==$b['invoice']||agency_payu_paise($remote['totalAmount']??null)!==(int)$b['amount_paise']||($remote['isPartialPaymentAllowed']??null)!==false)throw new DomainException('Payment identity or amount mismatch. Contact support.');
 }
 class FFInvoiceNotFound extends DomainException {}
-function ff_payu_api(array $c,string $path,?array $payload=null):array{
+function ff_payu_api(array $c,string $path,?array $payload=null,string $method=''):array{
+ if($method!==''&&($method!=='PUT'||$payload!==['active'=>false]||preg_match('~^/FW[A-F0-9]{22}$~D',$path)!==1))throw new DomainException('Unsupported payment link update.');
  static $token=null;if($token===null||$token['expires_at']<=time()+60)$token=crown_payu_token($c);
  if(!preg_match('/^[0-9]+$/D',$c['merchant_id']))throw new DomainException('PayU merchant identifier invalid.');
  $ch=curl_init('https://oneapi.payu.in/payment-links'.$path);
  if(!$ch)throw new DomainException('PayU connection initialization failed.');
  $opt=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token['access_token'],'merchantId: '.$c['merchant_id'],'Content-Type: application/json','Accept: application/json']];
- if($payload!==null){$opt[CURLOPT_POST]=true;$opt[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_THROW_ON_ERROR);}
+ if($payload!==null){if($method==='PUT')$opt[CURLOPT_CUSTOMREQUEST]='PUT';else $opt[CURLOPT_POST]=true;$opt[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_THROW_ON_ERROR);}
  curl_setopt_array($ch,$opt);
  try{$raw=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$errno=curl_errno($ch);}finally{curl_close($ch);}
- $operation=$payload===null?'lookup':'creation';
+ $operation=$method==='PUT'?'deactivation':($payload===null?'lookup':'creation');
  if($raw===false)throw new DomainException('PayU '.$operation.' connection failed (cURL '.$errno.'). Keep the existing invoice.');
  $data=json_decode($raw,true);
  if($http<200||$http>=300||!is_array($data)||(string)($data['status']??'')!=='0'||!is_array($data['result']??null)){
@@ -170,11 +171,31 @@ function ff_reset_private_test(PDO $d):void{
  $missing=false;
  try{$remote=ff_payu_api($c,'/'.rawurlencode($b['invoice']));}
  catch(FFInvoiceNotFound $e){$missing=true;}
- if(!$missing)throw new DomainException('PayU has an existing link for this invoice. Deactivate and reconcile it before resetting.');
+ if($missing){
  if($b['state']!=='reserved'||$b['payment_url']!==null)throw new DomainException('Previously issued checkout requires manual reconciliation.');
+ }else{
+ // Explicit private reset may deactivate this one known test invoice only.
+ ff_check($remote,$b);
+ $path='/'.rawurlencode($b['invoice']);
+ $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');
+ $to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
+ $txPath=$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]);
+ $assertUnpaid=function(array $link)use($c,$b,$txPath):void{
+ ff_check($link,$b);
+ if(agency_payu_paise($link['totalAmountCollected']??null)!==0)throw new DomainException('Payment received or amount uncertain. Reset refused.');
+ $tx=ff_payu_api($c,$txPath);
+ if(!is_array($tx['data']??null)||count($tx['data'])!==0||!in_array((string)($tx['pages']??''),['0','1'],true)||(isset($tx['rows'])&&(string)$tx['rows']!=='0'))throw new DomainException('Payment transaction history is not empty or uncertain. Reset refused.');
+ };
+ $assertUnpaid($remote);
+ if(($remote['active']??null)===true)ff_payu_api($c,$path,['active'=>false],'PUT');
+ elseif(($remote['active']??null)!==false)throw new DomainException('Link activity uncertain. Reset refused.');
+ $remote=ff_payu_api($c,$path);
+ if(($remote['active']??null)!==false)throw new DomainException('PayU has not confirmed deactivation. Reset refused.');
+ $assertUnpaid($remote);
+ }
  $d->beginTransaction();try{
  $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
- $q=$d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=? AND state='reserved' AND payment_url IS NULL AND txn_id IS NULL AND receipt IS NULL AND verified_at IS NULL");$q->execute([$b['id']]);if($q->rowCount()!==1)throw new DomainException('Booking changed during reset; no reset performed.');
+ $q=$d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=? AND state IN ('reserved','open') AND txn_id IS NULL AND receipt IS NULL AND verified_at IS NULL");$q->execute([$b['id']]);if($q->rowCount()!==1)throw new DomainException('Payment request changed during reset; no reset performed.');
  $d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
