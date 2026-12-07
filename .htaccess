@@ -64,3 +64,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(marketing-viewers\.sql|marketing-(connect|viewer-core|viewer-admin|viewer-test)\.php)$">
  Require all denied
 </FilesMatch>
+
+<FilesMatch "^(marketing-native\.sql|marketing-native(?:-core|-render|-test)?\.php)$">
+ Require all denied
+</FilesMatch>
