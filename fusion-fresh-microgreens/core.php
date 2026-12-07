@@ -148,6 +148,19 @@ function ff_tx_empty(array $tx):bool{
  if(!$zero||!$pages)return false;
  return array_key_exists('data',$tx)&&($tx['data']===[]||$tx['data']===null);
 }
+// Only a complete single-page history of explicitly failed attempts, or
+// an explicit empty history, is eligible for unpaid closure. Zero collected
+// amount and confirmed link inactivity are checked separately by callers.
+function ff_tx_no_success_or_pending(array $tx):bool{
+ if(ff_tx_empty($tx))return true;
+ $rows=$tx['rows']??null;
+ if(!(is_int($rows)||(is_string($rows)&&preg_match('/^[1-9][0-9]{0,2}$/D',$rows))))return false;
+ if((int)$rows<1||(int)$rows>100||!in_array($tx['pages']??null,[1,'1'],true)||!in_array($tx['pageOffset']??0,[0,'0'],true)||!is_array($tx['data']??null)||count($tx['data'])!==(int)$rows)return false;
+ foreach($tx['data'] as $t){
+ if(!is_array($t)||!is_string($t['status']??null)||strtolower(trim($t['status']))!=='failed')return false;
+ }
+ return true;
+}
 function ff_tx_summary(array $tx):string{
  $number=static fn($v)=>is_int($v)&&$v>=0?(string)$v:(is_string($v)&&preg_match('/^[0-9]{1,9}$/D',$v)?$v:'not supplied/invalid');
  $data=$tx['data']??null;
@@ -174,7 +187,7 @@ function ff_release_expired(PDO $d,array $b):bool{
  if(($remote['active']??null)!==false||!in_array(strtolower((string)($remote['status']??'')),['expired','deactivated','cancelled','canceled'],true)||agency_payu_paise($remote['totalAmountCollected']??null)!==0)return false;
  $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');$to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
  $tx=ff_payu_api($c,$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
- if(!ff_tx_empty($tx))return false;
+ if(!ff_tx_no_success_or_pending($tx))return false;
  $d->beginTransaction();try{
  $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
  $q=$d->prepare('SELECT state FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);if(!in_array($q->fetchColumn(),['reserved','open'],true)){$d->rollBack();return false;}
@@ -209,7 +222,7 @@ function ff_reset_private_test(PDO $d):void{
  ff_check($link,$b);
  if(agency_payu_paise($link['totalAmountCollected']??null)!==0)throw new DomainException('Payment received or amount uncertain. Reset refused.');
  $tx=ff_payu_api($c,$txPath);
- if(!ff_tx_empty($tx))throw new DomainException('Reset refused: transaction history requires review. '.ff_tx_summary($tx));
+ if(!ff_tx_no_success_or_pending($tx))throw new DomainException('Reset refused: transaction history requires review. '.ff_tx_summary($tx));
  };
  $assertUnpaid($remote);
  if(($remote['active']??null)===true)ff_payu_api($c,$path,['active'=>false],'PUT');
