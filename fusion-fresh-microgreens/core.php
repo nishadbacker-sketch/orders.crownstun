@@ -139,6 +139,31 @@ function ff_verify(PDO $d,array $b):array{
  return ff_get($d,$b['reference']);
 }
 
+// PayU's transaction API uses rows/pages/data. An explicit zero-row
+// result may contain null rather than an empty array. Never infer zero
+// from missing counts, unknown statuses or a transport error.
+function ff_tx_empty(array $tx):bool{
+ $zero=array_key_exists('rows',$tx)&&in_array($tx['rows'],[0,'0'],true);
+ $pages=in_array($tx['pages']??null,[0,1,'0','1'],true);
+ if(!$zero||!$pages)return false;
+ return array_key_exists('data',$tx)&&($tx['data']===[]||$tx['data']===null);
+}
+function ff_tx_summary(array $tx):string{
+ $number=static fn($v)=>is_int($v)&&$v>=0?(string)$v:(is_string($v)&&preg_match('/^[0-9]{1,9}$/D',$v)?$v:'not supplied/invalid');
+ $data=$tx['data']??null;
+ $shape=!array_key_exists('data',$tx)?'missing':($data===null?'null':(is_array($data)?'array ('.count($data).' entries)':'unexpected type'));
+ $states=[];if(is_array($data))foreach(array_slice($data,0,100) as $t){$s=is_array($t)&&is_string($t['status']??null)?strtolower(trim($t['status'])):'';$s=in_array($s,['success','failed','failure','pending','initiated','in progress','cancelled','canceled','refunded','dropped','bounced','captured','authorized'],true)?$s:'unknown';$states[$s]=($states[$s]??0)+1;}
+ $stateText=[];foreach($states as $s=>$n)$stateText[]=$s.': '.$n;
+ return 'Rows: '.$number($tx['rows']??null).' · Pages: '.$number($tx['pages']??null).' · Data: '.$shape.($stateText?' · Status counts: '.implode(', ',$stateText):'');
+}
+function ff_inspect_payment(PDO $d,array $b):string{
+ $c=ff_config();$path='/'.rawurlencode($b['invoice']);$remote=ff_payu_api($c,$path);ff_check($remote,$b);
+ $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');$to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
+ $tx=ff_payu_api($c,$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
+ $collected=agency_payu_paise($remote['totalAmountCollected']??null);
+ return 'Invoice '.$b['invoice'].' · Requested ₹'.number_format($b['amount_paise']/100,2).' · Collected '.($collected===null?'unknown':'₹'.number_format($collected/100,2)).' · Link '.(($remote['active']??null)===true?'active':(($remote['active']??null)===false?'inactive':'unknown')).' · '.ff_tx_summary($tx);
+}
+
 function ff_release_expired(PDO $d,array $b):bool{
  if(!in_array($b['state'],['reserved','open'],true))return false;
  $lock='ff_retry_'.$b['id'];$q=$d->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);if((int)$q->fetchColumn()!==1)return false;
@@ -149,7 +174,7 @@ function ff_release_expired(PDO $d,array $b):bool{
  if(($remote['active']??null)!==false||!in_array(strtolower((string)($remote['status']??'')),['expired','deactivated','cancelled','canceled'],true)||agency_payu_paise($remote['totalAmountCollected']??null)!==0)return false;
  $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');$to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
  $tx=ff_payu_api($c,$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
- if(!is_array($tx['data']??null)||count($tx['data'])!==0||!in_array((int)($tx['pages']??-1),[0,1],true))return false;
+ if(!ff_tx_empty($tx))return false;
  $d->beginTransaction();try{
  $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
  $q=$d->prepare('SELECT state FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);if(!in_array($q->fetchColumn(),['reserved','open'],true)){$d->rollBack();return false;}
@@ -184,7 +209,7 @@ function ff_reset_private_test(PDO $d):void{
  ff_check($link,$b);
  if(agency_payu_paise($link['totalAmountCollected']??null)!==0)throw new DomainException('Payment received or amount uncertain. Reset refused.');
  $tx=ff_payu_api($c,$txPath);
- if(!is_array($tx['data']??null)||count($tx['data'])!==0||!in_array((string)($tx['pages']??''),['0','1'],true)||(isset($tx['rows'])&&(string)$tx['rows']!=='0'))throw new DomainException('Payment transaction history is not empty or uncertain. Reset refused.');
+ if(!ff_tx_empty($tx))throw new DomainException('Reset refused: transaction history requires review. '.ff_tx_summary($tx));
  };
  $assertUnpaid($remote);
  if(($remote['active']??null)===true)ff_payu_api($c,$path,['active'=>false],'PUT');
