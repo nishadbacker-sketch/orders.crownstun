@@ -8,7 +8,7 @@ try{
  if($_SERVER['REQUEST_METHOD']==='GET'){
  if(isset($_SESSION['ff_reference'])){try{$prior=ff_get($d,$_SESSION['ff_reference']);if($prior['state']==='released'){unset($_SESSION['ff_reference'],$_SESSION['ff_request_key']);}}catch(Throwable $e){/* Do not forget a reference on an uncertain database error. */}}
  $enabled=false;try{ff_checkout_access();$enabled=true;}catch(Throwable $e){}
- out(['available'=>ff_available($d),'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
+ out(['available'=>ff_available($d),'unit_price_paise'=>FF_PRICE,'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
  }
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
  $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
@@ -18,6 +18,7 @@ try{
  $name=trim(is_string($p['name']??null)?$p['name']:'');$phone=preg_replace('/\D/','',is_string($p['phone']??null)?$p['phone']:'');if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $email=trim(is_string($p['email']??null)?$p['email']:'');$locality=trim(is_string($p['locality']??null)?$p['locality']:'');$n=$p['seats']??null;$key=$p['request_key']??'';
  if($name===''||mb_strlen($name)>120||!preg_match('/^[0-9]{10}$/D',$phone)||strlen($email)>254||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||$locality===''||mb_strlen($locality)>120||!is_int($n)||$n<1||$n>20||!is_string($key)||!preg_match('/^[a-f0-9]{64}$/D',$key)||!hash_equals($_SESSION['ff_request_key']??'', $key)||($p['consent']??false)!==true)throw new DomainException('Check your participant details and consent.');
+ if(isset($p['displayed_total_paise'])&&(!is_int($p['displayed_total_paise'])||$p['displayed_total_paise']!==crown_price_total(FF_PRICE,$n)))throw new DomainException('Workshop price has changed. Refresh before booking.');
  $key=hash_hmac('sha256',session_id().'|'.$key,config()['rate_secret']);
  $d->beginTransaction();try{
  // Lock capacity inventory; no seat numbers assigned until payment verification.
@@ -28,7 +29,7 @@ try{
  if(($pilot['workshop_public']??false)!==true){if($n!==1)throw new DomainException('Pilot checkout is limited to one seat.');if((int)$d->query("SELECT COUNT(*) FROM ff_workshop_bookings WHERE state<>'released'")->fetchColumn()>0)throw new DomainException('Pilot booking already exists. Contact Crownstun before another test.');}
  if(ff_available($d)<$n)throw new DomainException('Not enough available seats.');
  $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW'.strtoupper(bin2hex(random_bytes(11)));
- $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,$n*FF_PRICE,$inv]);
+ $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,crown_price_total(FF_PRICE,$n),$inv]);
  // No numbered seat assignment at checkout.
  $b=ff_get($d,$ref);$new=true;
  }elseif($b['state']==='released'){throw new DomainException('This test was reset. Refresh the workshop page before starting again.');}elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing reservation details differ. Contact support.');}
