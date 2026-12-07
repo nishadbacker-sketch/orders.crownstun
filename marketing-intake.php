@@ -25,6 +25,7 @@ try{
  }
  if(($p['action']??'')!=='report')mk_reply(400,['status'=>'invalid_action']);
  // Legacy reporting and the new delivery queue must not own the same client at the same time.
+ if(($cfg['native_clients'][(int)($b['client_id']??0)]['delivery_enabled']??false)===true)mk_reply(409,['status'=>'native_client_reserved']);
  if(mk_legacy_blocks($cfg,(int)($b['client_id']??0)))mk_reply(409,['status'=>'legacy_client_still_active']);
  $r=mk_enqueue($d,$b,$p);mk_reply(200,$r);
 }catch(DomainException $e){mk_reply(409,['status'=>$e->getMessage()]);}
