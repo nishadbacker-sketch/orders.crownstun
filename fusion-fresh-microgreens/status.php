@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-define('FF_WORKSHOP',true);require __DIR__.'/core.php';start_session();
+define('FF_WORKSHOP',true);require __DIR__.'/core.php';ff_session();
 header('X-Robots-Tag: noindex, nofollow');$b=null;$seats=[];$notice='';
 try{
  $ref=is_string($_GET['ref']??null)?$_GET['ref']:($_SESSION['ff_reference']??'');
@@ -13,5 +13,5 @@ try{
 <?php if($b):?><p>Reference: <strong><?=h($b['reference'])?></strong></p><p>Full fee: <strong>₹<?=h(number_format($b['amount_paise']/100,2))?></strong></p>
 <?php if($b['state']==='paid'):?><h2>Payment verified — seats confirmed</h2><p>Seat numbers: <strong><?=h(implode(', ',array_map(fn($n)=>sprintf('%02d',$n),$seats)))?></strong></p><p>Receipt: <?=h($b['receipt'])?></p><p>PayU transaction: <?=h($b['txn_id'])?></p><p>Verified at (UTC): <?=h($b['verified_at'])?></p><button onclick="window.print()">Print / save receipt</button>
 <?php elseif($b['state']==='released'):?><h2>Reservation released</h2><p>Contact Crownstun for assistance.</p>
-<?php else:?><h2>Awaiting payment verification</h2><p>Reserved seats: <?=h(implode(', ',array_map(fn($n)=>sprintf('%02d',$n),$seats)))?> (not confirmed).</p><p><?=h($notice)?></p><p>If already charged, do not pay again. Refresh to check status.</p><?php if($b['state']==='open'&&agency_payu_url($b['payment_url'])):?><a class="btn" href="<?=h($b['payment_url'])?>" rel="noopener noreferrer">Pay only if unpaid</a><?php endif;?><p><button onclick="location.reload()">Refresh status</button></p><?php endif;?>
+<?php else:?><h2>Awaiting payment verification</h2><p>Reserved seats: <?=h(implode(', ',array_map(fn($n)=>sprintf('%02d',$n),$seats)))?> (not confirmed).</p><p><?=h($notice)?></p><p>If already charged, do not pay again. Refresh to check status.</p><?php if($b['state']==='open'&&$notice===''&&agency_payu_url($b['payment_url'])):?><a class="btn" href="<?=h($b['payment_url'])?>" rel="noopener noreferrer">Pay only if unpaid</a><?php endif;?><p><button onclick="location.reload()">Refresh status</button></p><?php endif;?>
 <?php else:?><p>Booking status unavailable. Contact support with your transaction reference if you have paid.</p><?php endif;?><p class="support"><a href="https://wa.me/919072075455">Crownstun support</a> · <a href="./">Workshop page</a></p></main></html>
