@@ -43,7 +43,7 @@ function cw_snapshots(array $rows):void{
         <div class="cw-chart-grid">
         <?php foreach(['spend'=>'Daily spend','impressions'=>'Daily impressions'] as $key=>$title):$max=0.0;foreach($chronological as $r){$n=cw_metric_value($r[$key]??null);if($n!==null)$max=max($max,$n);}?>
           <div class="cw-chart"><h3><?=h($title)?><?= $key==='spend'?' · '.h($currency!==''?$currency:'currency unknown'):'' ?></h3>
-          <?php foreach($chronological as $day=>$r):$n=cw_metric_value($r[$key]??null);?><div class="cw-bar-row"><span><?=h($day)?></span><div class="cw-bar-track <?=$key==='impressions'?'teal':''?>" aria-hidden="true"><i style="width:<?=h(cw_percent($n,$max))?>%"></i></div><strong><?=h(cw_format($n,$key==='spend',$key==='spend'?'':$currency))?></strong></div><?php endforeach;?>
+          <?php foreach($chronological as $day=>$r):$n=cw_metric_value($r[$key]??null);?><div class="cw-bar-row"><span><?=h($day)?></span><div class="cw-bar-track <?=$key==='impressions'?'teal':''?>" aria-hidden="true"><i style="width:<?=h(cw_percent($n,$max))?>%"></i></div><strong><?=h($n===null?'N/A':number_format($n,$key==='spend'?2:0))?></strong></div><?php endforeach;?>
           </div>
         <?php endforeach;?>
         </div>
