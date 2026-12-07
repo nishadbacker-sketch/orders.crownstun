@@ -1,3 +1,29 @@
+# Crownstun public domain aliases. Host-specific routes only; the existing orders host is unchanged.
+# Add all three aliases to this same document root and enable SSL in hPanel first.
+RewriteEngine On
+
+# Route the public home pages without changing payment return URLs or session cookie scope.
+RewriteCond %{HTTP_HOST} ^microgreen\.crownstun\.com$ [NC]
+RewriteRule ^$ /fusion-fresh-microgreens/ [R=302,L]
+
+RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
+RewriteRule ^$ /marketing-client.php [R=302,L]
+
+# All private administration remains on the original host; never forward a POST across domains.
+RewriteCond %{HTTP_HOST} ^(website|microgreen|marketing)\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^(admin\.php|marketing-suite\.php|marketing\.php|fusion-fresh-microgreens/admin\.php)$ https://orders.crownstun.com/$1 [R=302,L]
+
+# Isolate public aliases to the intended service and existing public assets.
+RewriteCond %{HTTP_HOST} ^microgreen\.crownstun\.com$ [NC]
+RewriteRule !^(fusion-fresh-microgreens(/(index\.html|checkout\.php|status\.php)?)?|assets/crownstun-marketing-partner\.svg|privacy\.php)$ - [F,L]
+
+RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
+RewriteRule !^(marketing-client\.php|assets/crownstun-marketing-partner\.svg|privacy\.php)$ - [F,L]
+
+RewriteCond %{HTTP_HOST} ^website\.crownstun\.com$ [NC]
+RewriteRule !^((index\.php|check-domain\.php|save-order\.php|booking-status\.php|booking-terms\.php|privacy\.php|robots\.txt|sitemap\.xml|favicon\.ico)?|assets/[^?]+\.(css|js|svg|png|jpe?g|webp|ico|woff2?))$ - [F,L]
+
 Options -Indexes
 DirectoryIndex index.php
 <FilesMatch "^(config\.php|bootstrap\.php|schema\.sql|README.*|\.git.*)$">
