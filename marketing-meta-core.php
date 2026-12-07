@@ -1,13 +1,34 @@
 <?php
 declare(strict_types=1);
 if(!defined('CROWN_MARKETING_SUITE')){http_response_code(403);exit;}
+// Only fixed labels and numeric codes may be printed, never raw provider responses.
+final class MsMetaRequestException extends RuntimeException {}
+function ms_meta_error(int $http,int $curlError,mixed $decoded):MsMetaRequestException{
+ $message='HTTP '.$http;
+ if($curlError!==0)$message.='; cURL error '.$curlError;
+ $error=is_array($decoded)&&is_array($decoded['error']??null)?$decoded['error']:[];
+ foreach(['code','error_subcode'] as $field){
+  $v=$error[$field]??null;
+  if(is_int($v)||is_string($v)&&preg_match('/^[0-9]{1,10}$/D',$v))$message.='; Meta '.$field.' '.$v;
+ }
+ return new MsMetaRequestException($message);
+}
 function ms_meta_get(string $version,string $path,array $params,string $token):array{
  if(!preg_match('/^v[0-9]{1,2}\.0$/D',$version)||!preg_match('~^act_[0-9]{5,32}(?:/(?:campaigns|adsets|ads|insights))?$~D',$path)||preg_match('/[\r\n]/',$token)||$token==='')throw new DomainException('Invalid API configuration.');
  $url='https://graph.facebook.com/'.$version.'/'.$path.'?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
- $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token,'Accept: application/json']]);
- try{$body=curl_exec($ch);$code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE);}finally{curl_close($ch);}
- if(!is_string($body)||strlen($body)>8*1024*1024||$code!==200)throw new RuntimeException('Meta request failed (HTTP '.(int)$code.').');
- $v=json_decode($body,true,32,JSON_THROW_ON_ERROR);if(!is_array($v)||isset($v['error']))throw new RuntimeException('Meta API error.');
+ if(!function_exists('curl_init')||!function_exists('curl_exec')||!function_exists('curl_setopt_array'))throw new MsMetaRequestException('PHP cURL extension unavailable.');
+ $ch=curl_init($url);if($ch===false)throw new MsMetaRequestException('Unable to initialize cURL.');
+ $options=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token,'Accept: application/json']];
+ // Fixed HTTPS host, no redirects. Explicitly restrict protocols where supported.
+ if(defined('CURLOPT_PROTOCOLS_STR'))$options[constant('CURLOPT_PROTOCOLS_STR')]='HTTPS';
+ elseif(defined('CURLOPT_PROTOCOLS')&&defined('CURLPROTO_HTTPS'))$options[constant('CURLOPT_PROTOCOLS')]=constant('CURLPROTO_HTTPS');
+ try{
+  if(!curl_setopt_array($ch,$options))throw new MsMetaRequestException('Unable to configure secure cURL request.');
+  $body=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);$errno=curl_errno($ch);
+ }finally{curl_close($ch);}
+ if(!is_string($body)||strlen($body)>8*1024*1024)throw ms_meta_error($code,$errno,null);
+ $v=json_decode($body,true,32);
+ if($code!==200||$errno!==0||!is_array($v)||isset($v['error']))throw ms_meta_error($code,$errno,$v);
  return $v;
 }
 function ms_meta_pages(callable $get,string $path,array $params):array{
