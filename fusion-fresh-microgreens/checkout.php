@@ -7,7 +7,10 @@ try{
  $d=db();
  if($_SERVER['REQUEST_METHOD']==='GET'){
  $enabled=false;$unit=FF_PRICE;$privateTest=false;try{$access=ff_checkout_access();$enabled=true;$privateTest=($access['workshop_public']??false)!==true;if($privateTest)$unit=CROWN_FUSION_WORKSHOP_TEST_PAISE;}catch(Throwable $e){}
- $prior=null;if(isset($_SESSION['ff_reference'])){try{$prior=ff_get($d,$_SESSION['ff_reference']);if($enabled&&$prior['state']==='reserved'&&rate('ff-cleanup',8)&&ff_clear_missing_request($d,$prior))$prior=ff_get($d,$prior['reference']);if($prior['state']==='released'){unset($_SESSION['ff_reference'],$_SESSION['ff_request_key']);$prior=null;}}catch(Throwable $e){/* Retain unresolved payment requests. */}}
+ $prior=null;if(isset($_SESSION['ff_reference'])){try{$prior=ff_get($d,$_SESSION['ff_reference']);if($enabled&&$prior['state']==='reserved'&&rate('ff-cleanup',8)&&ff_clear_missing_request($d,$prior))$prior=ff_get($d,$prior['reference']);if($prior['state']==='released'||($prior['state']==='paid'&&!empty($prior['txn_id'])&&!empty($prior['receipt'])&&!empty($prior['verified_at'])&&count(ff_seats($d,(int)$prior['id']))===(int)$prior['seats'])){
+ // A completed checkout must not block a new registration. Only clear browser session pointers; retain the verified booking, receipt and seats in the database.
+ unset($_SESSION['ff_reference'],$_SESSION['ff_request_key']);$prior=null;
+ }}catch(Throwable $e){/* Retain unresolved payment requests. */}}
  out(['available'=>ff_available($d),'unit_price_paise'=>$unit,'private_test'=>$privateTest,'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null,'existing_payment_state'=>$prior['state']??null,'existing_amount_paise'=>isset($prior['amount_paise'])?(int)$prior['amount_paise']:null]);
  }
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
