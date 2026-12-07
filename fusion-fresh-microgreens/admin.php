@@ -18,10 +18,10 @@ try{
  if(!in_array($b['state'],['reserved','open'],true))throw new DomainException('Paid or released bookings cannot be reset.');
  $c=ff_config();$remote=agency_payu_api($c,'/'.rawurlencode($b['invoice']));ff_check($remote,$b);
  // Fail closed: the exact terminal state must be positively identified, not inferred from missing data.
- if(($remote['status']??null)!=='CANCELLED'||agency_payu_paise($remote['totalAmountCollected']??null)!==0)throw new DomainException('PayU has not positively confirmed a cancelled, unpaid link. Do not release.');
+ if((($remote['active']??null)!==false||!in_array(strtolower((string)($remote['status']??'')),['cancelled','canceled','deactivated','expired'],true))||agency_payu_paise($remote['totalAmountCollected']??null)!==0)throw new DomainException('PayU has not positively confirmed a cancelled, unpaid link. Do not release.');
  $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');$to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
  $tx=agency_payu_api($c,'/'.rawurlencode($b['invoice']).'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
- if(!is_array($tx['data']??null)||count($tx['data'])!==0||(int)($tx['pages']??-1)>1)throw new DomainException('Transaction history requires manual review. Seats remain reserved.');
+ if(!is_array($tx['data']??null)||count($tx['data'])!==0||!in_array((int)($tx['pages']??-1),[0,1],true))throw new DomainException('Transaction history requires manual review. Seats remain reserved.');
  $d->beginTransaction();try{
  $q=$d->prepare('SELECT state FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);if(!in_array($q->fetchColumn(),['reserved','open'],true))throw new DomainException('Booking changed; not released.');
  $d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=?")->execute([$b['id']]);$d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);$d->commit();$notice='Unpaid reservation released; financial history retained.';
