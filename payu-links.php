@@ -1,5 +1,6 @@
 <?php
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
+require_once __DIR__.'/payment-pricing.php';
 function agency_payu_api(array $c,string $path,?array $payload=null):array{
  static $tokens=[];$key=hash('sha256',$c['mode'].'|'.$c['merchant_id'].'|'.$c['client_id'].'|'.$c['client_secret']);if(!isset($tokens[$key])||$tokens[$key]['expires_at']<=time()+60)$tokens[$key]=crown_payu_token($c);$token=$tokens[$key];
  $url=($c['mode']==='live'?'https://oneapi.payu.in':'https://uatoneapi.payu.in').'/payment-links'.$path;
@@ -49,7 +50,7 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  $new=false;
  if(!$l){
  if($action!=='create'||in_array($b['stage'],['Cancelled','Completed'],true))throw new DomainException('No active payment request.');
- $amount=$purpose==='advance'?max(0,(int)$b['advance_paise']-$paid):(int)$b['total_paise']-$paid;
+ $amount=crown_price_due((int)$b['total_paise'],(int)$b['advance_paise'],$paid,$purpose);
  if($purpose==='balance'&&($paid<(int)$b['advance_paise']||$b['stage']!=='Ready for launch'))throw new DomainException('Balance link available after advance and customer approval.');
  if($amount<=0||$amount>(int)$b['total_paise']-$paid)throw new DomainException('No outstanding amount for this payment.');
  $q=$d->prepare("SELECT COUNT(*) FROM agency_payu_links WHERE booking_id=? AND state<>'verified'");$q->execute([$id]);if((int)$q->fetchColumn()>0)throw new DomainException('An unresolved payment link already exists.');
@@ -66,7 +67,7 @@ function agency_payu_process(int $id,string $purpose,string $action):string{
  $phone=preg_replace('/\D/','',$b['phone']);if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $customer=['name'=>$b['name']];if(filter_var($b['email'],FILTER_VALIDATE_EMAIL))$customer['email']=$b['email'];if(preg_match('/^[0-9]{10}$/D',$phone))$customer['phone']=$phone;
  $returnUrl=agency_payu_status_url($l['invoice_no']);
- $remote=agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$l['invoice_no'],'description'=>'Crownstun website '.$purpose.' '.$b['reference'],'subAmount'=>intdiv((int)$l['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$returnUrl,'failureURL'=>$returnUrl,'customer'=>$customer]);
+ $remote=agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$l['invoice_no'],'description'=>'Crownstun website '.$purpose.' '.$b['reference'],...crown_payu_fixed_fields((int)$l['amount_paise']),'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$returnUrl,'failureURL'=>$returnUrl,'customer'=>$customer]);
  }else{$remote=agency_payu_api($c,$path);}
  agency_payu_match($remote,$l);
  $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('Unexpected checkout URL. Confirm in PayU dashboard.');
