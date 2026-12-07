@@ -1,5 +1,6 @@
 <?php
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
+require_once __DIR__.'/payment-pricing.php';
 function crown_packages():array{
  return [
   'basic'=>['name'=>'Basic website package','label'=>'Basic','price'=>4999,'regular_price'=>9999,'limit'=>10,'scope'=>'Single-page website','description'=>'For organisations, professionals and small MSME catalogues.'],
@@ -12,7 +13,7 @@ function crown_package_by_price(int $price):?array{
  foreach(crown_packages() as $key=>$p)if($p['price']===$price)return ['key'=>$key]+$p;
  return null;
 }
-function crown_package_advance(int $price):int{return intdiv($price+1,2);}
+function crown_package_advance(int $price):int{return intdiv(crown_price_half_advance(crown_price_total($price*100)),100);}
 function crown_package_selection(array $x):array{
  $key=$x['package']??'basic';$all=crown_packages();
  if(!is_string($key)||!isset($all[$key]))throw new DomainException('Choose a valid website package.');
