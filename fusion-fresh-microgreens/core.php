@@ -5,7 +5,7 @@ require_once dirname(__DIR__).'/bootstrap.php';
 define('CROWNSTUN_ADMIN_CONTROLLER',true);
 require_once dirname(__DIR__).'/payu-auth.php';
 require_once dirname(__DIR__).'/payu-links.php';
-const FF_PRICE=80000;
+const FF_PRICE=CROWN_FUSION_WORKSHOP_UNIT_PAISE;
 function ff_session():void{if(session_status()===PHP_SESSION_ACTIVE)return;ini_set('session.use_strict_mode','1');session_name('CROWNSTUN_FF_WORKSHOP');session_set_cookie_params(['lifetime'=>0,'path'=>'/fusion-fresh-microgreens/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);session_start();}
 function ff_config():array{
  $c=crown_payu_config();
@@ -97,7 +97,7 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
  $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'));$end=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata'));if($new&&$now>=$end)throw new DomainException('Workshop checkout has closed.');$expiry=min($now->modify('+20 minutes'),$end)->format('Y-m-d H:i:s');
- $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','tax'=>0,'shippingCharge'=>0,'discount'=>0,'adjustment'=>0,'maxPaymentsAllowed'=>1,'expiryDate'=>$expiry,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successUrl'=>$return,'failureUrl'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],...crown_payu_fixed_fields((int)$b['amount_paise']),'expiryDate'=>$expiry,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successUrl'=>$return,'failureUrl'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
