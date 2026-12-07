@@ -37,10 +37,11 @@ function ff_seats(PDO $d,int $id):array{
 function ff_check(array $remote,array $b):void{
  if(($remote['invoiceNumber']??null)!==$b['invoice']||agency_payu_paise($remote['totalAmount']??null)!==(int)$b['amount_paise']||($remote['isPartialPaymentAllowed']??null)!==false)throw new DomainException('Payment identity or amount mismatch. Contact support.');
 }
+class FFInvoiceNotFound extends DomainException {}
 function ff_payu_api(array $c,string $path,?array $payload=null):array{
  $token=crown_payu_token($c);
  if(!preg_match('/^[0-9]+$/D',$c['merchant_id']))throw new DomainException('PayU merchant identifier invalid.');
- $ch=curl_init('https://oneapi.payu.in/payment-links'.$path);
+ $ch=curl_init('https://oneapi.payu.in/payment-links'.($payload!==null&&$path===''?'/':$path));
  if(!$ch)throw new DomainException('PayU connection initialization failed.');
  $opt=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token['access_token'],'merchantId: '.$c['merchant_id'],'Content-Type: application/json','Accept: application/json']];
  if($payload!==null){$opt[CURLOPT_POST]=true;$opt[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_THROW_ON_ERROR);}
@@ -50,7 +51,8 @@ function ff_payu_api(array $c,string $path,?array $payload=null):array{
  if($raw===false)throw new DomainException('PayU '.$operation.' connection failed (cURL '.$errno.'). Keep the existing invoice.');
  $data=json_decode($raw,true);
  if($http<200||$http>=300||!is_array($data)||(string)($data['status']??'')!=='0'||!is_array($data['result']??null)){
- $message=strtolower((string)($data['message']??''));
+ $message=strtolower(trim((string)($data['message']??'')));
+ if($payload===null&&$http===200&&is_array($data)&&(string)($data['status']??'')==='-1'&&$message==='paymentlink not found'&&array_key_exists('result',$data)&&$data['result']===null)throw new FFInvoiceNotFound('PayU confirms invoice not found. No payment link retrieved.');
  $category=match(true){
  str_contains($message,'not found')=>'invoice not found',
  str_contains($message,'already exists')=>'invoice already exists',
@@ -66,6 +68,16 @@ function ff_payu_api(array $c,string $path,?array $payload=null):array{
  throw new DomainException('PayU '.$operation.': '.$category.' (HTTP '.$http.$code.'). Existing invoice retained.');
  }
  return $data['result'];
+}
+function ff_retry_missing_link(PDO $d,array $b):array{
+ if($b['state']!=='reserved'||$b['payment_url']!==null||$b['txn_id']!==null)throw new DomainException('Only an unlinked reserved invoice can be retried.');
+ if(!preg_match('/^[A-Za-z0-9]{1,25}$/D',$b['invoice']))throw new DomainException('Stored invoice format requires manual review; no replacement created.');
+ $lock='ff_retry_'.$b['id'];$q=$d->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);if((int)$q->fetchColumn()!==1)throw new DomainException('Invoice is being processed. Try lookup later.');
+ try{
+ $b=ff_get($d,$b['reference']);
+ if($b['state']!=='reserved'||$b['payment_url']!==null||$b['txn_id']!==null)throw new DomainException('Reservation changed. Use existing link lookup.');
+ try{return ff_create_link($d,$b,false);}catch(FFInvoiceNotFound $e){return ff_create_link($d,$b,true);}
+ }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
 }
 function ff_create_link(PDO $d,array $b,bool $new):array{
  if(in_array($b['state'],['paid','released'],true))return $b;
