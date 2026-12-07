@@ -19,3 +19,6 @@ jobs:
 
       - name: Workspace visualization validation
         run: php tests/workspace-visuals-unit.php
+
+      - name: Executive marketing dashboard validation
+        run: php tests/marketing-executive-unit.php
