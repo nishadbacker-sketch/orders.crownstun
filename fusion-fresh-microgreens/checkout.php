@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
-define('FF_WORKSHOP',true);require __DIR__.'/core.php';start_session();
+define('FF_WORKSHOP',true);require __DIR__.'/core.php';ff_session();
 header('Content-Type: application/json; charset=utf-8');
 function out(array $v,int $code=200):never{http_response_code($code);echo json_encode($v,JSON_UNESCAPED_UNICODE);exit;}
 try{
  $d=db();
  if($_SERVER['REQUEST_METHOD']==='GET'){
  $enabled=false;try{ff_config();$enabled=true;}catch(Throwable $e){}
- out(['available'=>ff_available($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>bin2hex(random_bytes(32))]);
+ out(['available'=>ff_available($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
  }
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
  $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
@@ -16,7 +16,7 @@ try{
  if(!rate('ff-workshop',8))out(['error'=>'Too many requests. Contact support.'],429);
  $name=trim(is_string($p['name']??null)?$p['name']:'');$phone=preg_replace('/\D/','',is_string($p['phone']??null)?$p['phone']:'');if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $email=trim(is_string($p['email']??null)?$p['email']:'');$locality=trim(is_string($p['locality']??null)?$p['locality']:'');$n=$p['seats']??null;$key=$p['request_key']??'';
- if($name===''||mb_strlen($name)>120||!preg_match('/^[0-9]{10}$/D',$phone)||strlen($email)>254||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||$locality===''||mb_strlen($locality)>120||!is_int($n)||$n<1||$n>20||!is_string($key)||!preg_match('/^[a-f0-9]{64}$/D',$key)||($p['consent']??false)!==true)throw new DomainException('Check your participant details and consent.');
+ if($name===''||mb_strlen($name)>120||!preg_match('/^[0-9]{10}$/D',$phone)||strlen($email)>254||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||$locality===''||mb_strlen($locality)>120||!is_int($n)||$n<1||$n>20||!is_string($key)||!preg_match('/^[a-f0-9]{64}$/D',$key)||!hash_equals($_SESSION['ff_request_key']??'', $key)||($p['consent']??false)!==true)throw new DomainException('Check your participant details and consent.');
  $key=hash_hmac('sha256',session_id().'|'.$key,config()['rate_secret']);
  $d->beginTransaction();try{
  // Lock the entire 20-seat inventory in consistent order before allocating.
