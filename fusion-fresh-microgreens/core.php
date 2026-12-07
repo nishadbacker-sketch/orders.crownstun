@@ -42,7 +42,7 @@ class FFInvoiceNotFound extends DomainException {}
 function ff_payu_api(array $c,string $path,?array $payload=null):array{
  static $token=null;if($token===null||$token['expires_at']<=time()+60)$token=crown_payu_token($c);
  if(!preg_match('/^[0-9]+$/D',$c['merchant_id']))throw new DomainException('PayU merchant identifier invalid.');
- $ch=curl_init('https://oneapi.payu.in/payment-links'.($payload!==null&&$path===''?'/':$path));
+ $ch=curl_init('https://oneapi.payu.in/payment-links'.$path);
  if(!$ch)throw new DomainException('PayU connection initialization failed.');
  $opt=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token['access_token'],'merchantId: '.$c['merchant_id'],'Content-Type: application/json','Accept: application/json']];
  if($payload!==null){$opt[CURLOPT_POST]=true;$opt[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_THROW_ON_ERROR);}
@@ -58,12 +58,16 @@ function ff_payu_api(array $c,string $path,?array $payload=null):array{
  str_contains($message,'not found')=>'invoice not found',
  str_contains($message,'already exists')=>'invoice already exists',
  str_contains($message,'invoice')=>'invoice validation',
- str_contains($message,'expiry')=>'expiry validation',
+ str_contains($message,'expiry')||str_contains($message,'date')=>'expiry/date validation',
+ str_contains($message,'description')=>'description validation',
+ str_contains($message,'source')=>'source validation',
  str_contains($message,'merchant')=>'merchant eligibility or identity',
  str_contains($message,'amount')=>'amount validation',
  str_contains($message,'customer')||str_contains($message,'email')||str_contains($message,'phone')=>'customer details validation',
  str_contains($message,'url')=>'redirect URL validation',
  $http===401||$http===403=>'authorization or merchant access',
+ $http===301||$http===302||$http===307||$http===308=>'unexpected gateway redirect',
+ $raw==='' =>'empty gateway response',
  default=>'unclassified gateway response'};
  $code=$data['errorCode']??'';$code=is_scalar($code)&&preg_match('/^[A-Za-z0-9_-]{1,40}$/D',(string)$code)?' · code '.$code:'';
  throw new DomainException('PayU '.$operation.': '.$category.' (HTTP '.$http.$code.'). Existing invoice retained.');
@@ -93,7 +97,7 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
  $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'));$end=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata'));if($new&&$now>=$end)throw new DomainException('Workshop checkout has closed.');$expiry=min($now->modify('+20 minutes'),$end)->format('Y-m-d H:i:s');
- $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'expiryDate'=>$expiry,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','tax'=>0,'shippingCharge'=>0,'discount'=>0,'adjustment'=>0,'maxPaymentsAllowed'=>1,'expiryDate'=>$expiry,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
