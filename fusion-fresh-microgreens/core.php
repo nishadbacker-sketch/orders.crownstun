@@ -261,3 +261,26 @@ function ff_clear_missing_request(PDO $d,array $b):bool{
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
 }
+
+/** Released paid pilot: preserve transaction and receipt, but no admission entitlement. */
+function ff_archived_paid_test(array $b):bool{
+ return $b['state']==='released'&&(int)$b['amount_paise']===CROWN_FUSION_WORKSHOP_TEST_PAISE&&(int)$b['seats']===1&&!empty($b['txn_id'])&&!empty($b['receipt'])&&!empty($b['verified_at']);
+}
+function ff_archive_paid_test(PDO $d,string $ref):void{
+ $b=ff_get($d,$ref);
+ $d->beginTransaction();try{
+  $all=$d->query('SELECT seat_no,booking_id FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
+  if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
+  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);$fresh=$q->fetch();
+  if(!$fresh)throw new DomainException('Payment request unavailable.');
+  if(ff_archived_paid_test($fresh)){$d->commit();return;}
+  if($fresh['state']!=='paid'||(int)$fresh['amount_paise']!==CROWN_FUSION_WORKSHOP_TEST_PAISE||(int)$fresh['seats']!==1||empty($fresh['txn_id'])||empty($fresh['receipt'])||empty($fresh['verified_at']))throw new DomainException('Only a verified one-seat private test payment can be archived.');
+  $owned=array_values(array_filter($all,fn($s)=>(int)($s['booking_id']??0)===(int)$fresh['id']));
+  if(count($owned)!==1)throw new DomainException('Test seat allocation requires manual review.');
+  $q=$d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE seat_no=? AND booking_id=?');$q->execute([$owned[0]['seat_no'],$fresh['id']]);
+  if($q->rowCount()!==1)throw new DomainException('Test seat release conflict.');
+  $q=$d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=? AND state='paid'");$q->execute([$fresh['id']]);
+  if($q->rowCount()!==1)throw new DomainException('Test booking changed.');
+  $d->commit();
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+}
