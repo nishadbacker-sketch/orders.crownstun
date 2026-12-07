@@ -9,7 +9,14 @@ const FF_PRICE=80000;
 function ff_session():void{if(session_status()===PHP_SESSION_ACTIVE)return;ini_set('session.use_strict_mode','1');session_name('CROWNSTUN_FF_WORKSHOP');session_set_cookie_params(['lifetime'=>0,'path'=>'/fusion-fresh-microgreens/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);session_start();}
 function ff_config():array{
  $c=crown_payu_config();
- if(($c['enabled']??false)!==true||($c['workshop_enabled']??false)!==true||($c['mode']??'')!=='live')throw new DomainException('Workshop checkout is not enabled. Contact Crownstun.');
+ if(($c['workshop_enabled']??false)!==true||($c['mode']??'')!=='live')throw new DomainException('Workshop checkout is not enabled. Contact Crownstun.');
+ return $c;
+}
+function ff_checkout_access():array{
+ $c=ff_config();
+ if(($c['workshop_public']??false)===true)return $c;
+ $ip=$c['workshop_test_ip']??'';
+ if(!is_string($ip)||!filter_var($ip,FILTER_VALIDATE_IP)||!hash_equals($ip,(string)($_SERVER['REMOTE_ADDR']??'')))throw new DomainException('Workshop checkout is not open to the public.');
  return $c;
 }
 function ff_available(PDO $d):int{
