@@ -127,3 +127,22 @@ function ff_verify(PDO $d,array $b):array{
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  return ff_get($d,$b['reference']);
 }
+
+function ff_release_expired(PDO $d,array $b):bool{
+ if(!in_array($b['state'],['reserved','open'],true))return false;
+ $lock='ff_retry_'.$b['id'];$q=$d->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);if((int)$q->fetchColumn()!==1)return false;
+ try{
+ $b=ff_get($d,$b['reference']);if(!in_array($b['state'],['reserved','open'],true))return false;
+ $c=ff_config();$path='/'.rawurlencode($b['invoice']);
+ $remote=ff_payu_api($c,$path);ff_check($remote,$b);
+ if(($remote['active']??null)!==false||!in_array(strtolower((string)($remote['status']??'')),['expired','deactivated','cancelled','canceled'],true)||agency_payu_paise($remote['totalAmountCollected']??null)!==0)return false;
+ $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');$to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
+ $tx=ff_payu_api($c,$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
+ if(!is_array($tx['data']??null)||count($tx['data'])!==0||!in_array((int)($tx['pages']??-1),[0,1],true))return false;
+ $d->beginTransaction();try{
+ $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
+ $q=$d->prepare('SELECT state FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);if(!in_array($q->fetchColumn(),['reserved','open'],true)){$d->rollBack();return false;}
+ $d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=?")->execute([$b['id']]);$d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);$d->commit();return true;
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+ }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
+}
