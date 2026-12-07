@@ -15,8 +15,10 @@ function ff_config():array{
 function ff_checkout_access():array{
  $c=ff_config();
  if(($c['workshop_public']??false)===true)return $c;
- $ip=$c['workshop_test_ip']??'';
- if(!is_string($ip)||!filter_var($ip,FILTER_VALIDATE_IP)||!hash_equals($ip,(string)($_SERVER['REMOTE_ADDR']??'')))throw new DomainException('Workshop checkout is not open to the public.');
+ $pilot=$_COOKIE['CROWNSTUN_FF_PILOT']??'';
+ $adminSid=$_COOKIE['CROWNSTUN_WEBSITE_ORDER']??'';
+ if(!is_string($pilot)||!is_string($adminSid)||$adminSid===''||!preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D',$pilot,$m)||(int)$m[1]<time()||(int)$m[1]>time()+900||!hash_equals(hash_hmac('sha256','ff-pilot-v1|'.$m[1].'|'.$adminSid,config()['rate_secret']),$m[2]))throw new DomainException('Workshop checkout is not open to the public. Start a private test in Workshop Admin.');
+
  return $c;
 }
 function ff_available(PDO $d):int{
