@@ -22,8 +22,9 @@ function ff_checkout_access():array{
  return $c;
 }
 function ff_available(PDO $d):int{
- $q=$d->query('SELECT COUNT(*) FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 AND booking_id IS NULL');return (int)$q->fetchColumn();
+ $q=$d->query("SELECT COALESCE(SUM(seats),0) FROM ff_workshop_bookings WHERE state IN ('reserved','open','paid')");return max(0,20-(int)$q->fetchColumn());
 }
+function ff_paid_count(PDO $d):int{return (int)$d->query("SELECT COALESCE(SUM(seats),0) FROM ff_workshop_bookings WHERE state='paid'")->fetchColumn();}
 function ff_return(string $ref):string{
  return 'https://orders.crownstun.com/fusion-fresh-microgreens/status.php?ref='.rawurlencode($ref);
 }
@@ -39,7 +40,7 @@ function ff_check(array $remote,array $b):void{
 }
 class FFInvoiceNotFound extends DomainException {}
 function ff_payu_api(array $c,string $path,?array $payload=null):array{
- $token=crown_payu_token($c);
+ static $token=null;if($token===null||$token['expires_at']<=time()+60)$token=crown_payu_token($c);
  if(!preg_match('/^[0-9]+$/D',$c['merchant_id']))throw new DomainException('PayU merchant identifier invalid.');
  $ch=curl_init('https://oneapi.payu.in/payment-links'.($payload!==null&&$path===''?'/':$path));
  if(!$ch)throw new DomainException('PayU connection initialization failed.');
@@ -91,7 +92,8 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  $c=ff_config();
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
- $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'expiryDate'=>'2026-12-20 10:00:00','isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'));$end=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata'));if($new&&$now>=$end)throw new DomainException('Workshop checkout has closed.');$expiry=min($now->modify('+20 minutes'),$end)->format('Y-m-d H:i:s');
+ $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'expiryDate'=>$expiry,'isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
@@ -112,9 +114,13 @@ function ff_verify(PDO $d,array $b):array{
  if(count($good)!==1||(int)($tx['pages']??0)!==1)throw new DomainException('Payment requires manual review.');
  $txn=(string)($good[0]['transactionId']??'');if(!preg_match('/^[A-Za-z0-9_-]{1,140}$/D',$txn))throw new DomainException('Transaction requires manual review.');
  $d->beginTransaction();try{
+ $all=$d->query('SELECT seat_no,booking_id FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);$fresh=$q->fetch();
  if($fresh['state']!=='paid'){
- if(!in_array($fresh['state'],['reserved','open'],true)||count(ff_seats($d,(int)$b['id']))!==(int)$b['seats'])throw new DomainException('Seat allocation requires manual review.');
+ if(!in_array($fresh['state'],['reserved','open'],true))throw new DomainException('Payment requires manual review: reservation no longer active.');
+ $n=(int)$fresh['seats'];$owned=array_values(array_filter($all,fn($s)=>(int)($s['booking_id']??0)===(int)$fresh['id']));$free=array_values(array_filter($all,fn($s)=>$s['booking_id']===null));
+ if(count($owned)>$n||count($owned)+count($free)<$n)throw new DomainException('Payment received; seat capacity conflict. Manual resolution required.');
+ $q=$d->prepare('UPDATE ff_workshop_seats SET booking_id=? WHERE seat_no=? AND booking_id IS NULL');foreach(array_slice($free,0,$n-count($owned)) as $s){$q->execute([$fresh['id'],$s['seat_no']]);if($q->rowCount()!==1)throw new DomainException('Seat allocation conflict.');}
  $d->prepare("UPDATE ff_workshop_bookings SET state='paid',txn_id=?,receipt=?,verified_at=UTC_TIMESTAMP() WHERE id=?")->execute([$txn,'FF-R-'.strtoupper(bin2hex(random_bytes(10))),$b['id']]);
  }
  $d->commit();
