@@ -180,3 +180,24 @@ function ff_reset_private_test(PDO $d):void{
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
 }
+
+/** Release an abandoned payment request only after authenticated invoice absence.
+ * The short age threshold allows for a delayed response from a recent creation.
+ * The same advisory lock is used by checkout creation and administrator retry.
+ */
+function ff_clear_missing_request(PDO $d,array $b):bool{
+ if($b['state']!=='reserved'||$b['payment_url']!==null||$b['txn_id']!==null||$b['receipt']!==null||$b['verified_at']!==null)return false;
+ if((new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->getTimestamp()>time()-120)return false;
+ $lock='ff_retry_'.$b['id'];$q=$d->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);if((int)$q->fetchColumn()!==1)return false;
+ try{
+ $b=ff_get($d,$b['reference']);
+ if($b['state']!=='reserved'||$b['payment_url']!==null||$b['txn_id']!==null||$b['receipt']!==null||$b['verified_at']!==null)return false;
+ try{ff_payu_api(ff_config(),'/'.rawurlencode($b['invoice']));return false;}catch(FFInvoiceNotFound $e){}
+ $d->beginTransaction();try{
+ $d->query('SELECT seat_no FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
+ $q=$d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=? AND state='reserved' AND payment_url IS NULL AND txn_id IS NULL AND receipt IS NULL AND verified_at IS NULL");$q->execute([$b['id']]);
+ if($q->rowCount()!==1){$d->rollBack();return false;}
+ $d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);$d->commit();return true;
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+ }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
+}
