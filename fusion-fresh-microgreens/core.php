@@ -104,7 +104,7 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
  $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'));$end=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata'));if($new&&$now>=$end)throw new DomainException('Workshop checkout has closed.');$expiry=min($now->modify('+20 minutes'),$end)->format('Y-m-d H:i:s');
- $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],...crown_payu_fixed_fields((int)$b['amount_paise']),'expiryDate'=>$expiry,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successUrl'=>$return,'failureUrl'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],...crown_payu_fixed_fields((int)$b['amount_paise']),'expiryDate'=>$expiry,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
