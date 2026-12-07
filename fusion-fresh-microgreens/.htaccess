@@ -1,1 +1,5 @@
 DirectoryIndex index.html
+Options -Indexes
+<FilesMatch "^(core\.php|schema\.sql|README\.md)$">
+ Require all denied
+</FilesMatch>
