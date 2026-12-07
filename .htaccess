@@ -4,7 +4,7 @@ RewriteEngine On
 
 # Route the public home pages without changing payment return URLs or session cookie scope.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
-RewriteRule ^$ /fusion-fresh-microgreens/ [R=302,L]
+RewriteRule ^$ /fusion-fresh-microgreens/index.html [R=302,L]
 
 RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
 RewriteRule ^$ /marketing-client.php [R=302,L]
