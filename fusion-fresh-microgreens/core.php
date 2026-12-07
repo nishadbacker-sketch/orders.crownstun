@@ -79,6 +79,13 @@ function ff_retry_missing_link(PDO $d,array $b):array{
  try{return ff_create_link($d,$b,false);}catch(FFInvoiceNotFound $e){return ff_create_link($d,$b,true);}
  }finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
 }
+function ff_checkout_url($url):?string{
+ if(!is_string($url))return null;
+ // PayU's legacy lookup response may use http. Never navigate to it;
+ // construct an HTTPS URL only on the existing PayU domain allowlist.
+ if(str_starts_with($url,'http://'))$url='https://'.substr($url,7);
+ return agency_payu_url($url)?$url:null;
+}
 function ff_create_link(PDO $d,array $b,bool $new):array{
  if(in_array($b['state'],['paid','released'],true))return $b;
  $c=ff_config();
@@ -88,7 +95,7 @@ function ff_create_link(PDO $d,array $b,bool $new):array{
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
- $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('PayU returned a checkout URL that did not pass HTTPS/domain validation. Existing invoice retained.');
+ $url=ff_checkout_url($remote['paymentLink']??null);if($url===null)throw new DomainException('PayU returned a checkout URL that did not pass HTTPS/domain validation. Existing invoice retained.');
  $d->prepare("UPDATE ff_workshop_bookings SET payment_url=?,state='open' WHERE id=? AND state IN ('reserved','open')")->execute([$url,$b['id']]);
  return ff_get($d,$b['reference']);
 }
