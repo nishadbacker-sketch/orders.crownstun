@@ -6,9 +6,9 @@ function out(array $v,int $code=200):never{http_response_code($code);echo json_e
 try{
  $d=db();
  if($_SERVER['REQUEST_METHOD']==='GET'){
- if(isset($_SESSION['ff_reference'])){try{$prior=ff_get($d,$_SESSION['ff_reference']);if($prior['state']==='released'){unset($_SESSION['ff_reference'],$_SESSION['ff_request_key']);}}catch(Throwable $e){/* Do not forget a reference on an uncertain database error. */}}
  $enabled=false;$unit=FF_PRICE;$privateTest=false;try{$access=ff_checkout_access();$enabled=true;$privateTest=($access['workshop_public']??false)!==true;if($privateTest)$unit=CROWN_FUSION_WORKSHOP_TEST_PAISE;}catch(Throwable $e){}
- out(['available'=>ff_available($d),'unit_price_paise'=>$unit,'private_test'=>$privateTest,'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
+ $prior=null;if(isset($_SESSION['ff_reference'])){try{$prior=ff_get($d,$_SESSION['ff_reference']);if($enabled&&$prior['state']==='reserved'&&rate('ff-cleanup',8)&&ff_clear_missing_request($d,$prior))$prior=ff_get($d,$prior['reference']);if($prior['state']==='released'){unset($_SESSION['ff_reference'],$_SESSION['ff_request_key']);$prior=null;}}catch(Throwable $e){/* Retain unresolved payment requests. */}}
+ out(['available'=>ff_available($d),'unit_price_paise'=>$unit,'private_test'=>$privateTest,'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null,'existing_payment_state'=>$prior['state']??null,'existing_amount_paise'=>isset($prior['amount_paise'])?(int)$prior['amount_paise']:null]);
  }
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
  $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
@@ -26,13 +26,13 @@ try{
  if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE request_key=? FOR UPDATE');$q->execute([$key]);$b=$q->fetch();$new=false;
  if(!$b){
- if(($pilot['workshop_public']??false)!==true){if($n!==1)throw new DomainException('Pilot checkout is limited to one seat.');if((int)$d->query("SELECT COUNT(*) FROM ff_workshop_bookings WHERE state<>'released'")->fetchColumn()>0)throw new DomainException('Pilot booking already exists. Contact Crownstun before another test.');}
+ if(($pilot['workshop_public']??false)!==true){if($n!==1)throw new DomainException('Pilot checkout is limited to one seat.');if((int)$d->query("SELECT COUNT(*) FROM ff_workshop_bookings WHERE state<>'released'")->fetchColumn()>0)throw new DomainException('A previous test payment request is still unresolved. No new checkout can be issued until it is verified or safely closed.');}
  if(ff_available($d)<$n)throw new DomainException('Not enough available seats.');
  $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW'.strtoupper(bin2hex(random_bytes(11)));
  $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,crown_price_total($unit,$n),$inv]);
  // No numbered seat assignment at checkout.
  $b=ff_get($d,$ref);$new=true;
- }elseif($b['state']==='released'){throw new DomainException('This test was reset. Refresh the workshop page before starting again.');}elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing reservation details differ. Contact support.');}
+ }elseif($b['state']==='released'){throw new DomainException('This test was reset. Refresh the workshop page before starting again.');}elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing payment request details differ. Contact support.');}
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  $_SESSION['ff_reference']=$b['reference'];
