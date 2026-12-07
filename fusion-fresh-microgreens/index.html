@@ -1007,14 +1007,13 @@
                     <div class="flex items-center justify-between border-b border-gray-100 pb-5 mb-6">
                         <div>
                             <h3 class="text-xl sm:text-2xl font-bold text-forest-950">Participant Registration</h3>
-                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Complete the form to prepare a booking request. Your seat is confirmed only by the organizer.</p>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">₹800 per participant · Full payment via Crownstun PayU · Seat numbers confirmed after verification.</p>
                         </div>
                         <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-forest-50 text-forest-800 text-xs font-bold border border-forest-200">
-                            Booking Enquiry
-                        </span>
+                            20 seats maximum</span>
                     </div>
 
-                    <form id="bookingForm" onsubmit="handleBookingSubmit(event)" class="space-y-5">
+                    <form id="bookingForm" onsubmit="ffSubmit(event)" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <!-- Participant Name -->
                             <div>
@@ -1106,21 +1105,15 @@
                             </div>
                         </div>
 
-                        <!-- Optional Take-Home Grow Starter Kit Add-On -->
-                        <div class="p-4 rounded-2xl bg-forest-50/80 border border-forest-200/80 flex items-start gap-3">
-                            <input type="checkbox" id="starterKit" class="mt-1 w-4 h-4 accent-forest-900 rounded cursor-pointer">
-                            <label for="starterKit" class="text-xs sm:text-sm text-gray-700 cursor-pointer">
-                                <span class="font-bold text-forest-950 block">Add Optional Take-Home Grow Starter Kit</span>
-                                Includes reusable growing tray, organic cocopeat block, spray bottle & 3 high-germination seed packs (Radish, Sunflower & Fenugreek) to harvest at home in 8–10 days.
-                            </label>
-                        </div>
-
-                        <!-- Submit Button -->
-                        <button type="submit" class="w-full py-4 px-6 rounded-2xl bg-forest-900 hover:bg-forest-800 text-white font-extrabold text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                        <div class="p-4 rounded-2xl bg-forest-50 border border-forest-200"><p class="text-sm font-semibold" id="seatAvailability" role="status">Checking availability…</p><p class="text-xl font-bold mt-2" id="workshopTotal">₹800</p><p class="text-xs text-gray-600">Full workshop fee. Optional starter kit not included; enquire separately.</p></div>
+<label class="flex items-start gap-2 text-sm text-gray-700"><input id="workshopConsent" type="checkbox" required class="mt-1"><span>I consent to Crownstun storing my booking details, sharing necessary details with the workshop organizer and PayU for booking and payment processing, and contacting me about this event. I understand seats are confirmed only after payment verification. <a class="underline" href="../privacy.php" target="_blank" rel="noopener">Privacy notice</a>. Contact Crownstun for cancellation or refund terms before payment.</span></label>
+<p id="workshopError" class="text-sm text-rose-700" role="alert"></p>
+<!-- Submit Button -->
+                        <button id="workshopPay" disabled type="submit" class="disabled:opacity-50 w-full py-4 px-6 rounded-2xl bg-forest-900 hover:bg-forest-800 text-white font-extrabold text-base shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-ticket"></i>
-                            <span>Prepare Booking Request for Dec 20, 2026</span>
+                            <span id="workshopPayLabel">Book Now – ₹800</span>
                         </button>
-                    <p class="text-xs text-gray-600">Your details are prepared on this device and shared with Crownstun only when you choose to send them by WhatsApp or email for workshop coordination. Crownstun will confirm the applicable fee and arrange a secure PayU payment link, subject to availability. No payment or seat confirmation occurs on this page.</p>
+                    <p class="text-xs text-gray-600">Secure checkout by Crownstun via PayU. Do not pay twice. Save your booking reference and check verified payment status after returning.</p>
                     </form>
                 </div>
             </div>
@@ -1561,5 +1554,13 @@
         });
     </script>
 <a href="https://wa.me/919072075455?text=Hello%20Crownstun%2C%20I%20would%20like%20to%20enquire%20about%20the%20Fusion%20Fresh%20Microgreens%20workshop%20on%20December%2020%2C%202026." target="_blank" rel="noopener noreferrer" aria-label="Chat with Crownstun on WhatsApp" title="Chat with Crownstun" class="fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl focus:outline-none focus:ring-4 focus:ring-emerald-300"><i class="fa-brands fa-whatsapp text-3xl" aria-hidden="true"></i></a>
-</body>
+<script>
+let ffSession=null,ffBusy=false;
+const ffForm=document.getElementById('bookingForm'),ffPay=document.getElementById('workshopPay'),ffCount=document.getElementById('seatCount'),ffAvail=document.getElementById('seatAvailability'),ffError=document.getElementById('workshopError');
+function ffTotal(){const total=800*Number(ffCount.value||1);const label='₹'+total.toLocaleString('en-IN');document.getElementById('workshopTotal').textContent=label;document.getElementById('workshopPayLabel').textContent='Book Now – '+label;}
+ffCount.addEventListener('change',ffTotal);
+async function ffLoad(){try{const res=await fetch('checkout.php',{credentials:'same-origin',cache:'no-store'});const d=await res.json();if(!res.ok||!Number.isInteger(d.available))throw Error();ffSession=d;ffAvail.textContent=d.available+' of 20 seats available'+(d.enabled?'':' · Online checkout not yet enabled');ffCount.innerHTML='';for(let n=1;n<=Math.min(d.available,20);n++){const opt=document.createElement('option');opt.value=n;opt.textContent=n+' seat'+(n===1?'':'s');ffCount.append(opt);}ffPay.disabled=!d.enabled||d.available===0;ffTotal();}catch(e){ffAvail.textContent='Live seat availability unavailable. Contact Crownstun.';ffPay.disabled=true;}}
+async function ffSubmit(event){event.preventDefault();if(ffBusy||!ffSession||!ffSession.enabled||!ffForm.reportValidity())return;ffBusy=true;ffPay.disabled=true;ffError.textContent='Preparing your secure payment…';try{const body={csrf:ffSession.csrf,request_key:ffSession.request_key,name:document.getElementById('fullName').value,phone:document.getElementById('phone').value,email:document.getElementById('email').value,locality:document.getElementById('locality').value,seats:Number(ffCount.value),consent:document.getElementById('workshopConsent').checked};const res=await fetch('checkout.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await res.json();if(!res.ok||!d.status_url)throw Error(d.error||'Booking unavailable.');location.assign(d.payment_url||d.status_url);}catch(e){ffError.textContent=e.message||'Checkout unavailable. Contact Crownstun.';ffBusy=false;ffPay.disabled=false;}}
+ffLoad();
+</script></body>
 </html>
