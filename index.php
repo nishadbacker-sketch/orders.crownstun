@@ -949,13 +949,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             checkDomainBtn.addEventListener('click',checkDomain);
 
 
-            const packageCatalog = <?=json_encode(crown_packages(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?>;
+            const packageCatalog = <?=json_encode(array_map(static fn($p)=>$p+['payable_advance'=>crown_package_advance($p['price'])],crown_packages()),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR)?>;
             const packageChoice=document.getElementById('packageChoice'), productCount=document.getElementById('productCount'), requestVideo=document.getElementById('requestVideo'), requestAnimation=document.getElementById('requestAnimation'), requestCustom=document.getElementById('requestCustom'), storageMB=document.getElementById('storageMB');
             const money=n=>'₹'+Number(n).toLocaleString('en-IN');
             const selectedPackage=()=>packageCatalog[packageChoice.value]||packageCatalog.basic;
             function mediaSelection(){return requestVideo.checked||requestAnimation.checked||requestCustom.checked;}
             function updatePackageSummary(){
-                const p=selectedPackage(), custom=mediaSelection(), count=Number(productCount.value), advance=Math.ceil(p.price/2);
+                const p=selectedPackage(), custom=mediaSelection(), count=Number(productCount.value), advance=p.payable_advance;
                 productCount.max=String(p.limit);
                 document.getElementById('packageLimit').textContent=p.label+' allows up to '+p.limit+' catalogue products.'+(count>p.limit?' Choose a larger package.':'');
                 document.getElementById('summaryPlan').textContent='Crownstun '+p.label;
@@ -1066,7 +1066,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and agree to the privacy notice.'); return;}
                 if (domain && !supportedDomain.test(domain)) {showOrderError('Enter a valid .com, .in or .org domain, or leave it blank for a domain suggestion.'); return;}
                 const assistance=!book&&!openWhatsApp&&!directCheckoutAvailable&&!mediaSelection();
-                const data = {booking_assistance:assistance,package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
+                const data = {booking_assistance:assistance,displayed_payable_paise:book?p.payable_advance*100:null,package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;
