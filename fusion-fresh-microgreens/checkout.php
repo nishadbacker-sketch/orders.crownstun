@@ -6,6 +6,7 @@ function out(array $v,int $code=200):never{http_response_code($code);echo json_e
 try{
  $d=db();
  if($_SERVER['REQUEST_METHOD']==='GET'){
+ if(isset($_SESSION['ff_reference'])){try{$prior=ff_get($d,$_SESSION['ff_reference']);if($prior['state']==='released'){unset($_SESSION['ff_reference'],$_SESSION['ff_request_key']);}}catch(Throwable $e){/* Do not forget a reference on an uncertain database error. */}}
  $enabled=false;try{ff_checkout_access();$enabled=true;}catch(Throwable $e){}
  out(['available'=>ff_available($d),'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
  }
@@ -30,10 +31,14 @@ try{
  $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,$n*FF_PRICE,$inv]);
  // No numbered seat assignment at checkout.
  $b=ff_get($d,$ref);$new=true;
- }elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing reservation details differ. Contact support.');}
+ }elseif($b['state']==='released'){throw new DomainException('This test was reset. Refresh the workshop page before starting again.');}elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing reservation details differ. Contact support.');}
  $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
  $_SESSION['ff_reference']=$b['reference'];
- try{$b=ff_create_link($d,$b,$new);}catch(Throwable $e){error_log('Workshop payment link requires review '.$b['reference']);}
+ try{
+ $lock='ff_retry_'.$b['id'];$q=$d->prepare('SELECT GET_LOCK(?,0)');$q->execute([$lock]);if((int)$q->fetchColumn()!==1)throw new DomainException('Checkout already processing.');
+ try{$b=ff_get($d,$b['reference']);if(in_array($b['state'],['reserved','open'],true))$b=ff_create_link($d,$b,$new&&$b['state']==='reserved');}
+ finally{$q=$d->prepare('SELECT RELEASE_LOCK(?)');$q->execute([$lock]);}
+ }catch(Throwable $e){error_log('Workshop payment link requires review '.$b['reference']);}
  out(['reference'=>$b['reference'],'status_url'=>ff_return($b['reference']),'payment_url'=>$b['state']==='open'&&agency_payu_url($b['payment_url'])?$b['payment_url']:null]);
 }catch(Throwable $e){out(['error'=>$e instanceof DomainException?$e->getMessage():'Workshop booking temporarily unavailable. Contact Crownstun.'],503);}
