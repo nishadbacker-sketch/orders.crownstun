@@ -48,7 +48,7 @@
         body {
             background-color: #FAFDF7;
             color: #1F2937;
-            overflow-x: hidden;
+            overflow-x: clip;
         }
         .hero-gradient {
             background: linear-gradient(135deg, #0D241B 0%, #1B4332 50%, #2D6A4F 100%);
@@ -60,6 +60,17 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Keep the NutriGrow identity and section navigation together in one sticky header. */
+        .ng-sticky-header{position:sticky;top:0;z-index:45;background:rgba(250,253,247,.98)}
+        .ng-header-inner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'brand nav actions';align-items:center;column-gap:16px;min-height:80px;padding-block:8px}
+        .ng-brand{grid-area:brand;white-space:nowrap;align-self:center}
+        .ng-navigation{grid-area:nav;display:flex;align-items:center;justify-content:flex-start;gap:18px;min-width:0;overflow-x:auto;scrollbar-width:none;white-space:nowrap;overscroll-behavior-inline:contain}
+        .ng-navigation::-webkit-scrollbar{display:none}
+        .ng-navigation a{flex:none;padding-block:10px}
+        .ng-header-actions{grid-area:actions;flex-shrink:0}
+        main section[id],section[id]{scroll-margin-top:96px}
+        @media(max-width:1199px){.ng-header-inner{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'brand actions' 'nav nav';column-gap:10px;row-gap:0;min-height:0;padding-block:5px}.ng-navigation{gap:20px;border-top:1px solid #dce9d9;margin-top:4px;font-size:12px}.ng-navigation a{padding-block:9px}section[id]{scroll-margin-top:130px}}
+        @media(max-width:420px){.ng-header-inner{padding-inline:8px;column-gap:6px}.ng-brand{gap:6px}.ng-brand img{width:60px}.ng-header-actions{gap:5px}.ng-header-actions button,.ng-header-actions a{padding:7px 8px;white-space:nowrap}.ng-header-actions i{display:none}.ng-header-actions a span{font-size:11px}.ng-navigation{gap:15px}}
     </style>
     <meta name="description" content="Crownstun NutriGrow Microgreens workshop in Thrissur, expected December 20, 2026. Explore cultivation and submit a workshop booking enquiry.">
 </head>
@@ -84,10 +95,10 @@
     </div>
 
     <!-- Sticky Navigation Header -->
-    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-forest-100 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+    <header class="ng-sticky-header border-b border-forest-100 shadow-sm">
+        <div class="ng-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Brand Identity -->
-            <a href="#" class="flex items-center gap-2 sm:gap-3 group min-w-0" aria-label="Crownstun NutriGrow Microgreens">
+            <a href="#" class="ng-brand flex items-center gap-2 sm:gap-3 group min-w-0" aria-label="Crownstun NutriGrow Microgreens">
                 <img src="../assets/crownstun-marketing-partner.svg" alt="CROWNSTUN Strategy Group" width="110" height="70" class="w-[78px] sm:w-[110px] h-auto shrink-0 object-contain">
                 <div class="border-l border-forest-200 pl-2 sm:pl-3">
                     <span class="block text-sm sm:text-xl font-extrabold tracking-tight text-forest-950 leading-none">NutriGrow</span>
@@ -95,7 +106,7 @@
                 </div>
             </a>
             <!-- Desktop Navigation -->
-            <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-700">
+            <nav class="ng-navigation text-sm font-semibold text-gray-700" aria-label="Workshop navigation">
                 <a href="#awareness" class="hover:text-forest-800 transition" data-en="Awareness Hub" data-ml="അവബോധം & ശാസ്ത്രം">Awareness Hub</a>
                 <a href="#benefits" class="hover:text-forest-800 transition" data-en="Health Benefits" data-ml="ആരോഗ്യ ഗുണങ്ങൾ">Health Benefits</a>
                 <a href="#varieties" class="hover:text-forest-800 transition" data-en="10+ Varieties" data-ml="10+ ഇനങ്ങൾ">10+ Varieties</a>
@@ -104,7 +115,7 @@
             </nav>
 
             <!-- Bilingual Toggle & Book CTA -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="ng-header-actions flex items-center gap-2 sm:gap-3">
                 <button id="langToggle" type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-forest-200 bg-forest-50 hover:bg-forest-100 text-forest-900 text-xs sm:text-sm font-bold transition cursor-pointer" title="Switch Language / ഭാഷ മാറ്റുക">
                     <i class="fa-solid fa-language text-forest-700 text-base"></i>
                     <span id="langLabel">മലയാളം</span>
