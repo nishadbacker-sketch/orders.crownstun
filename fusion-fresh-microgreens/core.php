@@ -33,7 +33,7 @@ function ff_get(PDO $d,string $ref):array{
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE reference=?');$q->execute([$ref]);$b=$q->fetch();if(!$b)throw new DomainException('Booking not found.');return $b;
 }
 function ff_seats(PDO $d,int $id):array{
- $q=$d->prepare('SELECT s.seat_no FROM ff_workshop_seats s JOIN ff_workshop_bookings b ON b.id=s.booking_id WHERE s.booking_id=? AND b.state='paid' AND b.txn_id IS NOT NULL AND b.receipt IS NOT NULL AND b.verified_at IS NOT NULL ORDER BY s.seat_no');$q->execute([$id]);return array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));
+ $q=$d->prepare("SELECT s.seat_no FROM ff_workshop_seats s JOIN ff_workshop_bookings b ON b.id=s.booking_id WHERE s.booking_id=? AND b.state='paid' AND b.txn_id IS NOT NULL AND b.receipt IS NOT NULL AND b.verified_at IS NOT NULL ORDER BY s.seat_no");$q->execute([$id]);return array_map('intval',$q->fetchAll(PDO::FETCH_COLUMN));
 }
 function ff_check(array $remote,array $b):void{
  if(($remote['invoiceNumber']??null)!==$b['invoice']||agency_payu_paise($remote['totalAmount']??null)!==(int)$b['amount_paise']||($remote['isPartialPaymentAllowed']??null)!==false)throw new DomainException('Payment identity or amount mismatch. Contact support.');
