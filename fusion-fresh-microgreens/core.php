@@ -37,28 +37,58 @@ function ff_seats(PDO $d,int $id):array{
 function ff_check(array $remote,array $b):void{
  if(($remote['invoiceNumber']??null)!==$b['invoice']||agency_payu_paise($remote['totalAmount']??null)!==(int)$b['amount_paise']||($remote['isPartialPaymentAllowed']??null)!==false)throw new DomainException('Payment identity or amount mismatch. Contact support.');
 }
+function ff_payu_api(array $c,string $path,?array $payload=null):array{
+ $token=crown_payu_token($c);
+ if(!preg_match('/^[0-9]+$/D',$c['merchant_id']))throw new DomainException('PayU merchant identifier invalid.');
+ $ch=curl_init('https://oneapi.payu.in/payment-links'.$path);
+ if(!$ch)throw new DomainException('PayU connection initialization failed.');
+ $opt=[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_CONNECTTIMEOUT=>8,CURLOPT_TIMEOUT=>25,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$token['access_token'],'merchantId: '.$c['merchant_id'],'Content-Type: application/json','Accept: application/json']];
+ if($payload!==null){$opt[CURLOPT_POST]=true;$opt[CURLOPT_POSTFIELDS]=json_encode($payload,JSON_THROW_ON_ERROR);}
+ curl_setopt_array($ch,$opt);
+ try{$raw=curl_exec($ch);$http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$errno=curl_errno($ch);}finally{curl_close($ch);}
+ $operation=$payload===null?'lookup':'creation';
+ if($raw===false)throw new DomainException('PayU '.$operation.' connection failed (cURL '.$errno.'). Keep the existing invoice.');
+ $data=json_decode($raw,true);
+ if($http<200||$http>=300||!is_array($data)||(string)($data['status']??'')!=='0'||!is_array($data['result']??null)){
+ $message=strtolower((string)($data['message']??''));
+ $category=match(true){
+ str_contains($message,'not found')=>'invoice not found',
+ str_contains($message,'already exists')=>'invoice already exists',
+ str_contains($message,'invoice')=>'invoice validation',
+ str_contains($message,'expiry')=>'expiry validation',
+ str_contains($message,'merchant')=>'merchant eligibility or identity',
+ str_contains($message,'amount')=>'amount validation',
+ str_contains($message,'customer')||str_contains($message,'email')||str_contains($message,'phone')=>'customer details validation',
+ str_contains($message,'url')=>'redirect URL validation',
+ $http===401||$http===403=>'authorization or merchant access',
+ default=>'unclassified gateway response'};
+ $code=$data['errorCode']??'';$code=is_scalar($code)&&preg_match('/^[A-Za-z0-9_-]{1,40}$/D',(string)$code)?' · code '.$code:'';
+ throw new DomainException('PayU '.$operation.': '.$category.' (HTTP '.$http.$code.'). Existing invoice retained.');
+ }
+ return $data['result'];
+}
 function ff_create_link(PDO $d,array $b,bool $new):array{
  if(in_array($b['state'],['paid','released'],true))return $b;
  $c=ff_config();
  $customer=['name'=>$b['name'],'phone'=>$b['phone']];if($b['email']!=='')$customer['email']=$b['email'];
  $return=ff_return($b['reference']);
- $remote=$new?agency_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'expiryDate'=>'2026-12-20 10:00:00','isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):agency_payu_api($c,'/'.rawurlencode($b['invoice']));
+ $remote=$new?ff_payu_api($c,'',['source'=>'API','invoiceNumber'=>$b['invoice'],'description'=>'Fusion Fresh workshop '.$b['reference'],'subAmount'=>intdiv((int)$b['amount_paise'],100),'currency'=>'INR','maxPaymentsAllowed'=>1,'expiryDate'=>'2026-12-20 10:00:00','isAmountFilledByCustomer'=>false,'isPartialPaymentAllowed'=>false,'viaEmail'=>false,'viaSms'=>false,'viaWhatsapp'=>false,'successURL'=>$return,'failureURL'=>$return,'customer'=>$customer]):ff_payu_api($c,'/'.rawurlencode($b['invoice']));
  ff_check($remote,$b);
  if(agency_payu_paise($remote['totalAmountCollected']??null)===(int)$b['amount_paise'])return ff_verify($d,$b);
  if(($remote['active']??null)===false)throw new DomainException('Payment link inactive. Contact support.');
- $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('Invalid checkout URL. Contact support.');
+ $url=$remote['paymentLink']??null;if(!agency_payu_url($url))throw new DomainException('PayU returned a checkout URL that did not pass HTTPS/domain validation. Existing invoice retained.');
  $d->prepare("UPDATE ff_workshop_bookings SET payment_url=?,state='open' WHERE id=? AND state IN ('reserved','open')")->execute([$url,$b['id']]);
  return ff_get($d,$b['reference']);
 }
 function ff_verify(PDO $d,array $b):array{
  if(in_array($b['state'],['paid','released'],true))return $b;
  $c=ff_config();$path='/'.rawurlencode($b['invoice']);
- $remote=agency_payu_api($c,$path);ff_check($remote,$b);
+ $remote=ff_payu_api($c,$path);ff_check($remote,$b);
  $amount=agency_payu_paise($remote['totalAmountCollected']??null);
  if($amount!==(int)$b['amount_paise'])return $b;
  $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');
  $to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
- $tx=agency_payu_api($c,$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
+ $tx=ff_payu_api($c,$path.'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
  $good=array_values(array_filter(is_array($tx['data']??null)?$tx['data']:[],fn($t)=>is_array($t)&&strtolower((string)($t['status']??''))==='success'));
  if(count($good)!==1||(int)($tx['pages']??0)!==1)throw new DomainException('Payment requires manual review.');
  $txn=(string)($good[0]['transactionId']??'');if(!preg_match('/^[A-Za-z0-9_-]{1,140}$/D',$txn))throw new DomainException('Transaction requires manual review.');
