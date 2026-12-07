@@ -6,13 +6,13 @@ function out(array $v,int $code=200):never{http_response_code($code);echo json_e
 try{
  $d=db();
  if($_SERVER['REQUEST_METHOD']==='GET'){
- $enabled=false;try{ff_config();$enabled=true;}catch(Throwable $e){}
+ $enabled=false;try{ff_checkout_access();$enabled=true;}catch(Throwable $e){}
  out(['available'=>ff_available($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
  }
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
  $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
  $p=json_decode($raw,true,16,JSON_THROW_ON_ERROR);if(!is_array($p)||!is_string($p['csrf']??null)||!verify_csrf($p['csrf']))out(['error'=>'Refresh this page and try again.'],403);
- ff_config();if(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'))>=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata')))throw new DomainException('Workshop booking is closed.');
+ $pilot=ff_checkout_access();if(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'))>=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata')))throw new DomainException('Workshop booking is closed.');
  if(!rate('ff-workshop',8))out(['error'=>'Too many requests. Contact support.'],429);
  $name=trim(is_string($p['name']??null)?$p['name']:'');$phone=preg_replace('/\D/','',is_string($p['phone']??null)?$p['phone']:'');if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $email=trim(is_string($p['email']??null)?$p['email']:'');$locality=trim(is_string($p['locality']??null)?$p['locality']:'');$n=$p['seats']??null;$key=$p['request_key']??'';
@@ -24,6 +24,7 @@ try{
  if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE request_key=? FOR UPDATE');$q->execute([$key]);$b=$q->fetch();$new=false;
  if(!$b){
+ if(($pilot['workshop_public']??false)!==true){if($n!==1)throw new DomainException('Pilot checkout is limited to one seat.');if((int)$d->query("SELECT COUNT(*) FROM ff_workshop_bookings WHERE state<>'released'")->fetchColumn()>0)throw new DomainException('Pilot booking already exists. Contact Crownstun before another test.');}
  $free=array_values(array_filter($all,fn($s)=>$s['booking_id']===null));if(count($free)<$n)throw new DomainException('Not enough available seats.');
  $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW'.strtoupper(bin2hex(random_bytes(11)));
  $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,$n*FF_PRICE,$inv]);
