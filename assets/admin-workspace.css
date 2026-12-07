@@ -17,3 +17,21 @@ body{background:#f3f6fb;color:var(--ink);font:14px/1.55 system-ui,sans-serif}
 
 .mobile-nav-label{display:none}
 @media(max-width:650px){.sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}.sidebar nav a{padding:7px 4px;gap:5px;font-size:11px;justify-content:center;white-space:normal;text-align:center;min-width:0}.sidebar nav a svg{width:14px;height:14px}.desktop-nav-label{display:none}.mobile-nav-label{display:inline}.workspace-hero{padding:14px;gap:9px}.workspace-hero h2{font-size:23px;margin:4px 0}.workspace-hero p:not(.workspace-eyebrow){font-size:11px}.workspace-hero-actions{margin-top:8px;gap:10px}.gold-action{padding:7px 10px;font-size:12px}.hero-link{font-size:12px}.workspace-hero-status{padding:9px 11px}.workspace-hero-status>p{display:none}.workspace-hero-status small{margin:2px 0;font-size:9px}.campaign-meter{margin-top:5px;padding-top:5px;display:grid;grid-template-columns:1fr auto;gap:3px}.campaign-track{grid-column:1/-1;margin-top:1px}.workspace-section-head{margin:12px 0 8px}.workspace-kpi{padding:10px}.main>.top{padding-bottom:8px;margin-bottom:10px}}
+
+/* Compact executive overview with measured commercial progress. */
+.workspace-hero{padding:18px 22px;gap:18px;border-radius:14px;grid-template-columns:minmax(0,1.45fr) minmax(180px,1fr)}
+.workspace-hero h2{font-size:clamp(24px,2.6vw,33px);margin:4px 0}
+.workspace-hero-actions{margin-top:10px}.workspace-hero-status{padding:12px}
+.workspace-section-head{margin:14px 0 8px}
+.workspace-metrics{gap:9px;margin-bottom:10px}.workspace-kpi{padding:12px 14px}.workspace-kpi strong{font-size:clamp(21px,2.25vw,28px)}
+.workspace-kpi:nth-child(-n+3){border-top:3px solid #b7872b}
+.workspace-kpi:nth-child(n+4){border-top:3px solid #315d89}
+.agency-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 12px}
+.agency-insight{padding:13px;background:white;border:1px solid var(--border);border-radius:12px;min-width:0}
+.agency-insight-value{font-size:25px;color:var(--navy);font-weight:750;letter-spacing:-.04em;line-height:1.2;margin:8px 0}
+.agency-insight-value small{display:block;font-size:11px;font-weight:500;letter-spacing:normal}
+.agency-insight .muted{font-size:11px;margin-top:7px}
+.overview-bottom{margin-bottom:16px}.pipeline-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px 0}.pipeline-row .cw-bar-track{grid-column:1/-1;height:5px}
+@media(min-width:1151px){.js-ready .overview-view{display:block;height:auto}.js-ready .overview-list{flex:unset}}
+@media(max-width:850px){.workspace-hero{grid-template-columns:1fr}.agency-insights{grid-template-columns:repeat(2,minmax(0,1fr))}.agency-insight:last-child{grid-column:1/-1}}
+@media(max-width:650px){.workspace-hero{padding:14px}.workspace-hero h2{font-size:23px}.workspace-kpi{padding:10px}.agency-insights{grid-template-columns:1fr}.agency-insight:last-child{grid-column:auto}.agency-insight{padding:12px}.agency-insight-value{font-size:23px}}
