@@ -31,7 +31,7 @@ try{
   $q=$d->prepare("SELECT status,SUM(amount) AS total FROM marketing_workspace_records WHERE client_id=? AND module=? AND archived=0 AND event_date>=? AND event_date<DATE_ADD(?,INTERVAL 1 MONTH) GROUP BY status");
   $q->execute([$id,'budget',$month,$month]);$fund=$q->fetchAll(PDO::FETCH_KEY_PAIR);$q->execute([$id,'billing',$month,$month]);$fees=$q->fetchAll(PDO::FETCH_KEY_PAIR);
   $q=$d->prepare('SELECT * FROM marketing_accounts WHERE client_id=? ORDER BY provider,label,id');$q->execute([$id]);$accounts=$q->fetchAll();
-  try{$q=$d->prepare('SELECT r.id,r.report_date,r.metrics_json,(SELECT COUNT(*) FROM marketing_deliveries md WHERE md.report_id=r.id) AS recipients,(SELECT COUNT(*) FROM marketing_deliveries md WHERE md.report_id=r.id AND md.status='accepted') AS accepted FROM marketing_reports r WHERE r.client_id=? ORDER BY r.report_date DESC LIMIT 1');$q->execute([$id]);$report=$q->fetch()?:null;}catch(Throwable $e){}
+  try{$q=$d->prepare("SELECT r.id,r.report_date,r.metrics_json,(SELECT COUNT(*) FROM marketing_deliveries md WHERE md.report_id=r.id) AS recipients,(SELECT COUNT(*) FROM marketing_deliveries md WHERE md.report_id=r.id AND md.status='accepted') AS accepted FROM marketing_reports r WHERE r.client_id=? ORDER BY r.report_date DESC LIMIT 1");$q->execute([$id]);$report=$q->fetch()?:null;}catch(Throwable $e){}
   if(isset($modules[$tab])){
    $page=max(1,min(10000,(int)($_GET['page']??1)));$offset=($page-1)*40;
    $q=$d->prepare('SELECT * FROM marketing_workspace_records WHERE client_id=? AND module=? AND archived=0 ORDER BY event_date DESC,id DESC LIMIT 41 OFFSET '.$offset);$q->execute([$id,$tab]);$records=$q->fetchAll();$more=count($records)>40;if($more)array_pop($records);
