@@ -7,7 +7,7 @@ try{
  $d=db();
  if($_SERVER['REQUEST_METHOD']==='GET'){
  $enabled=false;try{ff_checkout_access();$enabled=true;}catch(Throwable $e){}
- out(['available'=>ff_available($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
+ out(['available'=>ff_available($d),'confirmed_seats'=>ff_paid_count($d),'enabled'=>$enabled,'csrf'=>csrf(),'request_key'=>($_SESSION['ff_request_key']??=bin2hex(random_bytes(32))),'existing_status_url'=>isset($_SESSION['ff_reference'])?ff_return($_SESSION['ff_reference']):null]);
  }
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
  $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
@@ -19,16 +19,16 @@ try{
  if($name===''||mb_strlen($name)>120||!preg_match('/^[0-9]{10}$/D',$phone)||strlen($email)>254||($email!==''&&!filter_var($email,FILTER_VALIDATE_EMAIL))||$locality===''||mb_strlen($locality)>120||!is_int($n)||$n<1||$n>20||!is_string($key)||!preg_match('/^[a-f0-9]{64}$/D',$key)||!hash_equals($_SESSION['ff_request_key']??'', $key)||($p['consent']??false)!==true)throw new DomainException('Check your participant details and consent.');
  $key=hash_hmac('sha256',session_id().'|'.$key,config()['rate_secret']);
  $d->beginTransaction();try{
- // Lock the entire 20-seat inventory in consistent order before allocating.
+ // Lock capacity inventory; no seat numbers assigned until payment verification.
  $all=$d->query('SELECT seat_no,booking_id FROM ff_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
  if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE request_key=? FOR UPDATE');$q->execute([$key]);$b=$q->fetch();$new=false;
  if(!$b){
  if(($pilot['workshop_public']??false)!==true){if($n!==1)throw new DomainException('Pilot checkout is limited to one seat.');if((int)$d->query("SELECT COUNT(*) FROM ff_workshop_bookings WHERE state<>'released'")->fetchColumn()>0)throw new DomainException('Pilot booking already exists. Contact Crownstun before another test.');}
- $free=array_values(array_filter($all,fn($s)=>$s['booking_id']===null));if(count($free)<$n)throw new DomainException('Not enough available seats.');
+ if(ff_available($d)<$n)throw new DomainException('Not enough available seats.');
  $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW'.strtoupper(bin2hex(random_bytes(11)));
  $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,$n*FF_PRICE,$inv]);
- $id=(int)$d->lastInsertId();$q=$d->prepare('UPDATE ff_workshop_seats SET booking_id=? WHERE seat_no=? AND booking_id IS NULL');foreach(array_slice($free,0,$n) as $s){$q->execute([$id,$s['seat_no']]);if($q->rowCount()!==1)throw new DomainException('Seat allocation conflict.');}
+ // No numbered seat assignment at checkout.
  $b=ff_get($d,$ref);$new=true;
  }elseif($b['name']!==$name||$b['phone']!==$phone||$b['email']!==$email||$b['locality']!==$locality||(int)$b['seats']!==$n){throw new DomainException('Existing reservation details differ. Contact support.');}
  $d->commit();
