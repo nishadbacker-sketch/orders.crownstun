@@ -41,3 +41,6 @@ jobs:
 
       - name: Client viewer access checks
         run: MARKETING_TEST_DB=marketing_test php marketing-viewer-test.php
+
+      - name: Independent reporting safety checks
+        run: MARKETING_TEST_DB=marketing_test php marketing-native-test.php
