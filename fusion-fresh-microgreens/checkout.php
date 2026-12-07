@@ -25,7 +25,7 @@ try{
  $q=$d->prepare('SELECT * FROM ff_workshop_bookings WHERE request_key=? FOR UPDATE');$q->execute([$key]);$b=$q->fetch();$new=false;
  if(!$b){
  $free=array_values(array_filter($all,fn($s)=>$s['booking_id']===null));if(count($free)<$n)throw new DomainException('Not enough available seats.');
- $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW-'.strtoupper(bin2hex(random_bytes(12)));
+ $ref='FF-'.strtoupper(bin2hex(random_bytes(12)));$inv='FW'.strtoupper(bin2hex(random_bytes(11)));
  $d->prepare('INSERT INTO ff_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)')->execute([$ref,$key,$name,$phone,$email,$locality,$n,$n*FF_PRICE,$inv]);
  $id=(int)$d->lastInsertId();$q=$d->prepare('UPDATE ff_workshop_seats SET booking_id=? WHERE seat_no=? AND booking_id IS NULL');foreach(array_slice($free,0,$n) as $s){$q->execute([$id,$s['seat_no']]);if($q->rowCount()!==1)throw new DomainException('Seat allocation conflict.');}
  $b=ff_get($d,$ref);$new=true;
