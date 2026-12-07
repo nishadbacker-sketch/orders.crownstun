@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+define('FF_WORKSHOP',true);require __DIR__.'/core.php';
+// Use the same root-scoped admin session as Crownstun's existing portal.
+ini_set('session.use_strict_mode','1');session_name('CROWNSTUN_WEBSITE_ORDER');session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Lax']);session_start();
+if(empty($_SESSION['admin'])||time()-(int)($_SESSION['admin_at']??0)>3600){header('Location: ../admin.php');exit;}
+$notice='';$rows=[];$available=null;
+try{
+ $d=db();
+ if($_SERVER['REQUEST_METHOD']==='POST'){
+ if(!is_string($_POST['csrf']??null)||!verify_csrf($_POST['csrf'])){http_response_code(403);exit('Invalid session.');}
+ $ref=is_string($_POST['ref']??null)?$_POST['ref']:'';$b=ff_get($d,$ref);
+ if(($_POST['action']??'')==='verify'){$b=ff_verify($d,$b);$notice='Payment state: '.$b['state'];}
+ elseif(($_POST['action']??'')==='recover'){$b=ff_create_link($d,$b,false);$notice='Existing invoice lookup completed. No new invoice created.';}
+ elseif(($_POST['action']??'')==='release'){
+ // Only after the administrator disables the specific link in PayU and verifies there are no pending payments.
+ if(($_POST['confirm']??'')!=='RELEASE '.$ref)throw new DomainException('Type the complete release confirmation.');
+ if(!in_array($b['state'],['reserved','open'],true))throw new DomainException('Paid or released bookings cannot be reset.');
+ $c=ff_config();$remote=agency_payu_api($c,'/'.rawurlencode($b['invoice']));ff_check($remote,$b);
+ // Fail closed: the exact terminal state must be positively identified, not inferred from missing data.
+ if(($remote['status']??null)!=='CANCELLED'||agency_payu_paise($remote['totalAmountCollected']??null)!==0)throw new DomainException('PayU has not positively confirmed a cancelled, unpaid link. Do not release.');
+ $from=(new DateTimeImmutable($b['created_at'],new DateTimeZone('UTC')))->modify('-1 day')->format('Y-m-d');$to=(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata')))->modify('+1 day')->format('Y-m-d');
+ $tx=agency_payu_api($c,'/'.rawurlencode($b['invoice']).'/txns?'.http_build_query(['pageSize'=>100,'dateFrom'=>$from,'dateTo'=>$to]));
+ if(!is_array($tx['data']??null)||count($tx['data'])!==0||(int)($tx['pages']??-1)>1)throw new DomainException('Transaction history requires manual review. Seats remain reserved.');
+ $d->beginTransaction();try{
+ $q=$d->prepare('SELECT state FROM ff_workshop_bookings WHERE id=? FOR UPDATE');$q->execute([$b['id']]);if(!in_array($q->fetchColumn(),['reserved','open'],true))throw new DomainException('Booking changed; not released.');
+ $d->prepare("UPDATE ff_workshop_bookings SET state='released',payment_url=NULL WHERE id=?")->execute([$b['id']]);$d->prepare('UPDATE ff_workshop_seats SET booking_id=NULL WHERE booking_id=?')->execute([$b['id']]);$d->commit();$notice='Unpaid reservation released; financial history retained.';
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+ }else throw new DomainException('Invalid action.');
+ }
+ $available=ff_available($d);$rows=$d->query('SELECT * FROM ff_workshop_bookings ORDER BY id DESC')->fetchAll();
+}catch(Throwable $e){$notice=$e instanceof DomainException?$e->getMessage():'Workshop database unavailable or payment operation requires review.';}
+$paid=array_filter($rows,fn($b)=>$b['state']==='paid');$revenue=array_sum(array_column($paid,'amount_paise'))/100;
+?><!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crownstun | Workshop register</title><style>body{font:15px/1.5 system-ui;color:#142d24;background:#f4f8f5;margin:24px}section{background:white;padding:20px;border:1px solid #c8ddd1;border-radius:12px;margin:12px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:950px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left;vertical-align:top}button{padding:7px 12px;margin:4px;background:#1b4332;color:white;border:0;border-radius:5px;cursor:pointer}input{padding:6px;max-width:220px}a{color:#1b4332}</style><a href="../admin.php">← Crownstun admin</a><h1>Fusion Fresh Workshop Register</h1><p>20 December 2026 · 10 AM · ₹800 per seat</p><section>Available seats: <strong><?=h($available===null?'Unavailable':$available)?></strong> / 20 · Paid seats: <strong><?=h(array_sum(array_column($paid,'seats')))?></strong> · Verified collections: <strong>₹<?=h(number_format($revenue,2))?></strong></section><p><?=h($notice)?></p><section class="scroll"><table><thead><tr><th>Reference / participant</th><th>Contact</th><th>Seats</th><th>Amount</th><th>State / receipt</th><th>Actions</th></tr></thead><tbody><?php foreach($rows as $b):?><tr><td><?=h($b['reference'])?><br><?=h($b['name'])?></td><td><?=h($b['phone'])?><br><?=h($b['email'])?></td><td><?=h(implode(', ',ff_seats($d,(int)$b['id'])))?></td><td>₹<?=h(number_format($b['amount_paise']/100,2))?></td><td><?=h($b['state'])?><br><?=h($b['receipt'])?></td><td><a href="<?=h(ff_return($b['reference']))?>">View receipt / status</a><?php if(in_array($b['state'],['reserved','open'],true)):?><form method="post"><input type="hidden" name="csrf" value="<?=h(csrf())?>"><input type="hidden" name="ref" value="<?=h($b['reference'])?>"><button name="action" value="verify">Verify payment</button><button name="action" value="recover">Recover existing link</button><details><summary>Reset unpaid seats</summary><p>Cancel the link in PayU first. Ensure no pending payments. Type RELEASE <?=h($b['reference'])?>.</p><input name="confirm" autocomplete="off"><button name="action" value="release">Release unpaid seats</button></details></form><?php endif;?></td></tr><?php endforeach;?></tbody></table></section><p>Paid seats are never reset. Released booking records remain in the register. If a gateway state is uncertain, seats remain reserved.</p></html>
