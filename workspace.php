@@ -10,7 +10,7 @@ require_once __DIR__.'/workspace-navigation.php';
 $divisions=[
  ['01','Website & CRM','Website enquiries, customers, commercial bookings, projects and delivery.','/admin.php#overview','Manage website orders',['Enquiries'=>'/admin.php#orders','Customers'=>'/admin.php#customers','Projects'=>'/admin.php#portfolio'],'#eaf0fa'],
  ['02','Digital Marketing','Client campaigns, advertising performance, budgets, reporting and optimisation.','/marketing-suite.php','Marketing workspace',['Campaigns'=>'/marketing-suite.php?tab=campaigns','Reports & clients'=>'/marketing.php','Analytics'=>'/marketing-suite.php?tab=analytics'],'#eaf3ef'],
- ['03','Training & Workshops','Course catalogue, participant records, verified payments and reconciliation.','/fusion-fresh-microgreens/admin.php?tab=courses','Training workspace',['Courses'=>'/fusion-fresh-microgreens/admin.php?tab=courses','NutriGrow participants'=>'/fusion-fresh-microgreens/admin.php?tab=participants','NutriGrow payments'=>'/fusion-fresh-microgreens/admin.php?tab=payments'],'#faf0df'],
+ ['03','Training & Workshops','Course catalogue, participant records, verified payments and reconciliation.','/fusion-fresh-microgreens/admin.php?tab=courses','Training workspace',['Courses'=>'/fusion-fresh-microgreens/admin.php?tab=courses','NutriGrow participants'=>'/fusion-fresh-microgreens/admin.php?tab=participants','NutriGrow payments'=>'/fusion-fresh-microgreens/admin.php?tab=payments','Profitability'=>'/fusion-fresh-microgreens/admin.php?tab=profitability'],'#faf0df'],
  ['04','Skills Incubator','Activity-based learning and vocational programme website. Dedicated learner administration is not yet available.','https://skillsincubator.crownstun.com/','View public programme site',['Website & enquiries'=>'https://skillsincubator.crownstun.com/#enquiry'],'#f3edf8']
 ];
 $sites=[
@@ -30,6 +30,7 @@ $sites=[
 <div class="hub-heading"><h2>Finance & operations</h2><small>Direct access to existing tools</small></div><div class="hub-ops"><?php foreach([
 ['Website bookings & payments','/admin.php#bookings','Commercial collections and receipts'],
 ['Marketing budget & funding','/marketing-suite.php?tab=budget','Client advertising budgets'],
+['Training profitability','/fusion-fresh-microgreens/admin.php?tab=profitability','Batch collections and estimated profit'],
 ['Workshop reconciliation','/fusion-fresh-microgreens/admin.php?tab=reconciliation','NutriGrow verified transactions'],
 ['Domain renewals','/admin.php#renewals','Registration dates and renewals'],
 ['Hosting & infrastructure','/admin.php#hosting','Hosting allocations and snapshots'],
