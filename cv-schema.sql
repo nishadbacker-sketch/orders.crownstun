@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS cv_orders (
  receipt VARCHAR(40) NULL UNIQUE,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  verified_at DATETIME NULL,
+ last_checked_at DATETIME NULL,
  INDEX(account_id,state),
  FOREIGN KEY(account_id) REFERENCES cv_accounts(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
