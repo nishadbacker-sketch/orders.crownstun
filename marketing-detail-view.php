@@ -25,16 +25,16 @@ function md_perf_table(array $rows,array $fields,string $currency,bool $bars=fal
  <?php endforeach;?></tbody></table></div><p class="ex-note">Messaging results may include multiple Meta messaging destinations. Segment reach must not be summed. Each row is a separate provider observation.</p>
  <?php
 }
-function md_render(PDO $d,int $client,int $account,array $accounts,string $mode):void{
+function md_render(PDO $d,int $client,int $account,array $accounts,string $mode,?array $resolved=null):void{
  if($account<1)return;
- [$data,$health,$error]=md_read($d,$client,$account);
+ [$data,$health,$error]=$resolved??md_read($d,$client,$account);
  $a=[];foreach($accounts as $candidate)if((int)$candidate['id']===$account)$a=$candidate;
  $currency=(string)($a['currency']??'');
  $zone=(string)($a['account_timezone']??'');try{if($zone==='')throw new RuntimeException();$now=new DateTimeImmutable('now',new DateTimeZone($zone));$day=$now->modify($mode==='today'?'today':'yesterday')->format('Y-m-d');}catch(Throwable $e){$day='';}
  ?>
  <div class="exd">
  <section class="ex-panel ex-section"><h2>Expanded data coverage &amp; synchronization</h2><div class="ex-inner">
- <p class="ex-note">Selected account only. Detailed collections run in the scheduled worker, independently of the basic dashboard refresh. A successful dataset may still omit individual fields. Dates and last fetch times are shown explicitly.</p>
+ <p class="ex-note">Selected account only. Detailed collections run in the scheduled worker; matching dated admin-imported observations may fill unavailable datasets. Imported rows are identified in coverage. A successful dataset may still omit individual fields. Dates and last fetch times are shown explicitly.</p>
  <?php if($error!==''):?><p class="ex-empty"><?=h($error)?></p><?php endif;?>
  <div class="ex-table wide"><table><thead><tr><th>Dataset</th><th>Last attempt status</th><th>Stored observation</th><th>Fetched UTC</th><th>Rows</th></tr></thead><tbody>
  <?php foreach(ms_detail_catalog() as $key=>$label):$s=$data[$key]??null;$v=$health[$key]??null;?><tr><td><?=h($label)?></td><td><?=h($v['state']??'Not collected')?><?php if($v):?><small><?=h($v['attempted_at'])?> UTC</small><?php endif;?></td><td><?=h($s?$s['period_start'].' – '.$s['period_end']:'No snapshot')?></td><td><?=h($s['fetched_at']??'N/A')?></td><td><?=h($s?count($s['rows']):'N/A')?></td></tr><?php endforeach;?>
