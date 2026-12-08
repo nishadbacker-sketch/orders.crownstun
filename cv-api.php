@@ -24,6 +24,7 @@ function cvverify(PDO $db,array $o,array $c,array $remote):array{
  $txn=(string)($good[0]['transactionId']??'');if(!preg_match('/^[A-Za-z0-9_-]{1,140}$/D',$txn))throw new DomainException('Missing transaction reference');
  $db->beginTransaction();try{$q=$db->prepare('SELECT * FROM cv_orders WHERE id=? FOR UPDATE');$q->execute([$o['id']]);$f=$q->fetch();if(!$f||$f['invoice']!==$o['invoice']||(int)$f['amount_paise']!==(int)$o['amount_paise'])throw new DomainException('Order changed');if($f['state']!=='paid'){$db->prepare("UPDATE cv_orders SET state='paid',txn_id=?,receipt=?,verified_at=UTC_TIMESTAMP() WHERE id=?")->execute([$txn,'CV-R-'.strtoupper(bin2hex(random_bytes(10))),$o['id']]);$db->prepare('UPDATE cv_accounts SET credits=credits+? WHERE id=?')->execute([$f['credits'],$f['account_id']]);}$db->commit();}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}return cvorder($db,(int)$o['account_id'],$o['invoice']);
 }
+if(PHP_SAPI==='cli'&&defined('CV_RECONCILE_WORKER'))return;
 if(($_SERVER['HTTP_HOST']??'')!=='cv.crownstun.com'||($_SERVER['REQUEST_METHOD']??'')!=='POST'||($_SERVER['HTTP_ORIGIN']??'')!=='https://cv.crownstun.com')cvreply(403,['error'=>'Request not allowed']);
 if(!str_starts_with(strtolower($_SERVER['CONTENT_TYPE']??''),'application/json'))cvreply(415,['error'=>'JSON required']);
 $raw=file_get_contents('php://input',false,null,0,65001);if(strlen($raw)>65000)cvreply(413,['error'=>'Request too large']);$p=json_decode($raw,true);if(!is_array($p))cvreply(400,['error'=>'Invalid request']);
