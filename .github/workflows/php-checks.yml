@@ -22,3 +22,6 @@ jobs:
 
       - name: Executive marketing dashboard validation
         run: php tests/marketing-executive-unit.php
+
+      - name: Public SEO canonical and crawler checks
+        run: php tests/seo-crawl-unit.php
