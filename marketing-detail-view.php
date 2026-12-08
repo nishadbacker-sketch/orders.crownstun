@@ -5,7 +5,7 @@ require_once __DIR__.'/marketing-detail-sync.php';
 function md_read(PDO $d,int $client,int $account):array{
  $data=[];$health=[];$error='';
  try{
-  $q=$d->prepare("SELECT s.dataset,s.period_start,s.period_end,s.payload,s.fetched_at FROM marketing_detail_snapshots s JOIN marketing_accounts a ON a.id=s.account_id WHERE a.client_id=? AND a.id=? AND a.provider='meta' ORDER BY s.fetched_at DESC,s.period_end DESC LIMIT 160");
+  $q=$d->prepare("SELECT s.dataset,s.period_start,s.period_end,s.payload,s.fetched_at FROM marketing_detail_snapshots s JOIN marketing_accounts a ON a.id=s.account_id WHERE a.client_id=? AND a.id=? AND a.provider='meta' AND NOT EXISTS (SELECT 1 FROM marketing_detail_snapshots n WHERE n.account_id=s.account_id AND n.dataset=s.dataset AND (n.fetched_at>s.fetched_at OR (n.fetched_at=s.fetched_at AND (n.period_end>s.period_end OR (n.period_end=s.period_end AND n.period_start>s.period_start))))) ORDER BY s.dataset LIMIT 32");
   $q->execute([$client,$account]);foreach($q->fetchAll() as $r){$key=$r['dataset'];if(isset($data[$key]))continue;$rows=json_decode($r['payload'],true);if(is_array($rows)){$r['rows']=$rows;unset($r['payload']);$data[$key]=$r;}}
   $q=$d->prepare("SELECT h.* FROM marketing_detail_health h JOIN marketing_accounts a ON a.id=h.account_id WHERE a.client_id=? AND a.id=? AND a.provider='meta'");
   $q->execute([$client,$account]);foreach($q->fetchAll() as $r)$health[$r['dataset']]=$r;
