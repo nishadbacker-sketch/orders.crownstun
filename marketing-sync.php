@@ -28,6 +28,7 @@ try{
     $insights=ms_meta_pages($get,$base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,spend,impressions,reach,clicks','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100]);
     // Save fresh account metrics before discovery, so an unrelated campaign failure cannot block KPI refresh.
     ms_meta_apply($d,$a,$meta,[],$insights);
+    if(!ms_meta_sync_messages($d,$a,$get,$base,$range)){echo 'Account '.$a['id'].": messaging sync unavailable; check schema and reporting permissions\n";$failed++;}
     $objects=[];
     foreach(['campaign'=>['campaigns','id,name,status,effective_status,objective,daily_budget,lifetime_budget,created_time'],'adset'=>['adsets','id,name,status,effective_status,campaign_id,daily_budget,lifetime_budget,start_time,end_time,created_time'],'ad'=>['ads','id,name,status,effective_status,campaign_id,adset_id,created_time']] as $type=>[$edge,$fields])$objects[$type]=ms_meta_pages($get,$base.'/'.$edge,['fields'=>$fields,'limit'=>100]);
     ms_meta_apply($d,$a,$meta,$objects,[]);echo 'Account '.$a['id'].": synced\n";
