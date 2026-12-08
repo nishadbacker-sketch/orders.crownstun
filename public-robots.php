@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-$hosts=['orders','website','marketing','microgreens','candle','skillsincubator'];
+$hosts=['orders','website','marketing','microgreens','candle','skillsincubator','cv'];
 $host=strtolower((string)($_SERVER['HTTP_HOST']??''));
 if(!preg_match('/^([a-z]+)\.crownstun\.com$/D',$host,$m)||!in_array($m[1],$hosts,true)){http_response_code(404);exit;}
 header('Content-Type: text/plain; charset=utf-8');
