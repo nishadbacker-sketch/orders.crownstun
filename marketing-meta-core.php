@@ -165,7 +165,7 @@ function ms_meta_sync_messages(PDO $d,array $a,callable $get,string $base,array 
 }
 
 /** On-demand account insights only. No campaign writes, no credential disclosure. */
-function ms_meta_refresh_insights(PDO $d,int $client,int $accountId):string{
+function ms_meta_refresh_insights(PDO $d,int $client,int $accountId,?string $dataset=null):string{
  $q=$d->prepare("SELECT a.* FROM marketing_accounts a JOIN marketing_clients c ON c.id=a.client_id WHERE a.id=? AND a.client_id=? AND a.provider='meta' AND a.sync_requested=1 AND c.archived=0");
  $q->execute([$accountId,$client]);$a=$q->fetch();if(!$a)throw new DomainException('Enable sync for the selected Meta account in Connections first.');
  $path=dirname(__DIR__).'/crownstun-marketing-platforms.php';
@@ -181,6 +181,12 @@ function ms_meta_refresh_insights(PDO $d,int $client,int $accountId):string{
   $zone=$meta['timezone_name']??null;
   if(!is_string($zone)||!in_array($zone,DateTimeZone::listIdentifiers(),true))throw new RuntimeException('Unverified timezone.');
   $now=new DateTimeImmutable('now',new DateTimeZone($zone));$range=['since'=>$now->modify('-7 days')->format('Y-m-d'),'until'=>$now->format('Y-m-d')];
+  if($dataset!==null){
+   require_once __DIR__.'/marketing-detail-sync.php';
+   if(!array_key_exists($dataset,ms_detail_catalog()))throw new DomainException('Invalid data category.');
+   $result=ms_detail_sync($d,$a,$get,$base,$now,false,$dataset);
+   return ms_detail_catalog()[$dataset].': '.($result[$dataset]??'unavailable').'. Check data coverage for the observation date and missing fields.';
+  }
   $insights=ms_meta_pages($get,$base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,spend,impressions,reach,clicks','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100]);
   ms_meta_apply($d,$a,$meta,[],$insights);
   $messages=ms_meta_sync_messages($d,$a,$get,$base,$range);
