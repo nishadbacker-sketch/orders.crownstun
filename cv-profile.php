@@ -1,0 +1,8 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/bootstrap.php';
+header('X-Robots-Tag: noindex, nofollow');
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'");
+$id=$_GET['id']??'';if(!is_string($id)||!preg_match('/^[a-f0-9]{48}$/D',$id)){http_response_code(404);exit('Profile not found');}
+try{$q=db()->prepare('SELECT content_json FROM cv_profiles WHERE slug=?');$q->execute([$id]);$raw=$q->fetchColumn();if(!$raw){http_response_code(404);exit('Profile not found');}$f=json_decode($raw,true);}catch(Throwable $e){http_response_code(503);exit('Profile unavailable');}
+?><!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CV Mate | Shared resume</title><style>body{font:16px/1.55 system-ui;color:#182c48;margin:24px auto;padding:0 20px;max-width:740px}h2{font-size:16px;border-bottom:1px solid #aab8c8}p{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1><?=h($f['name']??'')?></h1><p><?=h($f['role']??'')?></p><?php foreach(['summary'=>'Professional Summary','experience'=>'Experience','education'=>'Education','skills'=>'Skills','certifications'=>'Certifications & Projects','languages'=>'Languages'] as $key=>$label):if(!empty($f[$key])):?><h2><?=h($label)?></h2><p><?=h($f[$key])?></p><?php endif;endforeach;?><footer><a href="https://cv.crownstun.com/">CV Mate</a> · Shared by the candidate. Information is not independently verified.</footer></html>
