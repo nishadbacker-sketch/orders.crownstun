@@ -16,7 +16,7 @@ $pages=[
 $rules=file_get_contents($root.'/.htaccess');
 foreach($pages as $sub=>$file){
  $host=$sub.'.crownstun.com';
- $canonical='https://'.$host.($sub==='microgreens'?'/fusion-fresh-microgreens/index.html':'/');
+ $canonical='https://'.$host.'/';
  $page=file_get_contents($root.'/'.$file);
  seo_assert(str_contains($page,'rel="canonical" href="'.$canonical.'"'),'Canonical mismatch: '.$sub);
  seo_assert(str_contains($page,'property="og:url" content="'.$canonical.'"'),'OG mismatch: '.$sub);
@@ -33,5 +33,5 @@ seo_assert(seo_endpoint($root,'public-robots.php','unapproved.example')==='','Ro
 foreach(['orders-home\\.html','index\\.php','marketing-landing\\.html','candle-class\\.html','skills-incubator\\.html'] as $alias){
  seo_assert(str_contains($rules,'RewriteRule ^'.$alias.'$ / [R=301,L]'),'Canonical redirect missing: '.$alias);
 }
-seo_assert(str_contains($rules,'RewriteRule ^$ /fusion-fresh-microgreens/index.html [R=301,L]'),'Microgreens permanent redirect missing');
+seo_assert(str_contains($rules,'RewriteRule ^$ fusion-fresh-microgreens/index.html [L]'),'Microgreens internal rewrite missing');
 echo "PASS canonical route declarations; live HTTP redirect tests still required\n";
