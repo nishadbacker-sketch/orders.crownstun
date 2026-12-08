@@ -4,11 +4,12 @@ require __DIR__.'/bootstrap.php';
 define('CROWNSTUN_ADMIN_CONTROLLER',true);
 require __DIR__.'/payu-auth.php';
 require __DIR__.'/payu-links.php';
+require __DIR__.'/mail-auth.php';
 header('Content-Type: application/json; charset=utf-8');
 function cvreply(int $status,array $data):never{http_response_code($status);echo json_encode($data,JSON_INVALID_UTF8_SUBSTITUTE);exit;}
 function cvconfig():array{$p=dirname(__DIR__).'/crownstun-cv-config.php';$c=is_file($p)?require $p:[];return is_array($c)?$c:[];}
 function cvsession():void{ini_set('session.use_strict_mode','1');session_name('CVMATEAI');session_set_cookie_params(['secure'=>true,'httponly'=>true,'samesite'=>'Lax','path'=>'/']);session_start();}
-function cvuser(PDO $db):array{$q=$db->prepare('SELECT id,email,credits FROM cv_accounts WHERE id=?');$q->execute([(int)($_SESSION['cv_account_id']??0)]);$u=$q->fetch();if(!$u)cvreply(401,['error'=>'Sign in first']);return $u;}
+function cvuser(PDO $db):array{$q=$db->prepare('SELECT a.id,a.email,a.credits,e.auth_version FROM cv_accounts a JOIN cv_email_auth e ON e.account_id=a.id WHERE a.id=? AND e.verified_at IS NOT NULL');$q->execute([(int)($_SESSION['cv_account_id']??0)]);$u=$q->fetch();if(!$u||(int)$u['auth_version']!==(int)($_SESSION['cv_auth_version']??0))cvreply(401,['error'=>'Sign in first']);unset($u['auth_version']);return $u;}
 function cvprices():array{return ['professional'=>['price'=>9900,'credits'=>10],'gulf'=>['price'=>19900,'credits'=>25],'career'=>['price'=>39900,'credits'=>60],'partner'=>['price'=>149900,'credits'=>100]];}
 function cvpay():array{$c=crown_payu_config();if(($c['enabled']??false)!==true||($c['mode']??'')!=='live'||(cvconfig()['sales_enabled']??false)!==true)throw new DomainException('CV Mate sales are not activated.');return $c;}
 function cvorder(PDO $db,int $uid,string $invoice):array{if(!preg_match('/^CV[A-F0-9]{22}$/D',$invoice))throw new DomainException('Invalid order reference');$q=$db->prepare('SELECT * FROM cv_orders WHERE account_id=? AND invoice=?');$q->execute([$uid,$invoice]);$o=$q->fetch();if(!$o)throw new DomainException('Order not found');return $o;}
@@ -29,11 +30,22 @@ $raw=file_get_contents('php://input',false,null,0,65001);if(strlen($raw)>65000)c
 try{
  $cfg=cvconfig();if(($cfg['accounts_enabled']??false)!==true)cvreply(503,['error'=>'Customer accounts are not activated. Free resume tools remain available.']);
  cvsession();$db=db();$action=$p['action']??'';if(!is_string($action))cvreply(400,['error'=>'Invalid action']);
- if($action==='register'||$action==='login'){
+ if(in_array($action,['register','recover','activate','login'],true)){
  if(!rate('cv-auth',15))cvreply(429,['error'=>'Try again later']);
- $email=$p['email']??'';$password=$p['password']??'';if(!is_string($email)||!is_string($password)||strlen($email)>254||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($password)<12||strlen($password)>72)cvreply(400,['error'=>'Valid email and 12–72 byte password required']);
- $email=strtolower(trim($email));if($action==='register'){if(($p['consent']??false)!==true)cvreply(400,['error'=>'Accept service terms first']);try{$db->prepare('INSERT INTO cv_accounts(email,password_hash) VALUES (?,?)')->execute([$email,password_hash($password,PASSWORD_DEFAULT)]);}catch(PDOException $e){cvreply(409,['error'=>'Account could not be created. Try signing in.']);}}
- $q=$db->prepare('SELECT id,password_hash FROM cv_accounts WHERE email=?');$q->execute([$email]);$a=$q->fetch();if(!$a||!password_verify($password,$a['password_hash']))cvreply(401,['error'=>'Invalid email or password']);session_regenerate_id(true);$_SESSION=['cv_account_id'=>(int)$a['id'],'cv_ai_access'=>true];cvreply(200,['user'=>cvuser($db)]);
+ $email=$p['email']??'';if(!is_string($email)||strlen($email)>254||!filter_var(trim($email),FILTER_VALIDATE_EMAIL))cvreply(400,['error'=>'Valid email required']);$email=strtolower(trim($email));
+ if(in_array($action,['register','recover'],true)){
+ if($action==='register'&&($p['consent']??false)!==true)cvreply(400,['error'=>'Accept service terms first']);
+ if(!rate('cv-email',5))cvreply(429,['error'=>'Email request limit reached']);
+ $q=$db->prepare('SELECT id FROM cv_accounts WHERE email=?');$q->execute([$email]);$id=$q->fetchColumn();
+ if(!$id&&$action==='register'){try{$db->prepare('INSERT INTO cv_accounts(email,password_hash) VALUES (?,?)')->execute([$email,password_hash(bin2hex(random_bytes(32)),PASSWORD_DEFAULT)]);}catch(PDOException $e){}$q->execute([$email]);$id=$q->fetchColumn();}
+ if($id){$token=bin2hex(random_bytes(16));$db->prepare('INSERT INTO cv_email_auth(account_id,token_hash,expires_at) VALUES (?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 MINUTE)) ON DUPLICATE KEY UPDATE token_hash=VALUES(token_hash),expires_at=VALUES(expires_at)')->execute([$id,hash('sha256',$token)]);
+ try{crown_smtp_deliver(crown_mail_config(),$email,'CV Mate account verification','Enter this one-time code on CV Mate to set your password: '.$token."\nExpires in 20 minutes. If you did not request this, ignore it.",null,'cv-'.bin2hex(random_bytes(12)).'@crownstun.com');}catch(Throwable $e){$db->prepare('UPDATE cv_email_auth SET token_hash=NULL,expires_at=NULL WHERE account_id=? AND token_hash=?')->execute([$id,hash('sha256',$token)]);}}
+ cvreply(200,['message'=>'If the address is eligible and email delivery is available, a verification code has been requested. Check your inbox or contact support.']);
+ }
+ $password=$p['password']??'';if(!is_string($password)||strlen($password)<12||strlen($password)>72)cvreply(400,['error'=>'Use a 12–72 byte password']);
+ if($action==='activate'){$token=$p['token']??'';if(!is_string($token)||!preg_match('/^[a-f0-9]{32}$/D',$token))cvreply(400,['error'=>'Invalid verification code']);
+ $db->beginTransaction();try{$q=$db->prepare('SELECT a.id,e.token_hash,e.auth_version FROM cv_accounts a JOIN cv_email_auth e ON e.account_id=a.id WHERE a.email=? AND e.expires_at>UTC_TIMESTAMP() FOR UPDATE');$q->execute([$email]);$a=$q->fetch();if(!$a||!is_string($a['token_hash'])||!hash_equals($a['token_hash'],hash('sha256',$token)))throw new DomainException('Invalid or expired code');$db->prepare('UPDATE cv_accounts SET password_hash=? WHERE id=?')->execute([password_hash($password,PASSWORD_DEFAULT),$a['id']]);$db->prepare('UPDATE cv_email_auth SET verified_at=UTC_TIMESTAMP(),token_hash=NULL,expires_at=NULL,auth_version=auth_version+1 WHERE account_id=?')->execute([$a['id']]);$db->commit();}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}}
+ $q=$db->prepare('SELECT a.id,a.password_hash,e.auth_version FROM cv_accounts a JOIN cv_email_auth e ON e.account_id=a.id WHERE a.email=? AND e.verified_at IS NOT NULL');$q->execute([$email]);$a=$q->fetch();if(!$a||!password_verify($password,$a['password_hash']))cvreply(401,['error'=>'Invalid email or password, or email not verified']);session_regenerate_id(true);$_SESSION=['cv_account_id'=>(int)$a['id'],'cv_auth_version'=>(int)$a['auth_version'],'cv_ai_access'=>true];cvreply(200,['user'=>cvuser($db)]);
  }
  if($action==='logout'){$_SESSION=[];session_destroy();cvreply(200,['ok'=>true]);}
  $u=cvuser($db);$uid=(int)$u['id'];
