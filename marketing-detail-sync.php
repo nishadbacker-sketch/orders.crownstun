@@ -7,7 +7,7 @@ function ms_detail_tables(PDO $d):void{
  $d->exec("CREATE TABLE IF NOT EXISTS marketing_detail_health(account_id BIGINT UNSIGNED NOT NULL,dataset VARCHAR(32) NOT NULL,state VARCHAR(20) NOT NULL,detail VARCHAR(180) NOT NULL,attempted_at DATETIME NOT NULL,PRIMARY KEY(account_id,dataset),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function ms_detail_catalog():array{
- return ['links'=>'Link traffic','campaign'=>'Campaign performance','adset'=>'Ad set performance','ad'=>'Individual ad performance','age_gender'=>'Age and gender','placement'=>'Platform and placement','device'=>'Device performance','region'=>'Geographical delivery','targeting'=>'Configured targeting','account_budget'=>'Account billing fields','week_current'=>'Last seven completed days','week_prior'=>'Previous seven days','month'=>'Month to date (completed days)','year'=>'Year to date (completed days)','lifetime'=>'Lifetime account performance'];
+ return ['links'=>'Link traffic','campaign'=>'Campaign performance','adset'=>'Ad set performance','ad'=>'Individual ad performance','age_gender'=>'Age and gender','placement'=>'Platform and placement','device'=>'Device performance','region'=>'Geographical delivery','targeting'=>'Configured targeting','creative_format'=>'Creative format metadata','account_budget'=>'Account billing fields','week_current'=>'Last seven completed days','week_prior'=>'Previous seven days','month'=>'Month to date (completed days)','year'=>'Year to date (completed days)','lifetime'=>'Lifetime account performance'];
 }
 function ms_detail_rows(array $rows):array{
  $out=[];
@@ -54,7 +54,7 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
   }
  }
  if($full||$only!==null){
-  foreach(['targeting','account_budget'] as $key){if($only!==null&&$only!==$key)continue;
+  foreach(['targeting','creative_format','account_budget'] as $key){if($only!==null&&$only!==$key)continue;
    try{
     $rows=[];
     if($key==='targeting'){
@@ -62,6 +62,20 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
      foreach($raw as $r){$t=is_array($r['targeting']??null)?$r['targeting']:[];$geo=is_array($t['geo_locations']??null)?$t['geo_locations']:[];$locations=[];
       foreach(['cities','regions','custom_locations','countries'] as $kind)foreach((array)($geo[$kind]??[]) as $g){if(is_string($g)){$locations[]=['type'=>$kind,'name'=>substr($g,0,100)];continue;}if(!is_array($g))continue;$v=['type'=>$kind];foreach(['name','radius','distance_unit','latitude','longitude'] as $k)if(isset($g[$k])&&is_scalar($g[$k]))$v[$k]=$g[$k];$locations[]=$v;}
       $row=[];foreach(['id','name','campaign_id','daily_budget','lifetime_budget','bid_strategy','bid_amount','destination_type','optimization_goal','billing_event'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$row['locations']=$locations;foreach(['age_min','age_max','genders'] as $k)if(isset($t[$k]))$row[$k]=$t[$k];$rows[]=$row;
+     }
+    }elseif($key==='creative_format'){
+     $raw=ms_meta_pages($get,$base.'/ads',['fields'=>'id,name,creative{id,object_type,image_hash,video_id,object_story_spec,asset_feed_spec,product_set_id}','limit'=>100]);
+     foreach($raw as $ad){
+      $cr=$ad['creative']??[];if(!is_array($cr))continue;
+      $story=is_array($cr['object_story_spec']??null)?$cr['object_story_spec']:[];$link=is_array($story['link_data']??null)?$story['link_data']:[];$feed=is_array($cr['asset_feed_spec']??null)?$cr['asset_feed_spec']:[];
+      $format='Unknown';$type=strtoupper((string)($cr['object_type']??''));
+      if(!empty($cr['product_set_id']))$format='Catalog-backed';
+      elseif(count((array)($link['child_attachments']??[]))>1)$format='Carousel';
+      elseif(!empty($feed['ad_formats'])||!empty($feed['images'])||!empty($feed['videos']))$format='Flexible / asset feed';
+      elseif(!empty($cr['video_id'])||!empty($story['video_data'])||$type==='VIDEO')$format='Video';
+      elseif(!empty($cr['image_hash'])||!empty($link['image_hash'])||!empty($story['photo_data'])||$type==='PHOTO')$format='Single image';
+      $adId=(string)($ad['id']??'');if(!preg_match('/^[0-9]{5,32}$/D',$adId))continue;
+      $rows[]=['ad_id'=>$adId,'creative_id'=>(string)($cr['id']??''),'format'=>$format,'object_type'=>$type];
      }
     }else{$r=$get($base,['fields'=>'account_id,currency,balance,amount_spent,spend_cap']);$row=[];foreach(['account_id','currency','balance','amount_spent','spend_cap'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$rows[]=$row;}
     ms_detail_save($d,$a,$key,$today,$today,$rows);$result[$key]=count($rows).' rows';
