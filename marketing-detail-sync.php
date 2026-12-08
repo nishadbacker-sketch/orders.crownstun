@@ -3,6 +3,8 @@ declare(strict_types=1);
 if(!defined('CROWN_MARKETING_SUITE')){http_response_code(403);exit;}
 /* Independent, replace-on-success aggregate datasets. No customer-level data. */
 function ms_detail_tables(PDO $d):void{
+ // Existing tables should work for a least-privilege database user without CREATE access.
+ try{$d->query('SELECT 1 FROM marketing_detail_snapshots LIMIT 1');$d->query('SELECT 1 FROM marketing_detail_health LIMIT 1');return;}catch(PDOException $e){if((string)$e->getCode()!=='42S02')throw $e;}
  $d->exec("CREATE TABLE IF NOT EXISTS marketing_detail_snapshots(account_id BIGINT UNSIGNED NOT NULL,dataset VARCHAR(32) NOT NULL,period_start DATE NOT NULL,period_end DATE NOT NULL,payload MEDIUMTEXT NOT NULL,fetched_at DATETIME NOT NULL,PRIMARY KEY(account_id,dataset,period_start,period_end),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $d->exec("CREATE TABLE IF NOT EXISTS marketing_detail_health(account_id BIGINT UNSIGNED NOT NULL,dataset VARCHAR(32) NOT NULL,state VARCHAR(20) NOT NULL,detail VARCHAR(180) NOT NULL,attempted_at DATETIME NOT NULL,PRIMARY KEY(account_id,dataset),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
