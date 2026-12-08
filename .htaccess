@@ -2,6 +2,11 @@
 # Add all three aliases to this same document root and enable SSL in hPanel first.
 RewriteEngine On
 
+# Private read-only Search Console MCP; fixed host and OAuth discovery paths.
+RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
+RewriteRule ^(\.well-known/oauth-(protected-resource(/seo-mcp\.php)?|authorization-server)|seo-mcp-(register|authorize|token))$ seo-mcp.php [L]
+RewriteRule ^seo-mcp\.php$ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 # Public crawler files are host-specific, without exposing private modules.
 RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator)\.crownstun\.com$ [NC]
 RewriteRule ^robots\.txt$ public-robots.php [L]
@@ -130,3 +135,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(marketing-seo-oauth\\.php|crownstun-google-oauth-(client|token)\\.json(?:\\..*)?)$">
  Require all denied
 </FilesMatch>
+
+<Files "seo-mcp-auth.php">
+ Require all denied
+</Files>
