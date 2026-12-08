@@ -89,6 +89,7 @@ function ms_meta_apply(PDO $d,array $account,array $meta,array $objects,array $i
 
 /** Store messaging actions separately so existing snapshot tables need no destructive migration. */
 function ms_meta_message_table(PDO $d):void{
+ try{$d->query('SELECT 1 FROM marketing_messaging_insights LIMIT 1');return;}catch(PDOException $e){if((string)$e->getCode()!=='42S02')throw $e;}
  $d->exec("CREATE TABLE IF NOT EXISTS marketing_messaging_insights (account_id BIGINT UNSIGNED NOT NULL,period_date DATE NOT NULL,messaging_conversations DECIMAL(18,4) NULL,messaging_cost DECIMAL(18,4) NULL,whatsapp_conversations DECIMAL(18,4) NULL,whatsapp_cost DECIMAL(18,4) NULL,fetched_at DATETIME NOT NULL,PRIMARY KEY(account_id,period_date),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function ms_meta_message_action(mixed $items,bool $whatsapp=false):?string{
@@ -187,6 +188,11 @@ function ms_meta_refresh_insights(PDO $d,int $client,int $accountId,?string $dat
   $zone=$meta['timezone_name']??null;
   if(!is_string($zone)||!in_array($zone,DateTimeZone::listIdentifiers(),true))throw new RuntimeException('Unverified timezone.');
   $now=new DateTimeImmutable('now',new DateTimeZone($zone));$range=['since'=>$now->modify('-7 days')->format('Y-m-d'),'until'=>$now->format('Y-m-d')];
+  if((string)($meta['account_id']??'')!==(string)$a['external_id'])throw new DomainException('Meta account identity mismatch.');
+  if($dataset==='discovery'){
+   $objects=[];foreach(['campaign'=>['campaigns','id,name,status,effective_status,objective,daily_budget,lifetime_budget,created_time'],'adset'=>['adsets','id,name,status,effective_status,campaign_id,daily_budget,lifetime_budget,start_time,end_time,created_time'],'ad'=>['ads','id,name,status,effective_status,campaign_id,adset_id,created_time']] as $type=>[$edge,$fields])$objects[$type]=ms_meta_pages($get,$base.'/'.$edge,['fields'=>$fields,'limit'=>100]);
+   ms_meta_apply($d,$a,$meta,$objects,[]);return 'Discovery: '.array_sum(array_map('count',$objects)).' provider objects saved.';
+  }
   if($dataset!==null){
    require_once __DIR__.'/marketing-detail-sync.php';
    if(!array_key_exists($dataset,ms_detail_catalog()))throw new DomainException('Invalid data category.');
