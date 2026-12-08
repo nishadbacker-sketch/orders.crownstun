@@ -196,7 +196,8 @@ function ms_meta_refresh_insights(PDO $d,int $client,int $accountId,?string $dat
   $insights=ms_meta_pages($get,$base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,spend,impressions,reach,clicks','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100]);
   ms_meta_apply($d,$a,$meta,[],$insights);
   $messages=ms_meta_sync_messages($d,$a,$get,$base,$range);
-  return ($messages?'Messaging metrics synchronized. ':'Messaging metrics unavailable; check database permissions and Meta reporting access. '). 'Meta account insights synchronized. '.count($insights).' daily rows returned. Missing dates remain unavailable; campaign discovery uses the scheduled worker.';
+  $traffic='unavailable';try{require_once __DIR__.'/marketing-detail-sync.php';$result=ms_detail_sync($d,$a,$get,$base,$now,false,'links');$traffic=$result['links']??'unavailable';}catch(Throwable $e){}
+  return ($messages?'Messaging metrics synchronized. ':'Messaging metrics unavailable; check database permissions and Meta reporting access. '). 'Meta account insights synchronized. '.count($insights).' daily rows returned. Link traffic: '.$traffic.'. Missing dates remain unavailable; detailed datasets use the scheduled worker or individual refresh.';
  }catch(Throwable $e){
   $detail=$e instanceof MsMetaRequestException&&preg_match('/^HTTP [0-9]{1,3}(?:; (?:cURL error|Meta code|Meta error_subcode) [0-9]{1,10})*$/D',$e->getMessage())?$e->getMessage():'Provider access or data validation failed';
   $d->prepare("UPDATE marketing_accounts SET sync_state='error' WHERE id=? AND client_id=? AND sync_requested=1")->execute([$a['id'],$client]);
