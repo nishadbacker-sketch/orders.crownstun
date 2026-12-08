@@ -42,8 +42,8 @@ RewriteRule ^skills-incubator\.html$ / [R=301,L]
 
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteCond %{THE_REQUEST} \s/+fusion-fresh-microgreens/?[?\s] [NC]
-RewriteRule ^fusion-fresh-microgreens/?$ /fusion-fresh-microgreens/index.html [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+fusion-fresh-microgreens(?:/index\.html|/)?[?\s] [NC]
+RewriteRule ^fusion-fresh-microgreens(?:/index\.html|/)?$ / [R=301,L]
 
 # Orders is the public service and event directory; management stays authenticated at workspace.php.
 # Only the bare Orders homepage is rewritten; payment returns, POSTs and legacy paths remain untouched.
@@ -54,7 +54,7 @@ RewriteRule ^$ orders-home.html [L]
 # Route the public home pages without changing payment return URLs or session cookie scope.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
-RewriteRule ^$ /fusion-fresh-microgreens/index.html [R=301,L]
+RewriteRule ^$ fusion-fresh-microgreens/index.html [L]
 
 RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
 RewriteRule ^$ marketing-landing.html [L]
