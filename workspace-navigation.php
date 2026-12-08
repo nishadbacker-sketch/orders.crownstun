@@ -18,12 +18,13 @@ function crown_marketing_tabs(string $active,int $client=0):void{
  $groups=[
  'Overview'=>['overview'=>'Dashboard'],
  'Operations'=>['campaigns'=>'Campaign plans','leads'=>'Leads & conversions','budget'=>'Budget & funding','content'=>'Content calendar','assets'=>'Creative library'],
- 'Intelligence'=>['discovery'=>'Campaign discovery','analytics'=>'Performance analytics','seo'=>'SEO & local marketing','competitors'=>'Competitor intelligence','actions'=>'Suggestions & improvements'],
+ 'Intelligence'=>['discovery'=>'Campaign discovery','analytics'=>'Performance analytics','search-console'=>'Search Console SEO','seo'=>'SEO & local marketing','competitors'=>'Competitor intelligence','actions'=>'Suggestions & improvements'],
  'Reporting & admin'=>['reports'=>'Reports & clients','billing'=>'Billing & profitability','integrations'=>'Platform integrations']
  ];
  $current='Overview';
  foreach($groups as $group=>$links){if(isset($links[$active])){$current=$group;break;}}
  $urlFor=static function(string $key)use($client):string{
+ if($key==='search-console')return '/marketing-seo.php';
  $params=$key==='reports'?($client?['client'=>$client]:[]):(['tab'=>$key]+($client?['client'=>$client]:[]));
  return ($key==='reports'?'/marketing.php':'/marketing-suite.php').($params?'?'.http_build_query($params):'');
  };
