@@ -17,7 +17,32 @@ function cseo_request(string $url,?string $body=null,?string $token=null):array{
  $headers=['Accept: application/json'];if($token!==null){$headers[]='Authorization: Bearer '.$token;$headers[]='Content-Type: application/json';}elseif($body!==null)$headers[]='Content-Type: application/x-www-form-urlencoded';
  $ch=curl_init($url);curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT=>5,CURLOPT_TIMEOUT=>10,CURLOPT_HTTPHEADER=>$headers,CURLOPT_FOLLOWLOCATION=>false,CURLOPT_SSL_VERIFYPEER=>true,CURLOPT_SSL_VERIFYHOST=>2,CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS]);if($body!==null){curl_setopt($ch,CURLOPT_POST,true);curl_setopt($ch,CURLOPT_POSTFIELDS,$body);}
  $raw=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE);curl_close($ch);
- if(!is_string($raw)||$code<200||$code>=300)throw new DomainException(match($code){400=>'Google rejected the request. Check the credential and date range.',401=>'Google authentication failed. Check or rotate the service account key.',403=>'Google denied access. Enable the API and grant the service account access to the property.',429=>'Google API quota reached. Retry later.',default=>'Google request failed (HTTP '.$code.').'});
+ if(!is_string($raw)||$code<200||$code>=300){
+  $stage=$token===null?'OAuth token exchange':(str_ends_with($url,'/sites')?'Search Console property listing':'Search Analytics query');
+  // Extract only documented machine-readable codes, not arbitrary Google messages or secrets.
+  $e=is_string($raw)?json_decode($raw,true):null;$reasons=[];
+  if(is_array($e)){
+   $error=$e['error']??null;
+   if(is_string($error))$reasons[]=$error;
+   elseif(is_array($error)){
+    if(is_string($error['status']??null))$reasons[]=$error['status'];
+    foreach(['errors','details'] as $group)foreach(($error[$group]??[]) as $v)if(is_array($v)&&is_string($v['reason']??null))$reasons[]=$v['reason'];
+   }
+  }
+  $allowed=['SERVICE_DISABLED','accessNotConfigured','PERMISSION_DENIED','forbidden','insufficientPermissions','ACCESS_TOKEN_SCOPE_INSUFFICIENT','IAM_PERMISSION_DENIED','consumerInvalid','CONSUMER_INVALID','accountDisabled','invalid_grant','invalid_client','unauthorized_client','access_denied','invalid_scope','UNAUTHENTICATED','authError','invalidCredentials','RESOURCE_EXHAUSTED','rateLimitExceeded','userRateLimitExceeded','quotaExceeded','dailyLimitExceeded','BILLING_DISABLED','ORG_RESTRICTION_VIOLATION','SECURITY_POLICY_VIOLATED','INVALID_ARGUMENT'];
+  $reasons=array_values(array_unique(array_intersect($reasons,$allowed)));
+  $hint=match(true){
+   in_array('SERVICE_DISABLED',$reasons,true)||in_array('accessNotConfigured',$reasons,true)=>'Enable Google Search Console API specifically in project crownstun-marketing.',
+   in_array('ACCESS_TOKEN_SCOPE_INSUFFICIENT',$reasons,true)||in_array('insufficientPermissions',$reasons,true)=>'Check the webmasters.readonly OAuth scope and Search Console permissions.',
+   $token===null&&$code===403=>'Check service-account status and Google Cloud organisation/security policy.',
+   $code===403=>'Check the Search Console API is enabled in project crownstun-marketing and the service account has property access.',
+   $code===400=>'Check the credential, server clock and request parameters.',
+   $code===401=>'Check or rotate the service account key.',
+   $code===429=>'Google API quota reached. Retry later.',
+   default=>'Check network connectivity and server configuration.'
+  };
+  throw new DomainException($stage.' — HTTP '.$code.($reasons?' ['.implode(', ',$reasons).']':'').'. '.$hint);
+ }
  try{$r=json_decode($raw,true,64,JSON_THROW_ON_ERROR);}catch(Throwable $e){throw new DomainException('Invalid Google response.');}
  if(!is_array($r))throw new DomainException('Invalid Google response.');return $r;
 }

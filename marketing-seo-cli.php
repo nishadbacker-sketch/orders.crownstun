@@ -6,6 +6,7 @@ define('CROWN_SEO_ADMIN',true);
 require __DIR__.'/marketing-seo-core.php';
 try {
  $token=cseo_token();
+ echo "Google OAuth authentication: successful\n";
  $sites=cseo_sites($token);
  if(!$sites){echo "Google authentication succeeded, but no approved Search Console properties were returned.\n";exit(2);}
  echo "Direct Google API: connected\n";
