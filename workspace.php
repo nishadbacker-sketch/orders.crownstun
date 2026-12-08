@@ -8,12 +8,14 @@ header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; 
 header('X-Content-Type-Options: nosniff');
 require_once __DIR__.'/workspace-navigation.php';
 $divisions=[
+ ['05','CV Mate','Career accounts, AI credits, verified payments and order reporting.','/cv-admin.php','CV Mate workspace',['Orders & revenue'=>'/cv-admin.php','Public website'=>'https://cv.crownstun.com/'],'#eaf0fa'],
  ['01','Website & CRM','Website enquiries, customers, commercial bookings, projects and delivery.','/admin.php#overview','Manage website orders',['Enquiries'=>'/admin.php#orders','Customers'=>'/admin.php#customers','Projects'=>'/admin.php#portfolio'],'#eaf0fa'],
  ['02','Digital Marketing','Client campaigns, advertising performance, budgets, reporting and optimisation.','/marketing-suite.php','Marketing workspace',['Campaigns'=>'/marketing-suite.php?tab=campaigns','Reports & clients'=>'/marketing.php','Analytics'=>'/marketing-suite.php?tab=analytics'],'#eaf3ef'],
  ['03','Training & Workshops','Course catalogue, participant records, verified payments and reconciliation.','/fusion-fresh-microgreens/admin.php?tab=courses','Training workspace',['Courses'=>'/fusion-fresh-microgreens/admin.php?tab=courses','NutriGrow participants'=>'/fusion-fresh-microgreens/admin.php?tab=participants','NutriGrow payments'=>'/fusion-fresh-microgreens/admin.php?tab=payments','Profitability'=>'/fusion-fresh-microgreens/admin.php?tab=profitability'],'#faf0df'],
  ['04','Skills Incubator','Activity-based learning and vocational programme website. Dedicated learner administration is not yet available.','https://skillsincubator.crownstun.com/','View public programme site',['Website & enquiries'=>'https://skillsincubator.crownstun.com/#enquiry'],'#f3edf8']
 ];
 $sites=[
+ ['Career services','CV Mate','https://cv.crownstun.com/','Resume builder'],
  ['Corporate','Crownstun Strategy Group','https://www.crownstun.com/','Corporate website'],
  ['Digital services','Website solutions','https://website.crownstun.com/','Website enquiries'],
  ['Digital services','Marketing services','https://marketing.crownstun.com/','Marketing enquiries'],
