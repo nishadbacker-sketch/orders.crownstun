@@ -86,7 +86,7 @@
                 </span>
                 <span class="font-medium">
                     Expected Date: <strong class="text-white">Sunday, December 20, 2026</strong>
-                    <span class="hidden sm:inline text-forest-200"> • 10:00 AM – 12:30 PM</span>
+                    <span class="hidden sm:inline text-forest-200"> • 10:00 AM – 3:30 PM</span>
                 </span>
             </div>
             <div class="flex items-center gap-4 text-forest-200">
@@ -186,7 +186,7 @@
                             </div>
                             <div>
                                 <div class="text-[11px] uppercase tracking-wider text-forest-200">Single Batch</div>
-                                <div class="font-bold text-sm sm:text-base">10:00 AM</div>
+                                <div class="font-bold text-sm sm:text-base">10:00 AM – 3:30 PM</div>
                             </div>
                         </div>
                     </div>
@@ -975,7 +975,7 @@
                             </div>
                             <div>
                                 <div class="font-bold text-white">Session Timings</div>
-                                <div class="text-forest-200">10:00 AM – 12:30 PM</div>
+                                <div class="text-forest-200">10:00 AM – 3:30 PM</div>
                             </div>
                         </div>
 
@@ -1054,21 +1054,21 @@
                             </div>
                         </div>
 
-                        <!-- Single Morning Batch -->
+                        <!-- Single Full-Day Batch -->
                         <div>
                             <label class="block text-xs sm:text-sm font-semibold text-gray-700 mb-2">
                                 Workshop Batch (Sunday, Dec 20, 2026) <span class="text-rose-500">*</span>
                             </label>
                             <div class="grid grid-cols-1 gap-3">
                                 <label class="relative flex items-center p-3.5 rounded-2xl border-2 border-forest-700 bg-forest-50/70 cursor-pointer batch-option">
-                                    <input type="radio" name="batch" value="Morning Batch (10:00 AM - 12:30 PM)" checked class="sr-only" onchange="highlightBatch(this)">
+                                    <input type="radio" name="batch" value="Full-Day Batch (10:00 AM - 3:30 PM)" checked class="sr-only" onchange="highlightBatch(this)">
                                     <div class="flex items-center gap-3">
                                         <div class="w-9 h-9 rounded-xl bg-forest-900 text-white flex items-center justify-center shrink-0">
                                             <i class="fa-solid fa-sun"></i>
                                         </div>
                                         <div>
-                                            <div class="font-bold text-sm text-forest-950">Morning Batch</div>
-                                            <div class="text-xs text-gray-600">10:00 AM – 12:30 PM</div>
+                                            <div class="font-bold text-sm text-forest-950">Full-Day Batch</div>
+                                            <div class="text-xs text-gray-600">10:00 AM – 3:30 PM</div>
                                         </div>
                                     </div>
                                 </label>
@@ -1145,7 +1145,7 @@
                     <ul class="space-y-2 text-sm text-forest-300">
                         <li><i class="fa-regular fa-calendar text-emerald-400 mr-2"></i> Expected Date: December 20, 2026</li>
                         <li><i class="fa-solid fa-location-dot text-emerald-400 mr-2"></i> Location: Thrissur, Kerala</li>
-                        <li><i class="fa-solid fa-clock text-emerald-400 mr-2"></i> Morning: 10:00 AM – 12:30 PM</li>
+                        <li><i class="fa-solid fa-clock text-emerald-400 mr-2"></i> Workshop: 10:00 AM – 3:30 PM</li>
 
                     </ul>
                 </div>
@@ -1458,7 +1458,7 @@
             const locality = document.getElementById('locality').value.trim();
             const seatCount = parseInt(document.getElementById('seatCount').value, 10) || 1;
             const batchInput = document.querySelector('input[name="batch"]:checked');
-            const batch = batchInput ? batchInput.value : 'Morning Batch (10:00 AM - 12:30 PM)';
+            const batch = batchInput ? batchInput.value : 'Full-Day Batch (10:00 AM - 3:30 PM)';
             const experience = document.getElementById('experience').value;
             const starterKit = document.getElementById('starterKit').checked ? 'Yes (Take-Home Starter Kit)' : 'Workshop Only';
 
