@@ -58,6 +58,16 @@ function sm_register():never{
  });
  if(!$r)sm_error('temporarily_unavailable',429);sm_json($r,201);
 }
+function sm_consent_failure(string $reason):never{
+ sm_json(['error'=>'invalid_request','error_description'=>$reason.' Restart the connection from ChatGPT while signed in to Crownstun.'],400);
+}
+function sm_consent_return(string $redirect,array $params):never{
+ if(!sm_redirect_ok($redirect))sm_error('invalid_request');
+ $url=$redirect.'?'.http_build_query($params,'','&',PHP_QUERY_RFC3986);
+ session_write_close();header('Content-Type: text/html; charset=utf-8');
+ header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+ echo '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Return to ChatGPT</title></head><body style="font:16px system-ui;max-width:540px;margin:48px auto;padding:20px"><h1>Return to ChatGPT</h1><p>'.(isset($params['code'])?'Read-only access approved. Complete the connection now.':'Access declined.').'</p><a style="display:inline-block;padding:14px 20px;background:#0e2247;color:white;border-radius:8px;text-decoration:none" href="'.h($url).'">Continue to ChatGPT</a></body></html>';exit;
+}
 function sm_authorize():never{
  require_once __DIR__.'/bootstrap.php';start_session();header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
  if(empty($_SESSION['admin'])||time()-(int)($_SESSION['admin_at']??0)>3600){
@@ -68,18 +78,31 @@ function sm_authorize():never{
   $id=sm_str($_GET,'client_id',64);$redirect=sm_str($_GET,'redirect_uri');$state=sm_str($_GET,'state');$challenge=sm_str($_GET,'code_challenge',128);
   $client=sm_store(fn(array &$d)=>$d['clients'][$id]??null);
   if(!$client||$client['redirect']!==$redirect||!sm_redirect_ok($redirect)||$state===''||sm_str($_GET,'response_type')!=='code'||sm_str($_GET,'code_challenge_method')!=='S256'||!preg_match('/^[A-Za-z0-9_-]{43}$/D',$challenge)||sm_str($_GET,'resource')!==SM_RESOURCE||!in_array(sm_str($_GET,'scope'),['',SM_SCOPE],true))sm_error('invalid_request');
-  $_SESSION['sm_consent']=['client_id'=>$id,'redirect'=>$redirect,'state'=>$state,'challenge'=>$challenge,'expires'=>time()+600,'nonce'=>sm_random()];
-  header('Content-Type: text/html; charset=utf-8');echo '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crownstun connector consent</title></head><body style="font:16px system-ui;max-width:540px;margin:48px auto;padding:20px"><h1>Connect ChatGPT</h1><p>Allow this ChatGPT connector to read approved Crownstun Search Console properties, search performance, sitemap status and URL inspection results. No changes to Google data are permitted.</p><p>Only approve a connection you initiated. Disconnect by revoking the private connector registry.</p><form method="post" action="/seo-mcp-authorize"><input type="hidden" name="csrf" value="'.h(csrf()).'"><input type="hidden" name="nonce" value="'.h($_SESSION['sm_consent']['nonce']).'"><button name="decision" value="allow">Allow read-only access</button> <button name="decision" value="deny">Deny</button></form></body></html>';exit;
+  $nonce=sm_random();
+  $flows=is_array($_SESSION['sm_consents']??null)?$_SESSION['sm_consents']:[];
+  foreach($flows as $key=>$flow)if(($flow['expires']??0)<time())unset($flows[$key]);
+  $flows=array_slice($flows,-7,null,true);
+  $flows[$nonce]=['client_id'=>$id,'redirect'=>$redirect,'state'=>$state,'challenge'=>$challenge,'expires'=>time()+900,'nonce'=>$nonce];
+  $_SESSION['sm_consents']=$flows;
+  $csrfToken=csrf();session_write_close();
+  header('Content-Type: text/html; charset=utf-8');echo '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crownstun connector consent</title></head><body style="font:16px system-ui;max-width:540px;margin:48px auto;padding:20px"><h1>Connect ChatGPT</h1><p>Allow this ChatGPT connector to read approved Crownstun Search Console properties, search performance, sitemap status and URL inspection results. No changes to Google data are permitted.</p><p>Only approve a connection you initiated. Disconnect by revoking the private connector registry.</p><form method="post" action="/seo-mcp-authorize"><input type="hidden" name="csrf" value="'.h($csrfToken).'"><input type="hidden" name="nonce" value="'.h($nonce).'"><button name="decision" value="allow">Allow read-only access</button> <button name="decision" value="deny">Deny</button></form></body></html>';exit;
  }
  if($method!=='POST')sm_error('method_not_allowed',405);
- $v=$_SESSION['sm_consent']??null;
- if(!is_array($v)||($v['expires']??0)<time()||!verify_csrf(sm_str($_POST,'csrf'))||!hash_equals($v['nonce'],sm_str($_POST,'nonce')))sm_error('invalid_request');
- unset($_SESSION['sm_consent']);
- if(sm_str($_POST,'decision')!=='allow'){header('Location: '.$v['redirect'].'?'.http_build_query(['error'=>'access_denied','state'=>$v['state']]),true,303);exit;}
+ $nonce=sm_str($_POST,'nonce',64);
+ if(!preg_match('/^[a-f0-9]{64}$/D',$nonce))sm_consent_failure('Consent form nonce missing or invalid.');
+ $v=$_SESSION['sm_consents'][$nonce]??null;
+ if(!is_array($v))sm_consent_failure('Consent session not found or already used.');
+ if(($v['expires']??0)<time())sm_consent_failure('Consent session expired.');
+ if(!verify_csrf(sm_str($_POST,'csrf')))sm_consent_failure('Session security check failed.');
+ if(!hash_equals($v['nonce'],$nonce))sm_consent_failure('Consent nonce does not match.');
+ $decision=sm_str($_POST,'decision');
+ if(!in_array($decision,['allow','deny'],true))sm_consent_failure('Consent decision missing.');
+ unset($_SESSION['sm_consents'][$nonce]);
+ if($decision==='deny')sm_consent_return($v['redirect'],['error'=>'access_denied','state'=>$v['state']]);
  // Refuse grants until Google itself has returned at least one approved property.
  $binding=sm_google_binding();if(!cseo_sites(cseo_oauth_refresh()))throw new DomainException('No approved Google properties. Connect Google first.');
- $code=sm_random();$ok=sm_store(function(array &$d)use($v,$code,$binding){if(($d['clients'][$v['client_id']]['redirect']??null)!==$v['redirect'])return false;$d['codes'][sm_hash($code)]=['client_id'=>$v['client_id'],'redirect'=>$v['redirect'],'challenge'=>$v['challenge'],'binding'=>$binding,'expires'=>time()+120];return true;});
- if(!$ok)sm_error('invalid_client');header('Location: '.$v['redirect'].'?'.http_build_query(['code'=>$code,'state'=>$v['state']]),true,303);exit;
+ $code=sm_random();$ok=sm_store(function(array &$d)use($v,$code,$binding){if(($d['clients'][$v['client_id']]['redirect']??null)!==$v['redirect'])return false;$d['codes'][sm_hash($code)]=['client_id'=>$v['client_id'],'redirect'=>$v['redirect'],'challenge'=>$v['challenge'],'binding'=>$binding,'expires'=>time()+300];return true;});
+ if(!$ok)sm_error('invalid_client');sm_consent_return($v['redirect'],['code'=>$code,'state'=>$v['state']]);
 }
 function sm_token():never{
  sm_method('POST');$id=sm_str($_POST,'client_id',64);$grant=sm_str($_POST,'grant_type');$resource=sm_str($_POST,'resource');if($resource!==SM_RESOURCE)sm_error('invalid_target');
