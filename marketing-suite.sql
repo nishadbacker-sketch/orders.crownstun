@@ -100,3 +100,13 @@ CREATE TABLE IF NOT EXISTS marketing_messaging_insights (
  PRIMARY KEY(account_id,period_date),
  FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Separate admin-imported observations, never a substitute for a live credential grant.
+CREATE TABLE IF NOT EXISTS marketing_connector_imports (
+ account_id BIGINT UNSIGNED NOT NULL,
+ report_day DATE NOT NULL,
+ payload MEDIUMTEXT NOT NULL,
+ imported_at DATETIME NOT NULL,
+ PRIMARY KEY(account_id,report_day),
+ FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
