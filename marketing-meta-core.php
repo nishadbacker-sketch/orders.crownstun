@@ -86,6 +86,59 @@ function ms_meta_apply(PDO $d,array $account,array $meta,array $objects,array $i
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
 }
 
+
+/** Store messaging actions separately so existing snapshot tables need no destructive migration. */
+function ms_meta_message_table(PDO $d):void{
+ $d->exec("CREATE TABLE IF NOT EXISTS marketing_messaging_insights (account_id BIGINT UNSIGNED NOT NULL,period_date DATE NOT NULL,messaging_conversations DECIMAL(18,4) NULL,messaging_cost DECIMAL(18,4) NULL,whatsapp_conversations DECIMAL(18,4) NULL,whatsapp_cost DECIMAL(18,4) NULL,fetched_at DATETIME NOT NULL,PRIMARY KEY(account_id,period_date),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function ms_meta_message_action(mixed $items,bool $whatsapp=false):?string{
+ if(!is_array($items))return null;
+ $matches=[];
+ foreach($items as $item){
+  if(!is_array($item)||($item['action_type']??'')!=='onsite_conversion.messaging_conversation_started_7d')continue;
+  if($whatsapp){
+   $destination=strtolower(trim((string)($item['conversion_destination']??$item['action_destination']??'')));
+   if(!in_array($destination,['whatsapp','whatsapp_business'],true))continue;
+  }
+  try{$n=ms_meta_num($item['value']??null,true);}catch(Throwable $e){return null;}
+  if($n!==null)$matches[]=$n;
+ }
+ // Never add possibly overlapping attribution variants or infer zero from an omitted action.
+ return count($matches)===1?$matches[0]:null;
+}
+function ms_meta_save_messages(PDO $d,array $a,array $baseRows,array $destinationRows):void{
+ ms_meta_message_table($d);
+ $dest=[];foreach($destinationRows as $row){$day=$row['date_start']??'';if(is_string($day)&&($row['date_stop']??null)===$day)$dest[$day]=$row;}
+ $d->beginTransaction();
+ try{
+  $q=$d->prepare("SELECT a.id FROM marketing_accounts a JOIN marketing_clients c ON c.id=a.client_id WHERE a.id=? AND a.client_id=? AND a.provider='meta' AND a.external_id=? AND a.sync_requested=1 AND c.archived=0 FOR UPDATE");
+  $q->execute([$a['id'],$a['client_id'],$a['external_id']]);if(!$q->fetchColumn())throw new RuntimeException('Account mapping changed.');
+  $put=$d->prepare("INSERT INTO marketing_messaging_insights(account_id,period_date,messaging_conversations,messaging_cost,whatsapp_conversations,whatsapp_cost,fetched_at) VALUES(?,?,?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE messaging_conversations=VALUES(messaging_conversations),messaging_cost=VALUES(messaging_cost),whatsapp_conversations=VALUES(whatsapp_conversations),whatsapp_cost=VALUES(whatsapp_cost),fetched_at=UTC_TIMESTAMP()");
+  foreach($baseRows as $row){
+   $day=ms_date($row['date_start']??'');if(!$day||($row['date_stop']??null)!==$day)continue;
+   $count=ms_meta_message_action($row['actions']??null);$cost=ms_meta_message_action($row['cost_per_action_type']??null);
+   if($count!==null&&(float)$count>0&&$cost===null&&isset($row['spend'])&&is_numeric($row['spend']))$cost=number_format((float)$row['spend']/(float)$count,4,'.','');
+   $wa=ms_meta_message_action($dest[$day]['actions']??null,true);$waCost=ms_meta_message_action($dest[$day]['cost_per_action_type']??null,true);
+   $put->execute([$a['id'],$day,$count,$count!==null&&(float)$count>0?$cost:null,$wa,$wa!==null&&(float)$wa>0?$waCost:null]);
+  }
+  $d->commit();
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+}
+function ms_meta_sync_messages(PDO $d,array $a,callable $get,string $base,array $range):bool{
+ try{
+  $params=['level'=>'account','fields'=>'date_start,date_stop,spend,actions,cost_per_action_type','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100,'action_breakdowns'=>'action_type'];
+  $rows=ms_meta_pages($get,$base.'/insights',$params);
+  $destination=[];
+  // WhatsApp-only totals must be explicitly identified by the provider; generic conversations are separate.
+  foreach(['conversion_destination','action_destination'] as $field){
+   try{$p=$params;$p['action_breakdowns']='action_type,'.$field;$candidate=ms_meta_pages($get,$base.'/insights',$p);
+    foreach($candidate as $row)if(ms_meta_message_action($row['actions']??null,true)!==null){$destination=$candidate;break 2;}
+   }catch(Throwable $e){}
+  }
+  ms_meta_save_messages($d,$a,$rows,$destination);return true;
+ }catch(Throwable $e){return false;}
+}
+
 /** On-demand account insights only. No campaign writes, no credential disclosure. */
 function ms_meta_refresh_insights(PDO $d,int $client,int $accountId):string{
  $q=$d->prepare("SELECT a.* FROM marketing_accounts a JOIN marketing_clients c ON c.id=a.client_id WHERE a.id=? AND a.client_id=? AND a.provider='meta' AND a.sync_requested=1 AND c.archived=0");
@@ -105,7 +158,8 @@ function ms_meta_refresh_insights(PDO $d,int $client,int $accountId):string{
   $now=new DateTimeImmutable('now',new DateTimeZone($zone));$range=['since'=>$now->modify('-7 days')->format('Y-m-d'),'until'=>$now->format('Y-m-d')];
   $insights=ms_meta_pages($get,$base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,spend,impressions,reach,clicks','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100]);
   ms_meta_apply($d,$a,$meta,[],$insights);
-  return 'Meta account insights synchronized. '.count($insights).' daily rows returned. Missing dates remain unavailable; campaign discovery uses the scheduled worker.';
+  $messages=ms_meta_sync_messages($d,$a,$get,$base,$range);
+  return ($messages?'Messaging metrics synchronized. ':'Messaging metrics unavailable; check database permissions and Meta reporting access. '). 'Meta account insights synchronized. '.count($insights).' daily rows returned. Missing dates remain unavailable; campaign discovery uses the scheduled worker.';
  }catch(Throwable $e){
   $detail=$e instanceof MsMetaRequestException&&preg_match('/^HTTP [0-9]{1,3}(?:; (?:cURL error|Meta code|Meta error_subcode) [0-9]{1,10})*$/D',$e->getMessage())?$e->getMessage():'Provider access or data validation failed';
   $d->prepare("UPDATE marketing_accounts SET sync_state='error' WHERE id=? AND client_id=? AND sync_requested=1")->execute([$a['id'],$client]);
