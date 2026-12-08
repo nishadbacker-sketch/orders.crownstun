@@ -6,6 +6,11 @@ define('CROWN_SEO_ADMIN',true);
 require __DIR__.'/marketing-seo-core.php';
 try {
  echo "Authentication method: ".cseo_oauth_mode()."\n";
+ if(is_file(CSEO_OAUTH_CLIENT)){
+  cseo_oauth_client();echo "OAuth client configuration: valid\n";
+  if(!is_file(CSEO_OAUTH_TOKEN)){echo "Offline token: not authorised. Complete the Google consent flow in the browser.\n";exit(2);}
+ }
+ if(($argv[1]??null)==='--check-config'){echo "Credential configuration check complete (no secrets displayed).\n";exit;}
  $token=cseo_token();
  echo "Google OAuth authentication: successful\n";
  $sites=cseo_sites($token);

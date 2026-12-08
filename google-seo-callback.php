@@ -13,7 +13,12 @@ try{
   $c=cseo_oauth_client();$state=bin2hex(random_bytes(32));$verifier=cseo_b64(random_bytes(48));
   $_SESSION['cseo_oauth_flow']=['state'=>$state,'verifier'=>$verifier,'created'=>time(),'client_id'=>$c['client_id']];
   $q=['client_id'=>$c['client_id'],'redirect_uri'=>CSEO_REDIRECT,'response_type'=>'code','scope'=>CSEO_SCOPE,'access_type'=>'offline','prompt'=>'consent select_account','state'=>$state,'code_challenge'=>cseo_b64(hash('sha256',$verifier,true)),'code_challenge_method'=>'S256'];
-  header('Location: https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($q,'','&',PHP_QUERY_RFC3986),true,303);exit;
+  // Use a normal top-level link rather than a cross-origin form redirect,
+  // which browsers can block under the originating page's form-action CSP.
+  $url='https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query($q,'','&',PHP_QUERY_RFC3986);
+  session_write_close();header('Content-Type: text/html; charset=utf-8');
+  header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connect Google Search Console</title></head><body style="font:16px system-ui;max-width:560px;margin:64px auto;padding:20px;color:#0e2247"><h1>Connect Google Search Console</h1><p>Continue to Google and select the account that manages your websites. This grants read-only access.</p><p><a style="display:inline-block;background:#0e2247;color:white;padding:14px 20px;border-radius:8px;text-decoration:none" href="'.h($url).'">Continue to Google</a></p><p><a href="/marketing-seo.php">Cancel and return</a></p></body></html>';exit;
  }
  if($method!=='GET'){http_response_code(405);exit;}
  $flow=$_SESSION['cseo_oauth_flow']??null;$state=$_GET['state']??null;
