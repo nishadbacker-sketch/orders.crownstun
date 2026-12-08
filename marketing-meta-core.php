@@ -106,7 +106,30 @@ function ms_meta_message_action(mixed $items,bool $whatsapp=false):?string{
  // Never add possibly overlapping attribution variants or infer zero from an omitted action.
  return count($matches)===1?$matches[0]:null;
 }
-function ms_meta_save_messages(PDO $d,array $a,array $baseRows,array $destinationRows):void{
+/** Fallback: provider-observed conversations for ad sets configured exclusively for WhatsApp.
+ * Never use the campaign name as evidence of destination. Costs use the same selected ad-set spend.
+ * Current destination is configuration evidence, not a historical destination-change audit.
+ */
+function ms_meta_whatsapp_adsets(callable $get,string $base,array $range):array{
+ $sets=ms_meta_pages($get,$base.'/adsets',['fields'=>'id,destination_type,optimization_goal','limit'=>100]);
+ $eligible=[];foreach($sets as $s){$id=(string)($s['id']??'');if(preg_match('/^[0-9]{5,32}$/D',$id)&&strtoupper((string)($s['destination_type']??''))==='WHATSAPP'&&strtoupper((string)($s['optimization_goal']??''))==='CONVERSATIONS')$eligible[$id]=true;}
+ if(!$eligible)return [];
+ $rows=ms_meta_pages($get,$base.'/insights',['level'=>'adset','fields'=>'adset_id,date_start,date_stop,spend,actions','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100,'action_breakdowns'=>'action_type']);
+ $by=[];$seen=[];
+ foreach($rows as $r){
+  $id=(string)($r['adset_id']??'');$day=ms_date($r['date_start']??'');
+  if(!$day||($r['date_stop']??null)!==$day||!isset($eligible[$id]))continue;
+  if(!isset($by[$day]))$by[$day]=['count'=>0.0,'spend'=>0.0,'complete'=>true,'positive'=>false];
+  if(isset($seen[$day][$id])){$by[$day]['complete']=false;continue;}$seen[$day][$id]=true;
+  $n=ms_meta_message_action($r['actions']??null);$spend=ms_meta_num($r['spend']??null,true);
+  // Do not turn a missing action into zero, including on a paid row.
+  if($n===null||$spend===null){$by[$day]['complete']=false;continue;}
+  $by[$day]['count']+=(float)$n;$by[$day]['spend']+=(float)$spend;$by[$day]['positive']=true;
+ }
+ $out=[];foreach($by as $day=>$v)if($v['complete']&&$v['positive'])$out[$day]=['count'=>number_format($v['count'],4,'.',''),'cost'=>$v['count']>0?number_format($v['spend']/$v['count'],4,'.',''):null];
+ return $out;
+}
+function ms_meta_save_messages(PDO $d,array $a,array $baseRows,array $destinationRows,array $fallback=[]):void{
  ms_meta_message_table($d);
  $dest=[];foreach($destinationRows as $row){$day=$row['date_start']??'';if(is_string($day)&&($row['date_stop']??null)===$day)$dest[$day]=$row;}
  $d->beginTransaction();
@@ -119,6 +142,7 @@ function ms_meta_save_messages(PDO $d,array $a,array $baseRows,array $destinatio
    $count=ms_meta_message_action($row['actions']??null);$cost=ms_meta_message_action($row['cost_per_action_type']??null);
    if($count!==null&&(float)$count>0&&$cost===null&&isset($row['spend'])&&is_numeric($row['spend']))$cost=number_format((float)$row['spend']/(float)$count,4,'.','');
    $wa=ms_meta_message_action($dest[$day]['actions']??null,true);$waCost=ms_meta_message_action($dest[$day]['cost_per_action_type']??null,true);
+   if($wa===null&&isset($fallback[$day])){$wa=$fallback[$day]['count'];$waCost=$fallback[$day]['cost'];}
    $put->execute([$a['id'],$day,$count,$count!==null&&(float)$count>0?$cost:null,$wa,$wa!==null&&(float)$wa>0?$waCost:null]);
   }
   $d->commit();
@@ -135,7 +159,8 @@ function ms_meta_sync_messages(PDO $d,array $a,callable $get,string $base,array 
     foreach($candidate as $row)if(ms_meta_message_action($row['actions']??null,true)!==null){$destination=$candidate;break 2;}
    }catch(Throwable $e){}
   }
-  ms_meta_save_messages($d,$a,$rows,$destination);return true;
+  $fallback=[];try{$fallback=ms_meta_whatsapp_adsets($get,$base,$range);}catch(Throwable $e){}
+  ms_meta_save_messages($d,$a,$rows,$destination,$fallback);return true;
  }catch(Throwable $e){return false;}
 }
 
