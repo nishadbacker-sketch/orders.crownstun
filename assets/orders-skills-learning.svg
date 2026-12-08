@@ -1,0 +1,40 @@
+<svg viewBox="0 0 620 465" role="img" aria-labelledby="brain-title brain-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="brain-title">The wonderful learning brain</title><desc id="brain-desc">An imaginative colourful brain surrounded by symbols of memory, language, creativity, movement and problem solving. The colours are decorative, not a medical map.</desc>
+<defs>
+<radialGradient id="halo"><stop stop-color="#fff9d9"/><stop offset="1" stop-color="#fff9d9" stop-opacity="0"/></radialGradient>
+<linearGradient id="brain-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ae3e8"/><stop offset=".5" stop-color="#37b6c9"/><stop offset="1" stop-color="#3985c3"/></linearGradient>
+<linearGradient id="brain-pink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd0db"/><stop offset=".55" stop-color="#ee91b5"/><stop offset="1" stop-color="#d96ba4"/></linearGradient>
+<linearGradient id="brain-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0ac"/><stop offset=".6" stop-color="#ffca63"/><stop offset="1" stop-color="#eb9b36"/></linearGradient>
+<linearGradient id="brain-green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8eec4"/><stop offset=".6" stop-color="#89cfa5"/><stop offset="1" stop-color="#55a9a2"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffefa"/><stop offset="1" stop-color="#e6eaf4"/></linearGradient>
+<filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="175%"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#233e6a" flood-opacity=".13"/></filter>
+<filter id="small-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#3b4c68" flood-opacity=".12"/></filter>
+</defs>
+<circle cx="310" cy="217" r="215" fill="url(#halo)"/>
+<ellipse cx="310" cy="214" rx="245" ry="166" fill="none" stroke="#b8cde5" stroke-width="1.5" stroke-dasharray="4 10" transform="rotate(-11 310 214)"/>
+<ellipse cx="310" cy="214" rx="245" ry="166" fill="none" stroke="#e4c889" stroke-width="1.5" stroke-dasharray="4 12" transform="rotate(24 310 214)"/>
+<g fill="#e9b84b"><path d="M310 28l5 11 11 5-11 5-5 11-5-11-11-5 11-5z"/><path d="M485 69l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><path d="M123 277l4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/><circle cx="425" cy="31" r="4"/><circle cx="178" cy="54" r="4"/></g>
+<g fill="#8dc9b0"><circle cx="74" cy="209" r="6"/><circle cx="550" cy="207" r="6"/><circle cx="490" cy="326" r="5"/><circle cx="142" cy="333" r="5"/></g>
+<g filter="url(#soft-shadow)" stroke-width="3" stroke-linejoin="round">
+<path d="M309 112C299 77 262 65 237 82C213 69 187 82 181 105C156 101 138 123 142 145C119 154 112 182 125 202C114 222 123 252 148 258C145 286 171 307 198 300C215 321 242 319 260 303C283 309 309 288 310 258Z" fill="url(#brain-blue)" stroke="#4b9fbd"/>
+<path d="M310 112C321 77 356 65 382 82C405 69 432 82 439 105C464 101 482 123 478 145C501 154 508 182 495 202C506 222 497 252 472 258C475 286 449 307 422 300C405 321 378 319 360 303C337 309 311 288 310 258Z" fill="url(#brain-pink)" stroke="#cb7b9f"/>
+<path d="M125 202C132 184 151 175 170 184C187 178 203 189 205 206C223 215 228 233 217 249C233 264 225 286 207 294C192 313 162 303 153 282C138 278 145 267 148 258C123 252 114 222 125 202Z" fill="url(#brain-green)" stroke="#60af9d"/>
+<path d="M495 202C488 184 469 175 450 184C433 178 417 189 415 206C397 215 392 233 403 249C387 264 395 286 413 294C428 313 458 303 467 282C482 278 475 267 472 258C497 252 506 222 495 202Z" fill="url(#brain-gold)" stroke="#d9a044"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+<path d="M237 83C235 110 255 125 277 118M181 105C196 126 191 146 176 153M144 145C158 137 178 148 183 166M220 99C207 122 215 145 240 151C261 155 269 178 253 195M285 136C264 139 257 157 264 168M207 166C222 166 231 179 226 191M239 213C255 205 274 212 275 230C277 246 263 260 249 253M287 195C292 208 292 223 283 232M260 303C247 286 249 275 267 270" stroke="#257b9e" opacity=".55"/>
+<path d="M382 83C384 110 364 125 342 118M439 105C424 126 429 146 444 153M476 145C462 137 442 148 437 166M400 99C413 122 405 145 380 151C359 155 351 178 367 195M335 136C356 139 363 157 356 168M413 166C398 166 389 179 394 191M381 213C365 205 346 212 345 230C343 246 357 260 371 253M333 195C328 208 328 223 337 232M360 303C373 286 371 275 353 270" stroke="#bc5989" opacity=".52"/>
+<path d="M138 214C156 198 172 205 177 218C180 230 169 239 156 234M180 184C190 199 188 211 180 216M204 222C188 235 193 251 203 259M157 252C178 250 188 264 182 281" stroke="#40958e" opacity=".62"/>
+<path d="M482 214C464 198 448 205 443 218C440 230 451 239 464 234M440 184C430 199 432 211 440 216M416 222C432 235 427 251 417 259M463 252C442 250 432 264 438 281" stroke="#c88a32" opacity=".62"/>
+<path d="M310 110V257C310 275 302 285 288 291M310 257C310 275 318 285 332 291" stroke="#fff6ec" stroke-width="4" opacity=".8"/>
+</g>
+<g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M153 158Q159 137 175 136M201 100Q214 88 230 93M270 91Q290 95 295 114M350 91Q330 95 325 114M419 100Q406 88 390 93M467 158Q461 137 445 136M143 233Q149 247 160 249M477 233Q471 247 460 249"/></g>
+<g filter="url(#small-shadow)"><path d="M310 357C285 335 248 326 208 331L173 374C220 366 273 375 310 399C347 375 400 366 447 374L412 331C372 326 335 335 310 357Z" fill="url(#paper)" stroke="#b7cbe0" stroke-width="2"/><path d="M173 374C220 368 274 379 310 402C346 379 400 368 447 374L449 385C403 380 353 392 310 413C267 392 217 380 171 385Z" fill="#31578f"/><path d="M310 357V398" stroke="#b1c0d1" stroke-width="2"/><g stroke="#b7c6d9" stroke-width="2" stroke-linecap="round" fill="none"><path d="M212 344Q259 343 293 365M205 354Q255 352 292 375M408 344Q361 343 327 365M415 354Q365 352 328 375"/></g></g>
+<g filter="url(#small-shadow)" font-family="system-ui,sans-serif" font-size="12" font-weight="750" text-anchor="middle" fill="#18365c">
+<g transform="translate(23 77)"><rect width="110" height="65" rx="18" fill="#fff" stroke="#d7e4f3"/><path d="M47 15h16v18H47zM51 19h8M51 24h8M51 29h5" fill="none" stroke="#3689c5" stroke-width="2" stroke-linecap="round"/><text x="55" y="51">Memory</text></g>
+<g transform="translate(487 77)"><rect width="110" height="65" rx="18" fill="#fff" stroke="#edcfe0"/><path d="M42 17h26v15H54l-7 6v-6h-5z" fill="#f3b8cf" stroke="#bf5c8e" stroke-width="1.5" stroke-linejoin="round"/><path d="M48 23h14M48 27h9" stroke="#ac4c80" stroke-width="2" stroke-linecap="round"/><text x="55" y="51">Language</text></g>
+<g transform="translate(15 247)"><rect width="118" height="65" rx="18" fill="#fff" stroke="#cbe4da"/><circle cx="59" cy="23" r="13" fill="#e1f2e9" stroke="#5da999" stroke-width="2"/><circle cx="59" cy="23" r="7" fill="none" stroke="#5da999" stroke-width="2"/><circle cx="59" cy="23" r="2.5" fill="#408b81"/><text x="59" y="51">Attention</text></g>
+<g transform="translate(487 247)"><rect width="118" height="65" rx="18" fill="#fff" stroke="#f0dfb9"/><path d="M49 29c-8-10 1-17 9-17s17 7 9 17l-4 6H53zM54 39h8" fill="#ffdfa0" stroke="#b8872c" stroke-width="2" stroke-linecap="round"/><text x="59" y="53">Creativity</text></g>
+</g>
+<g fill="#d49b27"><path d="M301 319l9-10 9 10-9 12z"/><circle cx="310" cy="341" r="3"/></g>
+</svg>
