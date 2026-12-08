@@ -7,7 +7,7 @@ function ms_detail_tables(PDO $d):void{
  $d->exec("CREATE TABLE IF NOT EXISTS marketing_detail_health(account_id BIGINT UNSIGNED NOT NULL,dataset VARCHAR(32) NOT NULL,state VARCHAR(20) NOT NULL,detail VARCHAR(180) NOT NULL,attempted_at DATETIME NOT NULL,PRIMARY KEY(account_id,dataset),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function ms_detail_catalog():array{
- return ['links'=>'Link traffic','campaign'=>'Campaign performance','adset'=>'Ad set performance','ad'=>'Individual ad performance','age_gender'=>'Age and gender','placement'=>'Platform and placement','device'=>'Device performance','region'=>'Geographical delivery','targeting'=>'Configured targeting','creative_format'=>'Creative format metadata','account_budget'=>'Account billing fields','week_current'=>'Last seven completed days','week_prior'=>'Previous seven days','month'=>'Month to date (completed days)','year'=>'Year to date (completed days)','lifetime'=>'Lifetime account performance'];
+ return ['links'=>'Link traffic','campaign'=>'Campaign performance','adset'=>'Ad set performance','ad'=>'Individual ad performance','age_gender'=>'Age and gender (combined)','age'=>'Age distribution','gender'=>'Gender distribution','platform'=>'Publisher platforms','positions'=>'Placement distribution','placement'=>'Platform and placement (combined)','device'=>'Device performance','region'=>'Geographical delivery','targeting'=>'Configured targeting','creative_format'=>'Creative format metadata','account_budget'=>'Account billing fields','opportunity'=>'Meta opportunity score','week_current'=>'Last seven completed days','week_prior'=>'Previous seven days','month'=>'Month to date (completed days)','year'=>'Year to date (completed days)','lifetime'=>'Lifetime account performance'];
 }
 function ms_detail_rows(array $rows):array{
  $out=[];
@@ -34,7 +34,7 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
  ms_detail_tables($d);$today=$now->format('Y-m-d');$y=$now->modify('-1 day')->format('Y-m-d');$last7=$now->modify('-7 days')->format('Y-m-d');
  $fields='date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,unique_inline_link_clicks,inline_link_click_ctr,cost_per_inline_link_click,frequency,cpm,ctr,cpc,actions,cost_per_action_type';
  $basic='date_start,date_stop,spend,impressions,reach,clicks';
- $sets=['links'=>['account','', $last7,$today, true], 'campaign'=>['campaign','',$last7,$today,true], 'adset'=>['adset','',$last7,$today,true], 'ad'=>['ad','',$last7,$today,true], 'age_gender'=>['account','age,gender',$y,$today,true], 'placement'=>['account','publisher_platform,platform_position',$y,$today,true], 'device'=>['account','impression_device',$y,$today,true], 'region'=>['account','region',$y,$today,true], 'week_current'=>['account','',$last7,$y,false], 'week_prior'=>['account','',$now->modify('-14 days')->format('Y-m-d'),$now->modify('-8 days')->format('Y-m-d'),false], 'month'=>['account','',$now->modify('-1 day')->format('Y-m-01'),$y,false], 'year'=>['account','',$now->modify('-1 day')->format('Y-01-01'),$y,false], 'lifetime'=>['account','',$today,$today,false]];
+ $sets=['links'=>['account','', $last7,$today, true], 'campaign'=>['campaign','',$last7,$today,true], 'adset'=>['adset','',$last7,$today,true], 'ad'=>['ad','',$last7,$today,true], 'age_gender'=>['account','age,gender',$y,$today,true], 'age'=>['account','age',$y,$today,true], 'gender'=>['account','gender',$y,$today,true], 'platform'=>['account','publisher_platform',$y,$today,true], 'positions'=>['account','platform_position',$y,$today,true], 'placement'=>['account','publisher_platform,platform_position',$y,$today,true], 'device'=>['account','impression_device',$y,$today,true], 'region'=>['account','region',$y,$today,true], 'week_current'=>['account','',$last7,$y,false], 'week_prior'=>['account','',$now->modify('-14 days')->format('Y-m-d'),$now->modify('-8 days')->format('Y-m-d'),false], 'month'=>['account','',$now->modify('-1 day')->format('Y-m-01'),$y,false], 'year'=>['account','',$now->modify('-1 day')->format('Y-01-01'),$y,false], 'lifetime'=>['account','',$today,$today,false]];
  if($only!==null){if(!array_key_exists($only,ms_detail_catalog()))throw new DomainException('Invalid data category.');$sets=array_intersect_key($sets,[$only=>true]);}elseif(!$full)$sets=array_intersect_key($sets,array_flip(['links','campaign']));
  $result=[];
  foreach($sets as $key=>[$level,$breakdown,$from,$to,$daily]){
@@ -54,7 +54,7 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
   }
  }
  if($full||$only!==null){
-  foreach(['targeting','creative_format','account_budget'] as $key){if($only!==null&&$only!==$key)continue;
+  foreach(['targeting','creative_format','account_budget','opportunity'] as $key){if($only!==null&&$only!==$key)continue;
    try{
     $rows=[];
     if($key==='targeting'){
@@ -77,6 +77,12 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
       $adId=(string)($ad['id']??'');if(!preg_match('/^[0-9]{5,32}$/D',$adId))continue;
       $rows[]=['ad_id'=>$adId,'creative_id'=>(string)($cr['id']??''),'format'=>$format,'object_type'=>$type];
      }
+    }elseif($key==='opportunity'){
+     // Optional field: permission/version dependent; never substitute a score.
+     $r=$get($base,['fields'=>'account_id,opportunity_score']);
+     $score=$r['opportunity_score']??null;
+     if(!is_numeric($score)||!is_finite((float)$score)||(float)$score<0||(float)$score>100)throw new RuntimeException('Opportunity score unavailable.');
+     $rows[]=['score'=>(float)$score];
     }else{$r=$get($base,['fields'=>'account_id,currency,balance,amount_spent,spend_cap']);$row=[];foreach(['account_id','currency','balance','amount_spent','spend_cap'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$rows[]=$row;}
     ms_detail_save($d,$a,$key,$today,$today,$rows);$result[$key]=count($rows).' rows';
    }catch(Throwable $e){$result[$key]='unavailable';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error','Provider or database rejected dataset; previous snapshot retained',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key]);}
