@@ -11,7 +11,7 @@ require_once __DIR__.'/agency-actions.php';
 require_once __DIR__.'/payment-pricing.php';
 require_once __DIR__.'/gateway-estimates.php';
 require_once __DIR__.'/workspace-navigation.php';
-$divisions=['website'=>'Website & CRM','marketing'=>'Digital Marketing','nutrigrow'=>'NutriGrow Microgreens','roselle'=>'Roselle Candle Atelier','skills'=>'Skills Incubator','general'=>'Corporate / Shared'];
+$divisions=['website'=>'Website & CRM','marketing'=>'Digital Marketing','nutrigrow'=>'NutriGrow Microgreens','roselle'=>'Roselle Candle Atelier','skills'=>'Skills Incubator','cv'=>'CV Mate','general'=>'Corporate / Shared'];
 $tabs=['overview'=>'Overview','payments'=>'Payments','expenses'=>'Expenses','profitability'=>'Profitability','reports'=>'Reports','settlements'=>'Settlements'];
 $tab=is_string($_GET['tab']??null)?$_GET['tab']:'overview';if(!isset($tabs[$tab]))$tab='overview';
 $tz=new DateTimeZone('Asia/Kolkata');$today=new DateTimeImmutable('today',$tz);
@@ -28,7 +28,7 @@ function fin_schema(PDO $d):void{
  $d->exec("CREATE TABLE IF NOT EXISTS crown_finance_expenses (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, division VARCHAR(32) NOT NULL, category VARCHAR(40) NOT NULL, amount_paise BIGINT UNSIGNED NOT NULL, expense_date DATE NOT NULL, expense_ref VARCHAR(160) NOT NULL, note VARCHAR(300) NOT NULL DEFAULT '', created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE KEY uq_div_ref(division,expense_ref), KEY ix_expense_date(expense_date)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
  $d->exec("CREATE TABLE IF NOT EXISTS crown_finance_settlements (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, source_key VARCHAR(80) NOT NULL UNIQUE, gross_paise BIGINT UNSIGNED NOT NULL, fee_paise BIGINT UNSIGNED NOT NULL, gst_paise BIGINT UNSIGNED NOT NULL, net_paise BIGINT UNSIGNED NOT NULL, settlement_date DATE NOT NULL, settlement_ref VARCHAR(160) NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, KEY ix_settle_date(settlement_date)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
-$categories=['Materials','Trainer fees','Venue','Marketing','Domain registration','Hosting','Development','Design','Staff','Travel','Utilities','Refund','Other'];
+$categories=['Materials','Trainer fees','Venue','Marketing','Domain registration','Hosting','Development','AI API usage','Design','Staff','Travel','Utilities','Refund','Other'];
 try{
  $d=db();
  try{$d->query('SELECT 1 FROM crown_finance_expenses LIMIT 1');$d->query('SELECT 1 FROM crown_finance_settlements LIMIT 1');$ready=true;}catch(Throwable $e){}
@@ -45,6 +45,11 @@ try{
   foreach($q as $p){if(trim((string)$p['txn_id'])===''||trim((string)$p['receipt'])==='')continue;$test=(int)$p['amount_paise']===CROWN_FUSION_WORKSHOP_TEST_PAISE&&(int)$p['seats']===1;if($p['state']==='released'&&!$test)continue;$payments[]=['key'=>'nutrigrow:'.$p['id'],'division'=>'nutrigrow','date'=>(new DateTimeImmutable($p['verified_at'],$utc))->setTimezone($tz)->format('Y-m-d'),'ref'=>$p['receipt'],'txn'=>$p['txn_id'],'method'=>'PayU','gross'=>(int)$p['amount_paise'],'test'=>$test,'provenance'=>'Verified workshop receipt'];}
   $source['NutriGrow receipts']=true;
  }catch(Throwable $e){$source['NutriGrow receipts']=false;}
+ try{
+  $utc=new DateTimeZone('UTC');$q=$d->prepare("SELECT id,receipt,txn_id,amount_paise,verified_at FROM cv_orders WHERE state='paid' AND receipt IS NOT NULL AND txn_id IS NOT NULL AND verified_at>=? AND verified_at<?");$q->execute([$start->setTimezone($utc)->format('Y-m-d H:i:s'),$end->setTimezone($utc)->format('Y-m-d H:i:s')]);
+  foreach($q as $p){$payments[]=['key'=>'cv:'.$p['id'],'division'=>'cv','date'=>(new DateTimeImmutable($p['verified_at'],$utc))->setTimezone($tz)->format('Y-m-d'),'ref'=>$p['receipt'],'txn'=>$p['txn_id'],'method'=>'PayU','gross'=>(int)$p['amount_paise'],'test'=>false,'provenance'=>'Verified CV Mate receipt'];}
+  $source['CV Mate receipts']=true;
+ }catch(Throwable $e){$source['CV Mate receipts']=false;}
  try{
   $q=$d->prepare("SELECT id,status,title,event_date,amount,details_json FROM marketing_workspace_records WHERE module='billing' AND archived=0 AND event_date>=? AND event_date<? ORDER BY event_date,id");$q->execute([$from,$until]);$marketing=$q->fetchAll();$source['Marketing billing register']=true;
  }catch(Throwable $e){$source['Marketing billing register']=false;}
@@ -65,6 +70,8 @@ try{
    $txn=strtoupper(preg_replace('/^PAYU-/i','',trim((string)$row['txn'])));if($txn!=='')$txnCounts[$txn]=($txnCounts[$txn]??0)+1;
   }
  }catch(Throwable $e){$txnCoverage=false;$errors[]='Cross-register transaction identity check unavailable; reconciliation disabled.';}
+ try{foreach($d->query("SELECT txn_id AS txn FROM cv_orders WHERE state='paid' AND receipt IS NOT NULL AND verified_at IS NOT NULL AND txn_id IS NOT NULL") as $row){$txn=strtoupper(preg_replace('/^PAYU-/i','',trim((string)$row['txn'])));if($txn!=='')$txnCounts[$txn]=($txnCounts[$txn]??0)+1;}}catch(PDOException $e){if($e->getCode()!=='42S02'){$txnCoverage=false;$errors[]='CV Mate transaction identity check unavailable.';}}
+
  foreach($payments as &$p){$txn=strtoupper(preg_replace('/^PAYU-/i','',trim((string)$p['txn'])));$p['duplicate']=strcasecmp($p['method'],'PayU')===0&&$txn!==''&&($txnCounts[$txn]??0)>1;if($p['duplicate'])$errors[]='Duplicate PayU transaction reference detected. All ambiguous matches excluded from commercial totals pending review.';}unset($p);
  if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
   if(!is_string($_POST['csrf']??null)||!verify_csrf($_POST['csrf'])){http_response_code(403);exit('Invalid session.');}
