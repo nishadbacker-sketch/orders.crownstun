@@ -86,7 +86,7 @@ RewriteCond %{THE_REQUEST} \s/+cv-mate\.html[?\s] [NC]
 RewriteRule ^cv-mate\.html$ https://cv.crownstun.com/ [R=302,L]
 
 RewriteCond %{HTTP_HOST} ^cv\.crownstun\.com$ [NC]
-RewriteRule !^(cv-mate\.html|cv-ai\.php|public-robots\.php|public-sitemap\.php|assets/crownstun-favicon\.(svg|png))$ - [F,L]
+RewriteRule !^(cv-mate\.html|cv-ai\.php|cv-api\.php|cv-profile\.php|public-robots\.php|public-sitemap\.php|assets/crownstun-favicon\.(svg|png))$ - [F,L]
 
 # Isolate public aliases to the intended service and existing public assets.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
@@ -196,5 +196,10 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 </Files>
 
 <FilesMatch "^(marketing-seo-sitemaps\.php|seo-sitemap-write-unit\.php|crownstun-google-sitemap-token\.json(\..*)?)$">
+ Require all denied
+</FilesMatch>
+
+# CV Mate private schema and configuration
+<FilesMatch "^(cv-schema\.sql|cv-install\.php|crownstun-cv-config\.php)$">
  Require all denied
 </FilesMatch>
