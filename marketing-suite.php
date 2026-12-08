@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__.'/bootstrap.php';
 start_session();
 if(empty($_SESSION['admin'])||time()-(int)($_SESSION['admin_at']??0)>3600){unset($_SESSION['admin']);header('Location: admin.php');exit;}
+header('Cache-Control: no-store, private');
 header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 define('CROWN_MARKETING_SUITE',true);require __DIR__.'/marketing-suite-core.php';
 $modules=ms_modules();$tab=is_string($_GET['tab']??null)?$_GET['tab']:'overview';if(!isset($modules[$tab])&&!in_array($tab,['overview','integrations','discovery','analytics'],true))$tab='overview';
@@ -16,6 +17,16 @@ try{
   if(!is_string($_POST['csrf']??null)||!verify_csrf($_POST['csrf'])){http_response_code(403);exit('Invalid session.');}
   if(!$client)throw new DomainException('Register a client first.');
   $action=$_POST['action']??'';
+  if($action==='refresh_meta'&&$tab==='overview'){
+   $account=ms_id($_POST['account']??null);$mode=($_POST['period']??'')==='yesterday'?'yesterday':'today';
+   $key='meta_refresh_'.$account;$last=(int)($_SESSION[$key]??0);
+   if(time()-$last<60){$_SESSION['ms_notice']='Please allow at least one minute between manual Meta sync requests.';}
+   else{
+    $_SESSION[$key]=time();require_once __DIR__.'/marketing-meta-core.php';
+    try{$_SESSION['ms_notice']=ms_meta_refresh_insights($d,$id,$account);}catch(DomainException $e){$_SESSION['ms_notice']=$e->getMessage();}catch(Throwable $e){$_SESSION['ms_notice']='Meta sync unavailable; check server configuration and Connections. Existing data retained.';}
+   }
+   header('Location: marketing-suite.php?'.http_build_query(['client'=>$id,'tab'=>'overview','account'=>$account,'period'=>$mode]),true,303);exit;
+  }
   if($action==='save')ms_save($d,$id,$tab,$_POST);
   elseif($action==='archive')ms_archive($d,$id,$tab,ms_id($_POST['record_id']??null));
   elseif($action==='account_add'&&$tab==='integrations')ms_account_add($d,$id,$_POST);
