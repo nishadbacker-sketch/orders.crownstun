@@ -93,7 +93,28 @@
         }
     </style>
 <meta name="crownstun-release" content="premium-motion-v1">
-<style>@media(max-width:380px){header .group{min-width:0;gap:5px}header .group svg{width:30px}header .group .font-display{font-size:13px;letter-spacing:0}header .group span.uppercase{font-size:8px;letter-spacing:.08em}#crownstun-header-login{padding:8px!important;font-size:13px!important}}</style>
+<style id="cw-website-header-style">
+.cw-web-header{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid #d9e3f2}
+.cw-web-header-inner{max-width:1240px;padding:0 24px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:82px}
+.cw-web-brand{display:flex;align-items:center;gap:12px;flex-shrink:0;min-width:0}
+.cw-web-brand img{width:180px;height:auto;display:block;flex-shrink:0}
+.cw-web-brand-name{font-size:12px;color:#1a3a73;border-left:1px solid #d9e3f2;padding-left:13px;line-height:1.4;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cw-web-nav,.cw-web-actions{display:flex;gap:18px;align-items:center;font-size:13px;font-weight:700;color:#182c48}
+.cw-web-nav a{white-space:nowrap}
+.cw-web-nav a:hover{color:#986714}
+.cw-web-actions{gap:8px;flex-shrink:0}
+.cw-web-button{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;background:#1a3a73;color:#fff;border:1px solid #1a3a73;border-radius:9px;font-size:12px;font-weight:750;line-height:1.3;white-space:nowrap;text-decoration:none;transition:background .15s,border .15s}
+.cw-web-button:hover{background:#0e2247;border-color:#0e2247}
+.cw-web-button.cw-web-outline{background:#fff;color:#1a3a73;border-color:#a9bddb}
+.cw-web-button.cw-web-outline:hover{background:#edf3fd}
+.cw-web-header a:focus-visible{outline:2px solid #b58527;outline-offset:3px}
+html{scroll-padding-top:104px}
+@media(max-width:1100px){.cw-web-header-inner{flex-wrap:wrap;gap:8px;padding-top:8px;padding-bottom:8px;min-height:0}.cw-web-nav{order:3;width:100%;overflow-x:auto;white-space:nowrap;padding:8px 0;border-top:1px solid #d9e3f2;gap:20px}html{scroll-padding-top:135px}}
+@media(max-width:620px){.cw-web-header-inner{padding-inline:16px}.cw-web-brand img{width:120px}.cw-web-brand-name{font-size:10px;padding-left:8px}.cw-web-brand{gap:7px}.cw-web-actions{gap:5px}.cw-web-button{padding:8px 9px;font-size:11px}.cw-web-nav{font-size:12px}html{scroll-padding-top:150px}}
+@media(max-width:450px){.cw-web-brand-name{display:none}.cw-web-header-inner{padding-inline:10px}.cw-web-actions{gap:5px}.cw-web-button{padding:7px 8px;font-size:11px}}
+@media(max-width:360px){.cw-web-brand img{width:104px}.cw-web-button{padding:7px 6px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.cw-web-button{transition:none}}
+</style>
 <style>
 html{scroll-padding-top:96px}
 .pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
@@ -129,33 +150,20 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
     <!-- ===================================================================== -->
     <!-- 1. TOP NAVIGATION BAR (LIGHT NAVY & WHITE)                            -->
     <!-- ===================================================================== -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-crown-iceBorder shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-2 h-20">
-                <!-- Approved Crownstun corporate logo artwork -->
-                <a href="#" class="flex items-center min-w-0 group focus:outline-none" aria-label="Crownstun Strategy Group Home">
-                    <img src="/assets/crownstun-official-horizontal.webp" alt="Crownstun Strategy Group" width="464" height="92" class="block w-[168px] sm:w-[230px] h-auto max-w-full object-contain" fetchpriority="high">
-                </a>
-
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden xl:flex items-center space-x-5 text-sm font-semibold text-crown-slate">
-                    <a href="#offer" class="hover:text-crown-lightNavy transition-colors">Exclusive Offer</a>
-                    <a href="#package" class="hover:text-crown-lightNavy transition-colors">Website Packages</a>
-                    <a href="#recent-projects" class="hover:text-crown-lightNavy transition-colors">Recent Projects</a>
-                    <a href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>" class="hover:text-crown-lightNavy transition-colors"><?= $publicBooking?"Book Online":"Start Booking" ?></a>
-                </nav>
-
-                <!-- Header actions including private administrator login -->
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    <a
-                        href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"
-                        class="hidden lg:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-light-navy-gradient hover:opacity-95 text-white font-display font-bold text-sm shadow-md transition-transform active:scale-95"
-                    >
-                        <span><?= $publicBooking?"Book Online":"Start Booking" ?></span>
-                        <i class="fa-solid fa-arrow-right text-xs text-crown-goldLight"></i>
-                    </a>
-                    <a id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders" style="display:inline-flex!important;align-items:center;justify-content:center;flex-shrink:0;gap:6px;padding:10px 12px;border:1px solid #D49B27;border-radius:12px;background:#1A3A73;color:#fff;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;white-space:nowrap"><i class="fa-solid fa-lock" aria-hidden="true"></i><span><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></span></a>
-                </div>
+    <header class="cw-web-header">
+        <div class="cw-web-header-inner">
+            <a href="#" class="cw-web-brand" aria-label="Crownstun Website Solutions home">
+                <img src="/assets/crownstun-official-horizontal.webp" alt="Crownstun Strategy Group" width="180" height="36" fetchpriority="high">
+                <span class="cw-web-brand-name">Website<br>Solutions</span>
+            </a>
+            <nav class="cw-web-nav" aria-label="Main navigation">
+                <a href="#offer">Exclusive Offer</a>
+                <a href="#package">Website Packages</a>
+                <a href="#recent-projects">Recent Projects</a>
+            </nav>
+            <div class="cw-web-actions" aria-label="Booking and secure login">
+                <a class="cw-web-button cw-web-outline" href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"><?= $publicBooking?"Book Online":"Start Booking" ?></a>
+                <a class="cw-web-button" id="crownstun-header-login" href="/admin.php" aria-label="Administrator login and customer orders"><?= !empty($_SESSION['admin']) && time() - ($_SESSION['admin_at'] ?? 0) <= 3600 ? 'Dashboard' : 'Login' ?></a>
             </div>
         </div>
     </header>
