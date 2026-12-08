@@ -117,3 +117,13 @@ body:has(.cw-module-sidebar[data-cw-theme=dark]){color-scheme:dark;background:#0
 .cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.hub-hero,.workspace-hero){background:linear-gradient(115deg,#172940,#253e5e);color:#e4eaf3;border-color:#344257}
 .cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(a,button,input,select,textarea,summary):focus-visible{outline-color:#e5c680}
 }
+
+@media screen{
+.cw-training .cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main section{background:#151f2e;border-color:#344257;color:#e4eaf3}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.hub-card p,.hub-card h3,.hub-site strong,.hub-site small,.hub-ops small,.cw-course-progress p,.cw-course-progress small,.cw-course-facts small,.cw-four-metrics small,.fin-grid small,.ex-meta,.ex-note,.ex-kpi em){color:#a6b4c8}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.hub-card h3,.hub-site strong,.cw-course-facts strong,.cw-course-progress strong){color:#e4eaf3}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.chip.selected,.workspace-tabs a.active,.cw-module-tabs a.active){background:#2d4868!important;color:#f4d58b}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.hub-button.secondary,button.secondary,.action.secondary){background:#202e40;color:#d7e7fb;border-color:#43536b}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main .cw-training-metrics strong{color:#e4eaf3}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.fin-warning,.cw-operation-notice,.banner,.status) strong{color:inherit}
+}
