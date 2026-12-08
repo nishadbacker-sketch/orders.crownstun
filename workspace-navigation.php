@@ -7,7 +7,8 @@ function crown_module_sidebar(string $active):void{
  'home'=>['/workspace.php','Management overview','M3 10l9-7 9 7v10h-6v-7H9v7H3z'],
  'crm'=>['/admin.php#overview','Website & CRM','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
  'marketing'=>['/marketing-suite.php','Marketing','M3 3v18h18 M7 16v-4 M12 16V8 M17 16V4'],
- 'training'=>['/fusion-fresh-microgreens/admin.php','Training Courses','M2 9l10-5 10 5-10 5-10-5z M6 11v5c3.5 3 8.5 3 12 0v-5 M22 9v7']
+ 'training'=>['/fusion-fresh-microgreens/admin.php','Training Courses','M2 9l10-5 10 5-10 5-10-5z M6 11v5c3.5 3 8.5 3 12 0v-5 M22 9v7'],
+ 'finance'=>['/finance.php','Finance','M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h4']
  ];
  ?><aside class="sidebar cw-module-sidebar"><div class="cw-module-brand"><svg viewBox="0 0 84 68" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M13 45L6 17L26 30L42 8L58 30L78 17L71 45H13Z"/><path d="M14 53H70M21 61H63"/></svg><div><strong>CROWNSTUN</strong><small>STRATEGY GROUP</small></div></div><p class="cw-module-caption">AGENCY WORKSPACE</p><nav aria-label="Main business modules"><?php foreach($items as $key=>[$url,$label,$path]):?><a href="<?=h($url)?>" data-module="<?=h($key)?>" class="<?=$active===$key?'active':''?>" <?=$active===$key?'aria-current="page"':''?>><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="<?=h($path)?>"/></svg><span><?=h($label)?></span></a><?php endforeach;?></nav><div class="cw-module-foot"><a href="/workspace.php#website-directory">Public website directory ↗</a><small>Private administrator workspace</small></div></aside><?php
 }
