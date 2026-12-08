@@ -45,12 +45,34 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
    if($key==='lifetime'){unset($params['time_range']);$params['date_preset']='maximum';}
    // Preserve messaging/action fields if an optional traffic metric is rejected.
    $partial=false;
+   if($key==='links'){
+    // Query essential link traffic independently from optional fields.
+    $traffic=$params;$traffic['fields']=$basic.',inline_link_clicks';$raw=[];$ok=false;
+    try{$raw=ms_meta_pages($get,$base.'/insights',$traffic);$ok=true;}catch(MsMetaRequestException $e){$partial=true;}
+    try{
+     $rich=ms_meta_pages($get,$base.'/insights',$params);$by=[];
+     foreach($rich as $rr){$date=(string)($rr['date_start']??'');if($date!==''&&($rr['date_stop']??null)===$date)$by[$date]=$rr;}
+     foreach($raw as $rr){$date=(string)($rr['date_start']??'');if($date!==''&&($rr['date_stop']??null)===$date)$by[$date]=array_replace($by[$date]??[],$rr);}
+     $raw=array_values($by);$ok=true;
+    }catch(MsMetaRequestException $e){$partial=true;}
+    $missing=!$raw;foreach($raw as $rr)if(!isset($rr['inline_link_clicks'])){$missing=true;break;}
+    if($missing){
+     try{
+      $traffic['fields']=$basic.',actions';$alt=ms_meta_pages($get,$base.'/insights',$traffic);$ok=true;
+      $by=[];foreach($raw as $rr){$date=(string)($rr['date_start']??'');if($date!==''&&($rr['date_stop']??null)===$date)$by[$date]=$rr;}
+      foreach($alt as $rr){$date=(string)($rr['date_start']??'');if($date===''||($rr['date_stop']??null)!==$date)continue;$m=ms_detail_rows([$rr])[0]??[];$n=$m['actions']['link_click']??null;if($n!==null&&!isset($by[$date]['inline_link_clicks'])){$by[$date]=array_replace($by[$date]??[],$rr);$by[$date]['inline_link_clicks']=$n;}elseif(!isset($by[$date]))$by[$date]=$rr;}
+      $raw=array_values($by);
+     }catch(MsMetaRequestException $e){$partial=true;if(!$ok)throw $e;}
+    }
+    foreach($raw as $rr)if(!isset($rr['inline_link_clicks'])){$partial=true;break;}
+   }else{
    try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$partial=true;$params['fields']=$basic.',actions,cost_per_action_type'.$extra;try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$params['fields']=$basic.$extra;$raw=ms_meta_pages($get,$base.'/insights',$params);}}
+   }
    if($key==='lifetime'&&count($raw)===1){$rf=$raw[0]['date_start']??null;$rt=$raw[0]['date_stop']??null;if(is_string($rf)&&is_string($rt)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$rf)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$rt)&&$rf<=$rt){$from=$rf;$to=$rt;}}
    ms_detail_save($d,$a,$key,$from,$to,ms_detail_rows($raw));$result[$key]=count($raw).' rows';
    if($partial&&$raw){$q=$d->prepare("UPDATE marketing_detail_health SET state='partial',detail='Optional fields rejected; compatible fields saved' WHERE account_id=? AND dataset=?");$q->execute([$a['id'],$key]);$result[$key].=' (partial fields)';}
   }catch(Throwable $e){
-   $result[$key]='unavailable';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error','Provider or database rejected dataset; previous snapshot retained',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key]);
+   $result[$key]='unavailable';$detail=$e instanceof MsMetaRequestException&&preg_match('/^HTTP [0-9]{1,3}(?:; (?:cURL error|Meta code|Meta error_subcode) [0-9]{1,10})*$/D',$e->getMessage())?'Meta request rejected: '.$e->getMessage():'Provider data or database validation failed';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error',?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key,substr($detail.'; prior snapshot retained',0,180)]);
   }
  }
  if($full||$only!==null){
