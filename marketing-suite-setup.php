@@ -15,7 +15,7 @@ try{
   $add=$d->prepare("INSERT INTO marketing_accounts(client_id,provider,external_id,label,sync_requested) VALUES(?,'meta',?,?,0) ON DUPLICATE KEY UPDATE id=id");
   foreach($q->fetchAll() as $c)if(preg_match('/^[0-9]{5,32}$/D',$c['meta_account_id']))$add->execute([$c['id'],$c['meta_account_id'],mb_substr($c['name'],0,145).' · Meta Ads']);
  }
- foreach(['marketing_workspace_records','marketing_accounts','marketing_provider_objects','marketing_account_insights','marketing_sync_events','marketing_viewers'] as $table){$d->query('SELECT 1 FROM '.$table.' LIMIT 1');echo $table.": PASS\n";}
+ foreach(['marketing_workspace_records','marketing_accounts','marketing_provider_objects','marketing_account_insights','marketing_sync_events','marketing_viewers','marketing_detail_snapshots','marketing_detail_health','marketing_messaging_insights','marketing_connector_imports'] as $table){$d->query('SELECT 1 FROM '.$table.' LIMIT 1');echo $table.": PASS\n";}
  echo 'Registered clients: '.(int)$d->query('SELECT COUNT(*) FROM marketing_clients WHERE archived=0')->fetchColumn()."\n";
  echo 'Platform references: '.(int)$d->query('SELECT COUNT(*) FROM marketing_accounts')->fetchColumn()."\n";
  echo 'Meta API config: '.(is_readable(dirname(__DIR__).'/crownstun-marketing-platforms.php')?'present; authorization not verified':'not provisioned')."\n";
