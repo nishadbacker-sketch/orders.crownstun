@@ -2,6 +2,12 @@
 # Add all three aliases to this same document root and enable SSL in hPanel first.
 RewriteEngine On
 
+# Public crawler files are host-specific, without exposing private modules.
+RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator)\.crownstun\.com$ [NC]
+RewriteRule ^robots\.txt$ public-robots.php [L]
+RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator)\.crownstun\.com$ [NC]
+RewriteRule ^sitemap\.xml$ public-sitemap.php [L]
+
 # Orders is the public service and event directory; management stays authenticated at workspace.php.
 # Only the bare Orders homepage is rewritten; payment returns, POSTs and legacy paths remain untouched.
 RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
@@ -28,19 +34,19 @@ RewriteRule ^(admin\.php|finance\.php|workspace\.php|marketing-suite\.php|market
 
 # Isolate public aliases to the intended service and existing public assets.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
-RewriteRule !^(fusion-fresh-microgreens(/(index\.html|checkout\.php|status\.php)?)?|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|fusion-fresh-microgreens(/(index\.html|checkout\.php|status\.php)?)?|assets/(crownstun-favicon\.svg|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
-RewriteRule !^(marketing-landing\.html|marketing-client\.php|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|marketing-landing\.html|marketing-client\.php|assets/(crownstun-favicon\.svg|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^website\.crownstun\.com$ [NC]
-RewriteRule !^((index\.php|check-domain\.php|save-order\.php|booking-status\.php|booking-terms\.php|privacy\.php|robots\.txt|sitemap\.xml|favicon\.ico)?|assets/[^?]+\.(css|js|svg|png|jpe?g|webp|ico|woff2?))$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|(index\.php|check-domain\.php|save-order\.php|booking-status\.php|booking-terms\.php|privacy\.php|robots\.txt|sitemap\.xml|favicon\.ico)?|assets/[^?]+\.(css|js|svg|png|jpe?g|webp|ico|woff2?))$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^skillsincubator\.crownstun\.com$ [NC]
-RewriteRule !^(skills-incubator\.html|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|skills-incubator\.html|assets/(crownstun-favicon\.svg|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^candle\.crownstun\.com$ [NC]
-RewriteRule !^(candle-class\.html|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.(webp|png)|crownstun-official-horizontal-transparent\.png)|privacy\.php)$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|candle-class\.html|assets/(crownstun-favicon\.svg|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.(webp|png)|crownstun-official-horizontal-transparent\.png)|privacy\.php)$ - [F,L]
 
 Options -Indexes
 DirectoryIndex index.php
