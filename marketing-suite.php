@@ -18,6 +18,18 @@ try{
   if(!is_string($_POST['csrf']??null)||!verify_csrf($_POST['csrf'])){http_response_code(403);exit('Invalid session.');}
   if(!$client)throw new DomainException('Register a client first.');
   $action=$_POST['action']??'';
+  if($action==='import_connector'&&$tab==='overview'){
+   $account=ms_id($_POST['account']??null);
+   $mode=($_POST['period']??'')==='today'?'today':'yesterday';
+   require_once __DIR__.'/marketing-detail-sync.php';require_once __DIR__.'/marketing-connector-import.php';
+   $upload=$_FILES['connector_file']??null;
+   if(!isset($_POST['confirm_source'])||!is_array($upload)||($upload['error']??null)!==UPLOAD_ERR_OK||($upload['size']??0)<1||$upload['size']>1048576||!is_uploaded_file($upload['tmp_name']??''))throw new DomainException('Select an authorized V6 JSON snapshot (up to 1 MiB) and confirm its source.');
+   try{$doc=json_decode((string)file_get_contents($upload['tmp_name']),true,32,JSON_THROW_ON_ERROR);}catch(Throwable $e){throw new DomainException('Invalid JSON snapshot.');}
+   if(!is_array($doc))throw new DomainException('Invalid snapshot object.');
+   mci_store($d,$id,$account,$doc);
+   $_SESSION['ms_notice']='Connector snapshot imported. Exact-date fallback available; direct Meta connection is unchanged.';
+   header('Location: marketing-suite.php?'.http_build_query(['client'=>$id,'tab'=>'overview','account'=>$account,'period'=>$mode]),true,303);exit;
+  }
   if($action==='refresh_meta'&&$tab==='overview'){
    $account=ms_id($_POST['account']??null);$mode=($_POST['period']??'')==='yesterday'?'yesterday':'today';
    $dataset=is_string($_POST['dataset']??null)&&$_POST['dataset']!==''?$_POST['dataset']:null;
@@ -101,7 +113,9 @@ $heading=$modules[$tab]['name']??(['overview'=>'Marketing overview','integration
 <?php crown_marketing_tabs($tab,$id); ?>
 <?php if($error):?><div class="banner error" role="alert"><?=h($error)?></div><?php endif;?><?php if($notice):?><div class="banner notice"><?=h($notice)?></div><?php endif;?>
 <?php if(!$ready):?><div class="card"><h2>Setup required</h2><p>Apply marketing-suite.sql using the CLI migration after backing up the database. Existing reporting remains unchanged.</p></div><?php elseif(!$client):?><div class="card"><h2>Register your first client</h2><a class="btn" href="marketing.php">Open client management</a></div><?php elseif($tab==='overview'):?>
-<?php $v5mode=($_GET['period']??'yesterday')==='today'?'today':'yesterday';try{$fq=$d->prepare("SELECT event_date,status,amount,details_json FROM marketing_workspace_records WHERE client_id=? AND module='budget' AND archived=0 AND status IN ('Recharge confirmed','Fee recorded','Refund recorded','Pending verification') ORDER BY event_date DESC,id DESC LIMIT 101");$fq->execute([$id]);$v5Funding=$fq->fetchAll();}catch(Throwable $e){$v5Funding=[];}[$v5data,$v5health,$v5error]=$executiveAccountId?md_read($d,$id,$executiveAccountId):[[],[],'No advertising account selected.'];require __DIR__.'/marketing-full-sync-panel.php';
+<?php $v5mode=($_GET['period']??'yesterday')==='today'?'today':'yesterday';try{$fq=$d->prepare("SELECT event_date,status,amount,details_json FROM marketing_workspace_records WHERE client_id=? AND module='budget' AND archived=0 AND status IN ('Recharge confirmed','Fee recorded','Refund recorded','Pending verification') ORDER BY event_date DESC,id DESC LIMIT 101");$fq->execute([$id]);$v5Funding=$fq->fetchAll();}catch(Throwable $e){$v5Funding=[];}[$v5data,$v5health,$v5error]=$executiveAccountId?md_read($d,$id,$executiveAccountId):[[],[],'No advertising account selected.'];require_once __DIR__.'/marketing-connector-import.php';
+$v6Import=$executiveAccountId?mci_overlay($d,$id,$executiveAccountId,$v5mode,$v5data,$v5health,$executiveAccounts,$insights,$objects):null;
+require __DIR__.'/marketing-full-sync-panel.php';
 v5_render($client,$executiveAccounts,$insights,$objects,$fund,$fees,$counts,$statuses,$modules,$report,$executiveActions,$id,$executiveAccountId,$v5mode,$v5data,$v5health,$v5error,$v5Funding); ?>
 <details id="expanded-data" class="card"><summary style="font-size:15px;font-weight:750;cursor:pointer">Detailed supporting data · traffic, all ads, targeting, billing and reporting periods</summary><?php md_render($d,$id,$executiveAccountId,$executiveAccounts,$v5mode); ?></details>
 <?php elseif(isset($modules[$tab])):$spec=$modules[$tab];$data=$edit?json_decode($edit['details_json'],true):[];?>
