@@ -122,6 +122,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 </style>
 <link rel="stylesheet" href="assets/premium-motion.css?v=1">
 <script defer src="assets/premium-motion.js?v=1"></script>
+<style id="crownstun-network-style">.crownstun-network{box-sizing:border-box;background:#0e2247;color:#e5ecf7;border-top:1px solid #30466c;padding:18px clamp(16px,4vw,48px);font:500 13px/1.5 system-ui,sans-serif}.crownstun-network-inner{max-width:1200px;margin:auto;display:flex;gap:12px 28px;align-items:center;justify-content:space-between;flex-wrap:wrap}.crownstun-network-label{color:#f1d18c;font-weight:700;letter-spacing:.04em;font-size:11px;text-transform:uppercase}.crownstun-network-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}.crownstun-network a{color:#e5ecf7;text-decoration:none;padding:6px 0;display:inline-block}.crownstun-network a:hover,.crownstun-network a:focus-visible{color:#f1d18c;text-decoration:underline}.crownstun-network a:focus-visible{outline:2px solid #f1d18c;outline-offset:4px}.crownstun-network a[aria-current=page]{color:#f1d18c;text-decoration:underline;text-underline-offset:5px}@media(max-width:600px){.crownstun-network-inner{display:block}.crownstun-network-links{margin-top:8px;gap:2px 16px}.crownstun-network a{padding:9px 0}}</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
 
@@ -761,6 +762,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             </div>
         </div>
     <div class="text-center pb-5 text-xs text-crown-slate"><a href="privacy.php" class="underline">Privacy notice</a> <span aria-hidden="true">·</span> <a href="https://digmyname.com/" target="_blank" rel="noopener noreferrer" class="underline">Domain data</a></div></footer>
+<nav class="crownstun-network" aria-label="Crownstun group websites"><div class="crownstun-network-inner"><span class="crownstun-network-label">Crownstun group · Explore our divisions</span><div class="crownstun-network-links"><a href="https://www.crownstun.com/">Corporate</a><a href="https://website.crownstun.com/" aria-current="page">Website solutions</a><a href="https://marketing.crownstun.com/">Digital marketing</a><a href="https://microgreens.crownstun.com/">NutriGrow</a><a href="https://candle.crownstun.com/">Roselle</a><a href="https://skillsincubator.crownstun.com/">Skills Incubator</a></div></div></nav>
 
     <!-- ===================================================================== -->
     <!-- FLOATING WHATSAPP QUICK-ACTION BUTTON                                 -->
