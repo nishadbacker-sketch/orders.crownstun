@@ -16,19 +16,21 @@ try{
   foreach($accounts as $a){
    $b=$bindings[$a['external_id']]??null;
    if(!is_array($b)||($b['client_id']??null)!==(int)$a['client_id']||!is_string($b['token']??null)||$b['token']===''){
-    $d->prepare("UPDATE marketing_accounts SET sync_state='unverified' WHERE id=? AND sync_requested=1")->execute([$a['id']]);echo 'Account '.$a['id'].": credential binding required\n";continue;
+    $d->prepare("UPDATE marketing_accounts SET sync_state='unverified' WHERE id=? AND sync_requested=1")->execute([$a['id']]);echo 'Account '.$a['id'].": credential binding required\n";$failed++;continue;
    }
    try{
     $get=static fn(string $p,array $params):array=>ms_meta_get($version,$p,$params,$b['token']);$base='act_'.$a['external_id'];
     $meta=$get($base,['fields'=>'account_id,currency,timezone_name']);
-    $objects=[];
-    foreach(['campaign'=>['campaigns','id,name,status,effective_status,objective,daily_budget,lifetime_budget,created_time'],'adset'=>['adsets','id,name,status,effective_status,campaign_id,daily_budget,lifetime_budget,start_time,end_time,created_time'],'ad'=>['ads','id,name,status,effective_status,campaign_id,adset_id,created_time']] as $type=>[$edge,$fields])$objects[$type]=ms_meta_pages($get,$base.'/'.$edge,['fields'=>$fields,'limit'=>100]);
     $zone=$meta['timezone_name']??null;
     if(!is_string($zone)||!in_array($zone,DateTimeZone::listIdentifiers(),true))throw new RuntimeException('Unverified account timezone.');
     $now=new DateTimeImmutable('now',new DateTimeZone($zone));
     $range=['since'=>$now->modify('-7 days')->format('Y-m-d'),'until'=>$now->format('Y-m-d')];
     $insights=ms_meta_pages($get,$base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,spend,impressions,reach,clicks','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100]);
-    ms_meta_apply($d,$a,$meta,$objects,$insights);echo 'Account '.$a['id'].": synced\n";
+    // Save fresh account metrics before discovery, so an unrelated campaign failure cannot block KPI refresh.
+    ms_meta_apply($d,$a,$meta,[],$insights);
+    $objects=[];
+    foreach(['campaign'=>['campaigns','id,name,status,effective_status,objective,daily_budget,lifetime_budget,created_time'],'adset'=>['adsets','id,name,status,effective_status,campaign_id,daily_budget,lifetime_budget,start_time,end_time,created_time'],'ad'=>['ads','id,name,status,effective_status,campaign_id,adset_id,created_time']] as $type=>[$edge,$fields])$objects[$type]=ms_meta_pages($get,$base.'/'.$edge,['fields'=>$fields,'limit'=>100]);
+    ms_meta_apply($d,$a,$meta,$objects,[]);echo 'Account '.$a['id'].": synced\n";
    }catch(Throwable $e){
     // No provider body, token or stack trace is logged. Retain previous successful snapshots.
     $d->prepare("UPDATE marketing_accounts SET sync_state='error' WHERE id=? AND sync_requested=1")->execute([$a['id']]);$d->prepare("INSERT INTO marketing_sync_events(account_id,event_type,detail,created_at) VALUES(?,'sync_error','Provider access or validation failed; previous data retained',UTC_TIMESTAMP())")->execute([$a['id']]);echo 'Account '.$a['id'].": sync failed; review credentials, version and permissions\n";$failed++;
