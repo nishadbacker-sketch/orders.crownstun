@@ -64,6 +64,16 @@ try{
    $executiveAccountId=$requested;
    if($executiveAccountId){
     $q=$d->prepare("SELECT i.*,a.label,a.currency,a.account_timezone,a.sync_state FROM marketing_account_insights i JOIN marketing_accounts a ON a.id=i.account_id WHERE a.client_id=? AND a.id=? AND a.provider='meta' ORDER BY i.period_date DESC LIMIT 60");$q->execute([$id,$executiveAccountId]);$insights=$q->fetchAll();
+    // Optional additive messaging table: older deployments retain their ordinary KPI snapshots.
+    try{
+     $mq=$d->prepare("SELECT m.* FROM marketing_messaging_insights m JOIN marketing_accounts a ON a.id=m.account_id WHERE a.client_id=? AND a.id=? AND a.provider='meta' ORDER BY m.period_date DESC LIMIT 60");
+     $mq->execute([$id,$executiveAccountId]);$byDay=[];foreach($mq->fetchAll() as $mr)$byDay[$mr['period_date']]=$mr;
+     foreach($insights as &$ir){$mr=$byDay[$ir['period_date']]??null;if(!$mr)continue;
+      foreach(['messaging_conversations','messaging_cost','whatsapp_conversations','whatsapp_cost'] as $mk)$ir[$mk]=$mr[$mk]??null;
+      $ir['messaging_fetched_at']=$mr['fetched_at'];
+     }unset($ir);
+    }catch(Throwable $e){}
+
     $q=$d->prepare("SELECT o.* FROM marketing_provider_objects o JOIN marketing_accounts a ON a.id=o.account_id WHERE a.client_id=? AND a.id=? AND a.provider='meta' ORDER BY o.last_seen_at DESC,o.id DESC LIMIT 1000");$q->execute([$id,$executiveAccountId]);$objects=$q->fetchAll();
    }
    $q=$d->prepare("SELECT title,status,event_date,details_json FROM marketing_workspace_records WHERE client_id=? AND module='actions' AND archived=0 AND status NOT IN ('Completed','Declined') ORDER BY event_date IS NULL,event_date,id DESC LIMIT 10");$q->execute([$id]);$executiveActions=$q->fetchAll();
