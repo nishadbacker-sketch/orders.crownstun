@@ -30,12 +30,12 @@ function ms_detail_save(PDO $d,array $a,string $key,string $from,string $to,arra
   $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
 }
-function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmutable $now,bool $full=true):array{
+function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmutable $now,bool $full=true,?string $only=null):array{
  ms_detail_tables($d);$today=$now->format('Y-m-d');$y=$now->modify('-1 day')->format('Y-m-d');$last7=$now->modify('-7 days')->format('Y-m-d');
  $fields='date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,unique_inline_link_clicks,inline_link_click_ctr,cost_per_inline_link_click,frequency,cpm,ctr,cpc,actions,cost_per_action_type';
  $basic='date_start,date_stop,spend,impressions,reach,clicks';
- $sets=['links'=>['account','', $last7,$today, true], 'campaign'=>['campaign','',$last7,$today,true], 'adset'=>['adset','',$last7,$today,true], 'ad'=>['ad','',$last7,$today,true], 'age_gender'=>['account','age,gender',$y,$y,false], 'placement'=>['account','publisher_platform,platform_position',$y,$y,false], 'device'=>['account','impression_device',$y,$y,false], 'region'=>['account','region',$y,$y,false], 'week_current'=>['account','',$last7,$y,false], 'week_prior'=>['account','',$now->modify('-14 days')->format('Y-m-d'),$now->modify('-8 days')->format('Y-m-d'),false], 'month'=>['account','',$now->modify('-1 day')->format('Y-m-01'),$y,false], 'year'=>['account','',$now->modify('-1 day')->format('Y-01-01'),$y,false], 'lifetime'=>['account','',$today,$today,false]];
- if(!$full)$sets=array_intersect_key($sets,array_flip(['links','campaign']));
+ $sets=['links'=>['account','', $last7,$today, true], 'campaign'=>['campaign','',$last7,$today,true], 'adset'=>['adset','',$last7,$today,true], 'ad'=>['ad','',$last7,$today,true], 'age_gender'=>['account','age,gender',$y,$today,true], 'placement'=>['account','publisher_platform,platform_position',$y,$today,true], 'device'=>['account','impression_device',$y,$today,true], 'region'=>['account','region',$y,$today,true], 'week_current'=>['account','',$last7,$y,false], 'week_prior'=>['account','',$now->modify('-14 days')->format('Y-m-d'),$now->modify('-8 days')->format('Y-m-d'),false], 'month'=>['account','',$now->modify('-1 day')->format('Y-m-01'),$y,false], 'year'=>['account','',$now->modify('-1 day')->format('Y-01-01'),$y,false], 'lifetime'=>['account','',$today,$today,false]];
+ if($only!==null){if(!array_key_exists($only,ms_detail_catalog()))throw new DomainException('Invalid data category.');$sets=array_intersect_key($sets,[$only=>true]);}elseif(!$full)$sets=array_intersect_key($sets,array_flip(['links','campaign']));
  $result=[];
  foreach($sets as $key=>[$level,$breakdown,$from,$to,$daily]){
   try{
@@ -43,22 +43,25 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
    $params=['level'=>$level,'fields'=>$fields.$extra,'time_range'=>json_encode(['since'=>$from,'until'=>$to],JSON_THROW_ON_ERROR),'limit'=>100];
    if($daily)$params['time_increment']=1;if($breakdown!=='')$params['breakdowns']=$breakdown;
    if($key==='lifetime'){unset($params['time_range']);$params['date_preset']='maximum';}
-   try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$params['fields']=$basic.$extra;$raw=ms_meta_pages($get,$base.'/insights',$params);}
+   // Preserve messaging/action fields if an optional traffic metric is rejected.
+   $partial=false;
+   try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$partial=true;$params['fields']=$basic.',actions,cost_per_action_type'.$extra;try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$params['fields']=$basic.$extra;$raw=ms_meta_pages($get,$base.'/insights',$params);}}
    if($key==='lifetime'&&count($raw)===1){$rf=$raw[0]['date_start']??null;$rt=$raw[0]['date_stop']??null;if(is_string($rf)&&is_string($rt)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$rf)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$rt)&&$rf<=$rt){$from=$rf;$to=$rt;}}
    ms_detail_save($d,$a,$key,$from,$to,ms_detail_rows($raw));$result[$key]=count($raw).' rows';
+   if($partial&&$raw){$q=$d->prepare("UPDATE marketing_detail_health SET state='partial',detail='Optional fields rejected; compatible fields saved' WHERE account_id=? AND dataset=?");$q->execute([$a['id'],$key]);$result[$key].=' (partial fields)';}
   }catch(Throwable $e){
    $result[$key]='unavailable';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error','Provider or database rejected dataset; previous snapshot retained',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key]);
   }
  }
- if($full){
-  foreach(['targeting','account_budget'] as $key){
+ if($full||$only!==null){
+  foreach(['targeting','account_budget'] as $key){if($only!==null&&$only!==$key)continue;
    try{
     $rows=[];
     if($key==='targeting'){
-     $raw=ms_meta_pages($get,$base.'/adsets',['fields'=>'id,name,campaign_id,daily_budget,lifetime_budget,bid_strategy,bid_amount,targeting','limit'=>100]);
+     $raw=ms_meta_pages($get,$base.'/adsets',['fields'=>'id,name,campaign_id,daily_budget,lifetime_budget,bid_strategy,bid_amount,targeting,destination_type,optimization_goal,billing_event','limit'=>100]);
      foreach($raw as $r){$t=is_array($r['targeting']??null)?$r['targeting']:[];$geo=is_array($t['geo_locations']??null)?$t['geo_locations']:[];$locations=[];
       foreach(['cities','regions','custom_locations','countries'] as $kind)foreach((array)($geo[$kind]??[]) as $g){if(is_string($g)){$locations[]=['type'=>$kind,'name'=>substr($g,0,100)];continue;}if(!is_array($g))continue;$v=['type'=>$kind];foreach(['name','radius','distance_unit','latitude','longitude'] as $k)if(isset($g[$k])&&is_scalar($g[$k]))$v[$k]=$g[$k];$locations[]=$v;}
-      $row=[];foreach(['id','name','campaign_id','daily_budget','lifetime_budget','bid_strategy','bid_amount'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$row['locations']=$locations;foreach(['age_min','age_max','genders'] as $k)if(isset($t[$k]))$row[$k]=$t[$k];$rows[]=$row;
+      $row=[];foreach(['id','name','campaign_id','daily_budget','lifetime_budget','bid_strategy','bid_amount','destination_type','optimization_goal','billing_event'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$row['locations']=$locations;foreach(['age_min','age_max','genders'] as $k)if(isset($t[$k]))$row[$k]=$t[$k];$rows[]=$row;
      }
     }else{$r=$get($base,['fields'=>'account_id,currency,balance,amount_spent,spend_cap']);$row=[];foreach(['account_id','currency','balance','amount_spent','spend_cap'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$rows[]=$row;}
     ms_detail_save($d,$a,$key,$today,$today,$rows);$result[$key]=count($rows).' rows';
