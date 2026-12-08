@@ -2,6 +2,12 @@
 # Add all three aliases to this same document root and enable SSL in hPanel first.
 RewriteEngine On
 
+# Orders is the protected management entry; website.crownstun.com retains the public offer.
+# Only the bare homepage GET/HEAD is redirected; payment returns, POSTs and legacy paths remain untouched.
+RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^$ /workspace.php [R=302,L,NE]
+
 # Route the public home pages without changing payment return URLs or session cookie scope.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
 RewriteRule ^$ /fusion-fresh-microgreens/index.html [R=302,L]

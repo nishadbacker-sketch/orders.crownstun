@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CROWNSTUN Strategy Group | Website Packages | MSMEs &amp; Organisations</title>
-    <link rel="canonical" href="https://orders.crownstun.com/">
+    <link rel="canonical" href="https://website.crownstun.com/">
     <meta name="description" content="Website packages for MSMEs and organisations. Choose up to 10, 20, 35 or 50 products. Optional media customisation quoted separately.">
 
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
