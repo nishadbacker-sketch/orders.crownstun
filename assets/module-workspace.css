@@ -127,3 +127,10 @@ body:has(.cw-module-sidebar[data-cw-theme=dark]){color-scheme:dark;background:#0
 .cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main .cw-training-metrics strong{color:#e4eaf3}
 .cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark])>.main :is(.fin-warning,.cw-operation-notice,.banner,.status) strong{color:inherit}
 }
+
+/* Preserved Crownstun artwork: readable on both dark sidebar themes. */
+.cw-module-brand{display:flex;align-items:center;justify-content:center;min-width:0}
+.cw-module-brand-link{display:block;width:100%;max-width:200px;padding:9px 7px;border-radius:6px;background:#fff;box-sizing:border-box;text-decoration:none}
+.cw-module-brand-link img{display:block;width:100%;height:auto;object-fit:contain}
+.cw-module-brand-link:focus-visible{outline:2px solid #eac56e;outline-offset:3px}
+@media(max-width:650px){.cw-module-brand{justify-content:flex-start}.cw-module-brand-link{max-width:174px;padding:7px 6px}}
