@@ -2,7 +2,7 @@
 if(!defined('CROWNSTUN_ADMIN_CONTROLLER')){http_response_code(403);exit;}
 $publicProjects=[
  ['key'=>'nbake','name'=>'N BAKE','category'=>'Bakery & confectionery','url'=>'https://www.nbake.in/','logo'=>'assets/project-logos/nbake.png','headline'=>'Every layer. A little luxury.','description'=>'Product showcase & occasion collections','image'=>'assets/showcase/cake.webp'],
- ['key'=>'benus','name'=>'BENU’S NATURALS','category'=>'Natural products & wellness','url'=>'https://banusnaturals.com/','logo'=>'assets/showcase/benus-wordmark.png','headline'=>'Pure goodness naturally.','description'=>'Brand experience & product catalogue','image'=>''],
+ ['key'=>'benus','name'=>'BENU’S NATURALS','category'=>'Natural products & wellness','url'=>'https://benusnaturals.com/','logo'=>'assets/showcase/benus-wordmark.png','headline'=>'Pure goodness naturally.','description'=>'Brand experience & product catalogue','image'=>''],
  ['key'=>'gharnic','name'=>'GHARNIC','category'=>'Food & snacks','url'=>'https://www.gharnic.com/','logo'=>'assets/project-logos/gharnic.png','headline'=>'Good food. Great moments.','description'=>'Product discovery & brand presence','image'=>'assets/showcase/chips.jpg'],
  ['key'=>'swastha','name'=>'Swastha Learning Clinic','category'=>'Child development & education','url'=>'https://swasthalearning.com/','logo'=>'assets/showcase/swastha.png','headline'=>'Every child grows differently.','description'=>'Information & service discovery','image'=>'']
 ];
