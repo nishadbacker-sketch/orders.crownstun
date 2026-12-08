@@ -29,9 +29,11 @@ try{
     // Save fresh account metrics before discovery, so an unrelated campaign failure cannot block KPI refresh.
     ms_meta_apply($d,$a,$meta,[],$insights);
     if(!ms_meta_sync_messages($d,$a,$get,$base,$range)){echo 'Account '.$a['id'].": messaging sync unavailable; check schema and reporting permissions\n";$failed++;}
+    try{
     $objects=[];
     foreach(['campaign'=>['campaigns','id,name,status,effective_status,objective,daily_budget,lifetime_budget,created_time'],'adset'=>['adsets','id,name,status,effective_status,campaign_id,daily_budget,lifetime_budget,start_time,end_time,created_time'],'ad'=>['ads','id,name,status,effective_status,campaign_id,adset_id,created_time']] as $type=>[$edge,$fields])$objects[$type]=ms_meta_pages($get,$base.'/'.$edge,['fields'=>$fields,'limit'=>100]);
     ms_meta_apply($d,$a,$meta,$objects,[]);
+    }catch(Throwable $e){echo 'Account '.$a['id'].": object discovery failed; independent detailed sync continues\n";$failed++;}
     // Detailed datasets are independent and retain previous observations on failure.
     try{$detail=ms_detail_sync($d,$a,$get,$base,$now,true);foreach($detail as $key=>$state){echo 'Account '.$a['id'].' '.$key.': '.$state."\n";if($state==='unavailable')$failed++;}}catch(Throwable $e){echo 'Account '.$a['id'].": expanded data collection unavailable; check database schema and permissions\n";$failed++;}
     echo 'Account '.$a['id'].": core sync completed\n";
