@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
-require __DIR__.'/bootstrap.php';define('CROWN_MARKETING_SUITE',true);require __DIR__.'/marketing-suite-core.php';require __DIR__.'/marketing-meta-core.php';
+require __DIR__.'/bootstrap.php';define('CROWN_MARKETING_SUITE',true);require __DIR__.'/marketing-suite-core.php';require __DIR__.'/marketing-meta-core.php';require __DIR__.'/marketing-detail-sync.php';
 try{
  $path=dirname(__DIR__).'/crownstun-marketing-platforms.php';
  if(!is_readable($path)){echo "No private platform config. No sync performed.\n";exit(1);}
@@ -31,7 +31,10 @@ try{
     if(!ms_meta_sync_messages($d,$a,$get,$base,$range)){echo 'Account '.$a['id'].": messaging sync unavailable; check schema and reporting permissions\n";$failed++;}
     $objects=[];
     foreach(['campaign'=>['campaigns','id,name,status,effective_status,objective,daily_budget,lifetime_budget,created_time'],'adset'=>['adsets','id,name,status,effective_status,campaign_id,daily_budget,lifetime_budget,start_time,end_time,created_time'],'ad'=>['ads','id,name,status,effective_status,campaign_id,adset_id,created_time']] as $type=>[$edge,$fields])$objects[$type]=ms_meta_pages($get,$base.'/'.$edge,['fields'=>$fields,'limit'=>100]);
-    ms_meta_apply($d,$a,$meta,$objects,[]);echo 'Account '.$a['id'].": synced\n";
+    ms_meta_apply($d,$a,$meta,$objects,[]);
+    // Detailed datasets are independent and retain previous observations on failure.
+    try{$detail=ms_detail_sync($d,$a,$get,$base,$now,true);foreach($detail as $key=>$state){echo 'Account '.$a['id'].' '.$key.': '.$state."\n";if($state==='unavailable')$failed++;}}catch(Throwable $e){echo 'Account '.$a['id'].": expanded data collection unavailable; check database schema and permissions\n";$failed++;}
+    echo 'Account '.$a['id'].": core sync completed\n";
    }catch(Throwable $e){
     // No provider body, token or stack trace is logged. Retain previous successful snapshots.
     $d->prepare("UPDATE marketing_accounts SET sync_state='error' WHERE id=? AND sync_requested=1")->execute([$a['id']]);$d->prepare("INSERT INTO marketing_sync_events(account_id,event_type,detail,created_at) VALUES(?,'sync_error','Provider access or validation failed; previous data retained',UTC_TIMESTAMP())")->execute([$a['id']]);echo 'Account '.$a['id'].": sync failed; review credentials, version and permissions\n";$failed++;
