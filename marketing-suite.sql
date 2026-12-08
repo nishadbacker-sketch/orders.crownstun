@@ -68,3 +68,35 @@ CREATE TABLE IF NOT EXISTS marketing_sync_events (
  KEY mse_account (account_id,id),
  FOREIGN KEY (account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- V6 additive schema (existing accounts and reports are retained).
+CREATE TABLE IF NOT EXISTS marketing_detail_snapshots (
+ account_id BIGINT UNSIGNED NOT NULL,
+ dataset VARCHAR(32) NOT NULL,
+ period_start DATE NOT NULL,
+ period_end DATE NOT NULL,
+ payload MEDIUMTEXT NOT NULL,
+ fetched_at DATETIME NOT NULL,
+ PRIMARY KEY(account_id,dataset,period_start,period_end),
+ FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS marketing_detail_health (
+ account_id BIGINT UNSIGNED NOT NULL,
+ dataset VARCHAR(32) NOT NULL,
+ state VARCHAR(20) NOT NULL,
+ detail VARCHAR(180) NOT NULL,
+ attempted_at DATETIME NOT NULL,
+ PRIMARY KEY(account_id,dataset),
+ FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS marketing_messaging_insights (
+ account_id BIGINT UNSIGNED NOT NULL,
+ period_date DATE NOT NULL,
+ messaging_conversations DECIMAL(18,4) NULL,
+ messaging_cost DECIMAL(18,4) NULL,
+ whatsapp_conversations DECIMAL(18,4) NULL,
+ whatsapp_cost DECIMAL(18,4) NULL,
+ fetched_at DATETIME NOT NULL,
+ PRIMARY KEY(account_id,period_date),
+ FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
