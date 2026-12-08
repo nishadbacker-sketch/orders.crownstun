@@ -32,3 +32,40 @@
 
 /* Compact four-module navigation on mobile. */
 @media(max-width:650px){.cw-module-sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.cw-module-sidebar nav a{min-height:36px}.cw-module-sidebar .cw-module-brand strong{font-size:15px}}
+
+/* Enterprise workspace design system v5 — scoped to the authenticated shell. */
+.cw-module-shell{--cw-ink:#152d49;--cw-muted:#52657e;--cw-line:#d9e2ec;--cw-paper:#fff;--cw-bg:#f4f6f9;--cw-gold:#d8b66a;--cw-radius:12px;grid-template-columns:218px minmax(0,1fr);background:var(--cw-bg);color:var(--cw-ink)}
+.cw-module-shell,.cw-module-shell *{box-sizing:border-box}
+.cw-module-shell>.main{padding:clamp(18px,2.4vw,32px);min-width:0;scroll-padding-top:18px}
+.cw-module-shell .cw-module-sidebar{padding:23px 13px;background:linear-gradient(160deg,#102542,#183b60);border-right:1px solid #233e5c}
+.cw-module-brand{padding:2px 5px 13px;border-bottom:1px solid #ffffff22}
+.cw-module-sidebar nav a{min-height:44px;font-size:13px;border-radius:8px;padding:10px;line-height:1.3}
+.cw-module-sidebar nav a.active{background:#ffffff15;border-color:#eac56e55;box-shadow:inset 3px 0 #eac56e}
+.cw-module-shell>.main :is(.cw-page-head,.hub-top,.cw-report-head,.top) h1{font-size:clamp(23px,2.65vw,34px);line-height:1.18;font-weight:750;letter-spacing:-.035em;color:var(--cw-ink)}
+.cw-module-shell>.main :is(.panel,.card,.fin-panel,.hub-card,.cw-course-card){border-radius:var(--cw-radius);border-color:var(--cw-line)}
+.cw-module-shell>.main :is(.scroll,.fin-scroll,.table-wrap){max-width:100%;overscroll-behavior-x:contain}
+.cw-module-shell>.main :is(th,td){font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.cw-module-shell>.main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){max-width:100%;min-height:40px}
+.cw-module-shell>.main :is(button,.cw-primary-btn,.cw-outline-btn,.fin-button){min-height:40px}
+.cw-module-shell :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #a5792e;outline-offset:3px}
+.cw-module-tabs{border-color:var(--cw-line);border-radius:10px;gap:4px}
+.cw-module-tabs a{min-height:40px;display:inline-flex;align-items:center}
+.cw-module-shell .cw-module-sidebar .cw-module-signout{display:block;width:100%;text-align:left;background:transparent;color:#dbe6f6;border:1px solid #ffffff25;border-radius:8px;font:inherit;font-size:12px;padding:9px 10px;cursor:pointer;margin-top:8px}
+.cw-module-sidebar .cw-module-signout:hover{background:#ffffff10}
+.cw-skip-workspace{position:absolute;left:10px;top:10px;z-index:50;transform:translateY(-180%);padding:12px 16px;border-radius:8px;background:#fff;color:#112b4b;font-weight:700}
+.cw-skip-workspace:focus{transform:none}
+@media(max-width:820px){.cw-module-shell{grid-template-columns:188px minmax(0,1fr)}.cw-module-sidebar nav a{font-size:12px}.cw-module-shell>.main{padding:18px}}
+@media(max-width:650px){
+ .cw-module-shell{display:block;height:auto;min-height:100vh;overflow:visible}
+ .cw-module-shell .cw-module-sidebar{position:relative;height:auto;padding:10px 12px;overflow:visible;border:0}
+ .cw-module-brand{padding:0 0 8px}
+ .cw-module-sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px;white-space:normal;overflow:visible}
+ .cw-module-sidebar nav a{min-height:44px;font-size:11px;padding:6px 4px;text-align:center;justify-content:center;gap:5px}
+ .cw-module-sidebar nav a[data-module=finance]{grid-column:span 2}
+ .cw-module-shell>.main{height:auto;overflow:visible;padding:14px;scroll-padding-top:12px}
+ .cw-module-tabs{overflow-x:auto;flex-wrap:nowrap;max-width:100%;padding:5px}
+ .cw-module-tabs a{flex:none;min-height:40px;padding:8px 10px}
+ .cw-module-shell>.main :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){font-size:16px}
+ .cw-module-shell>.main :is(.cw-page-head,.hub-top,.top){align-items:flex-start}
+}
+@media print{.cw-module-sidebar,.cw-module-tabs,.cw-skip-workspace,.cw-module-shell form,.cw-module-shell .fin-button{display:none!important}.cw-module-shell{display:block!important;background:white;height:auto!important;overflow:visible!important}.cw-module-shell>.main{padding:0!important;overflow:visible!important;height:auto!important}.cw-module-shell .fin-scroll{overflow:visible}.cw-module-shell table{min-width:0!important;font-size:10px}.cw-module-shell .fin-panel{break-inside:avoid}}
