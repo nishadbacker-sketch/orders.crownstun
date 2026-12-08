@@ -34,10 +34,10 @@ function cseo_request(string $url,?string $body=null,?string $token=null):array{
   $hint=match(true){
    in_array('SERVICE_DISABLED',$reasons,true)||in_array('accessNotConfigured',$reasons,true)=>'Enable Google Search Console API specifically in project crownstun-marketing.',
    in_array('ACCESS_TOKEN_SCOPE_INSUFFICIENT',$reasons,true)||in_array('insufficientPermissions',$reasons,true)=>'Check the webmasters.readonly OAuth scope and Search Console permissions.',
-   $token===null&&$code===403=>'Check service-account status and Google Cloud organisation/security policy.',
-   $code===403=>'Check the Search Console API is enabled in project crownstun-marketing and the service account has property access.',
+   $token===null&&$code===403=>'Check Google OAuth credentials and Cloud organisation/security policy.',
+   $code===403=>'Check the Search Console API is enabled in project crownstun-marketing and the selected Google identity has property access.',
    $code===400=>'Check the credential, server clock and request parameters.',
-   $code===401=>'Check or rotate the service account key.',
+   $code===401=>'Check the OAuth configuration or reconnect the Google identity.',
    $code===429=>'Google API quota reached. Retry later.',
    default=>'Check network connectivity and server configuration.'
   };
@@ -46,7 +46,9 @@ function cseo_request(string $url,?string $body=null,?string $token=null):array{
  try{$r=json_decode($raw,true,64,JSON_THROW_ON_ERROR);}catch(Throwable $e){throw new DomainException('Invalid Google response.');}
  if(!is_array($r))throw new DomainException('Invalid Google response.');return $r;
 }
+require_once __DIR__.'/marketing-seo-oauth.php';
 function cseo_token():string{
+ if(is_file(CSEO_OAUTH_CLIENT))return cseo_oauth_refresh();
  $k=cseo_credentials();if(!function_exists('openssl_sign'))throw new DomainException('PHP OpenSSL is required.');
  $now=time();$head=cseo_b64(json_encode(['alg'=>'RS256','typ'=>'JWT'],JSON_THROW_ON_ERROR));$claims=cseo_b64(json_encode(['iss'=>CSEO_EMAIL,'scope'=>CSEO_SCOPE,'aud'=>'https://oauth2.googleapis.com/token','iat'=>$now,'exp'=>$now+3000],JSON_THROW_ON_ERROR));$unsigned=$head.'.'.$claims;
  if(!openssl_sign($unsigned,$sig,$k['private_key'],OPENSSL_ALGO_SHA256))throw new DomainException('Could not sign the Google credential.');

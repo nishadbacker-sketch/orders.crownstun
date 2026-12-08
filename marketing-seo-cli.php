@@ -5,6 +5,7 @@ if(PHP_SAPI!=='cli'){http_response_code(403);exit;}
 define('CROWN_SEO_ADMIN',true);
 require __DIR__.'/marketing-seo-core.php';
 try {
+ echo "Authentication method: ".cseo_oauth_mode()."\n";
  $token=cseo_token();
  echo "Google OAuth authentication: successful\n";
  $sites=cseo_sites($token);

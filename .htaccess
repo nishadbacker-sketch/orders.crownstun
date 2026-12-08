@@ -126,3 +126,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <Files "marketing-seo-cli.php">
  Require all denied
 </Files>
+
+<FilesMatch "^(marketing-seo-oauth\\.php|crownstun-google-oauth-(client|token)\\.json(?:\\..*)?)$">
+ Require all denied
+</FilesMatch>
