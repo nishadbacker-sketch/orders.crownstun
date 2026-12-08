@@ -6,3 +6,45 @@
 .exd .ex-panel{background:#fff;border:1px solid var(--ex-line);border-radius:9px;min-width:0;overflow:hidden;margin:0}.exd .ex-panel>h2,.exd .ex-panel>h3{background:var(--ex-navy);color:#fff;padding:7px 10px;font-size:13px;line-height:1.35;font-weight:750;display:flex;align-items:center;gap:7px}.exd .ex-inner{padding:11px;min-width:0}.exd .ex-note{font-size:11px;color:var(--ex-muted);line-height:1.45;margin:5px 0}.exd .ex-empty{padding:12px;background:#f6f8fb;border:1px dashed #cfdbe8;border-radius:7px;color:var(--ex-muted);font-size:12px;line-height:1.5}.exd .ex-three{display:grid;grid-template-columns:1.16fr 1fr 1fr;gap:8px;margin:8px 0}.exd .ex-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exd .ex-section{margin:10px 0}.exd .ex-number{display:grid;place-items:center;color:#112b4b;background:#e8c77e;border-radius:4px;padding:2px 7px;font-weight:800}.exd .ex-table{overflow:auto;max-width:100%}.exd table{width:100%;min-width:0!important;border-collapse:collapse;text-align:left}.exd th,.exd td{font-size:11px;line-height:1.4;padding:7px 6px;vertical-align:top;border-bottom:1px solid #e8edf3;overflow-wrap:anywhere}.exd th{background:#eef3f8;color:#42566e;font-weight:700;text-transform:none;letter-spacing:0}.exd .ex-table.wide table{min-width:530px!important}.exd .ex-tag{display:inline-block;color:#254968;background:#eaf0f6;font-size:10px;padding:3px 5px;border-radius:4px}.exd .ex-kv{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e7edf4;padding:7px 0;font-size:12px}.exd .ex-kv strong{text-align:right;overflow-wrap:anywhere}.exd .ex-stage{display:flex;justify-content:space-between;gap:8px;background:#edf3f9;color:var(--ex-navy);padding:7px 9px;margin:5px 0;border-left:3px solid #315d89;border-radius:4px}.exd .ex-stage:nth-child(even){border-left-color:var(--ex-teal)}.exd .ex-stage strong{font-weight:750}.exd .ex-list{margin:6px 0;padding-left:17px}.exd .ex-list li{margin:5px 0}.exd .ex-links{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.exd .ex-links a{font-size:11px;font-weight:700;text-decoration:none;background:#edf2f7;border-radius:5px;padding:6px 8px}.exd .ex-links a:hover{text-decoration:underline}.exd .ex-chart{width:100%;display:block;min-height:180px;max-height:250px}.exd .ex-chart text{font-family:system-ui,sans-serif;font-size:11px;fill:#52647b}.exd .ex-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;margin:4px 0 7px}.exd .ex-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}.exd .ex-bar{height:8px;background:#edf1f5;border-radius:4px;overflow:hidden;margin:4px 0}.exd .ex-bar i{display:block;background:var(--ex-teal);height:100%}.exd .ex-register{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.exd .ex-register a{display:block;text-decoration:none;background:#f5f7fa;border:1px solid var(--ex-line);border-radius:6px;padding:9px;font-weight:650}.exd .ex-register small{display:block;font-weight:400;color:var(--ex-muted);font-size:11px}.exd details summary{color:#24538c;cursor:pointer;font-size:11px}
 @media(max-width:1250px){.exd .ex-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:900px){.exd .ex-three{grid-template-columns:repeat(2,minmax(0,1fr))}.exd .ex-three>.ex-panel:last-child{grid-column:1/-1}}@media(max-width:600px){.exd .ex-kpis,.exd .ex-register{grid-template-columns:repeat(2,minmax(0,1fr))}.exd .ex-three,.exd .ex-two{grid-template-columns:1fr}.exd .ex-three>.ex-panel:last-child{grid-column:auto}.exd .ex-head{padding:12px}.exd .ex-filter{width:100%}.exd .ex-filter label{flex:1;min-width:0}.exd .ex-filter select{max-width:100%}.exd .ex-inner{padding:9px}.exd .ex-chart{min-height:120px}.exd .ex-kpi small{min-height:0}.exd .ex-table table{min-width:360px!important}}
 .exd .ex-fresh{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;padding:10px 12px;border:1px solid #c5ddce;border-radius:8px;background:#eff8f3;color:#24523b;margin:8px 0;font-size:12px}.exd .ex-fresh small{display:block;width:100%;font-size:11px;color:inherit}.exd .ex-stale{background:#fff4df;color:#79501b;border-color:#e9d3a4}.exd .ex-fresh span{font-size:11px;overflow-wrap:anywhere}.exd .ex-filter{max-width:100%}
+
+/* Accessible executive report layout, charts and legible responsive type. */
+.exd{font-size:14px;--ex-chart-ink:#42566e;--ex-chart-grid:#dce5ef;--ex-spend:#315d89;--ex-reach:#17766c;--ex-impressions:#77539c;--ex-clicks:#a87528}
+.exd .ex-kpis{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:12px 0 20px}
+.exd .ex-kpi{padding:15px 13px}
+.exd .ex-kpi small{font-size:13px;min-height:0;line-height:1.45}
+.exd .ex-kpi strong{font-size:clamp(21px,2.2vw,29px);letter-spacing:-.025em;word-break:normal;overflow-wrap:break-word}
+.exd .ex-kpi em,.exd .ex-meta,.exd .ex-note,.exd .ex-fresh small,.exd .ex-fresh span{font-size:13px;line-height:1.55}
+.exd .ex-panel>h2,.exd .ex-panel>h3{font-size:16px;padding:12px 15px;line-height:1.4}
+.exd .ex-inner{padding:16px}.exd .ex-section{margin:16px 0}
+.exd .ex-three,.exd .ex-two{gap:14px}.exd .ex-three{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.exd th,.exd td{font-size:13px;padding:11px 9px;line-height:1.5;overflow-wrap:normal}
+.exd .ex-table.wide table{min-width:650px!important}
+.exd .ex-kv,.exd .ex-links a,.exd details summary,.exd .ex-legend,.exd .ex-filter label{font-size:13px}
+.exd .ex-filter select,.exd .ex-filter button{font-size:14px}
+.exd .ex-chart{min-height:220px;max-height:340px}
+.exd .ex-chart text{fill:var(--ex-chart-ink);font-size:12px}
+.exd .ex-chart line[stroke="#dce5ef"]{stroke:var(--ex-chart-grid)}
+.exd .ex-chart rect[fill="#315d89"]{fill:var(--ex-spend)}
+.exd .ex-chart line[stroke="#17766c"]{stroke:var(--ex-reach)}
+.exd .ex-chart circle[fill="#17766c"]{fill:var(--ex-reach)}
+.exd .ex-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.exd .ex-visual{margin:0;padding:15px;border:1px solid var(--ex-line);border-radius:10px;min-width:0;background:var(--ex-chart-paper,#f8fafc)}
+.exd .ex-visual figcaption{font-size:15px;font-weight:750;margin-bottom:13px;color:var(--ex-navy)}
+.exd .ex-bar-row{display:grid;grid-template-columns:minmax(45px,auto) minmax(35px,1fr) minmax(68px,auto);gap:9px;align-items:center;margin:10px 0;font-size:13px}
+.exd .ex-bar-row>span{overflow-wrap:anywhere;color:var(--ex-muted);max-width:125px}
+.exd .ex-bar-row>strong{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.exd .ex-bar-track{height:13px;border-radius:4px;background:var(--ex-track,#dfe7ef);overflow:hidden}
+.exd .ex-bar-track i{height:100%;display:block;background:var(--ex-spend);border-radius:4px}
+.exd .ex-bar-track i.reach{background:var(--ex-reach)}.exd .ex-bar-track i.impressions{background:var(--ex-impressions)}.exd .ex-bar-track i.clicks{background:var(--ex-clicks)}
+.exd .ex-journey{display:grid;gap:13px}.exd .ex-journey>div{position:relative;border:1px solid var(--ex-line);border-left:4px solid var(--ex-teal);padding:10px 12px;border-radius:6px;display:flex;justify-content:space-between;gap:10px}
+.exd .ex-journey>div:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-17px;color:var(--ex-muted);font-size:13px}
+.exd .ex-report-details{margin-top:12px}.exd .ex-report-details summary{padding:12px 0;font-weight:700}
+@media(max-width:900px){.exd .ex-visual-grid{grid-template-columns:1fr}.exd .ex-three>.ex-panel:last-child{grid-column:auto}}
+@media(max-width:600px){.exd .ex-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.exd .ex-kpi{padding:12px 9px}.exd .ex-kpi strong{font-size:21px}.exd .ex-inner,.exd .ex-visual{padding:12px}.exd .ex-chart{min-height:150px}.exd .ex-two{grid-template-columns:1fr}.exd .ex-bar-row{gap:6px;font-size:12px}.exd .ex-bar-row>strong{font-size:12px}.exd .ex-table.wide table{min-width:650px!important}}
+@media screen{
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark]) .exd{--ex-chart-paper:#172436;--ex-track:#304158;--ex-chart-ink:#c6d6ea;--ex-chart-grid:#34485e;--ex-spend:#78acee;--ex-reach:#65d4bc;--ex-impressions:#bda0f0;--ex-clicks:#e5bb73}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark]) .exd .ex-number{color:#112b4b}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark]) .exd .ex-fresh :is(strong,span,small){color:inherit}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark]) .exd .ex-kv{border-color:var(--ex-line)}
+.cw-module-shell:has(.cw-module-sidebar[data-cw-theme=dark]) .exd .ex-bar-track{background:var(--ex-track)}
+}
