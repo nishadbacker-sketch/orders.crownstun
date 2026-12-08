@@ -8,9 +8,9 @@ RewriteRule ^(\.well-known/oauth-(protected-resource(/seo-mcp\.php)?|authorizati
 RewriteRule ^seo-mcp\.php$ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
 # Public crawler files are host-specific, without exposing private modules.
-RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator)\.crownstun\.com$ [NC]
+RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator|cv)\.crownstun\.com$ [NC]
 RewriteRule ^robots\.txt$ public-robots.php [L]
-RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator)\.crownstun\.com$ [NC]
+RewriteCond %{HTTP_HOST} ^(orders|website|marketing|microgreens|candle|skillsincubator|cv)\.crownstun\.com$ [NC]
 RewriteRule ^sitemap\.xml$ public-sitemap.php [L]
 
 # Canonical public landing pages. Only explicit GET/HEAD requests redirect.
@@ -69,6 +69,24 @@ RewriteRule ^$ candle-class.html [L]
 RewriteCond %{HTTP_HOST} ^(website|microgreens|marketing|skillsincubator|candle)\.crownstun\.com$ [NC]
 RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
 RewriteRule ^(admin\.php|finance\.php|workspace\.php|marketing-suite\.php|marketing\.php|fusion-fresh-microgreens/admin\.php)$ https://orders.crownstun.com/$1 [R=302,L]
+
+# CV Mate shares the Orders document root; only its public page is exposed.
+RewriteCond %{HTTP_HOST} ^cv\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+cv-mate\.html[?\s] [NC]
+RewriteRule ^cv-mate\.html$ / [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^cv\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^$ cv-mate.html [L]
+
+RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+cv-mate\.html[?\s] [NC]
+RewriteRule ^cv-mate\.html$ https://cv.crownstun.com/ [R=302,L]
+
+RewriteCond %{HTTP_HOST} ^cv\.crownstun\.com$ [NC]
+RewriteRule !^(cv-mate\.html|public-robots\.php|public-sitemap\.php|assets/crownstun-favicon\.(svg|png))$ - [F,L]
 
 # Isolate public aliases to the intended service and existing public assets.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
