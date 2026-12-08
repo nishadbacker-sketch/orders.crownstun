@@ -38,3 +38,11 @@ CREATE TABLE IF NOT EXISTS cv_email_auth (
  auth_version INT UNSIGNED NOT NULL DEFAULT 1,
  FOREIGN KEY(account_id) REFERENCES cv_accounts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS cv_receipt_mail (
+ order_id BIGINT UNSIGNED PRIMARY KEY,
+ state ENUM('sending','sent','review') NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ sent_at DATETIME NULL,
+ FOREIGN KEY(order_id) REFERENCES cv_orders(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
