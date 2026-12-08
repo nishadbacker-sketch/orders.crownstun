@@ -1,7 +1,7 @@
 <?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&$offer["known"]&&agency_public_enabled(); require __DIR__."/project-showcase.php"; ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
-<head><link rel="icon" type="image/svg+xml" href="/assets/crownstun-favicon.svg?v=1">
+<head><link rel="icon" type="image/png" sizes="120x120" href="/assets/crownstun-favicon.png?v=2">
     <meta name="google-site-verification" content="KimICl0sLMBJEzHSRETcxX0JAxMa9vsEBcZE07A4jEE">
 <meta name="order-csrf" content="<?= htmlspecialchars(csrf(), ENT_QUOTES, 'UTF-8') ?>">
     <meta charset="UTF-8">
