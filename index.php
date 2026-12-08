@@ -161,6 +161,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 <a href="#offer">Exclusive Offer</a>
                 <a href="#package">Website Packages</a>
                 <a href="#recent-projects">Recent Projects</a>
+                <a href="/cv-mate.html">CV Mate</a>
             </nav>
             <div class="cw-web-actions" aria-label="Booking and secure login">
                 <a class="cw-web-button cw-web-outline" href="<?= $offer["open"]?"#order-builder":"https://wa.me/919072075455" ?>"><?= $publicBooking?"Book Online":"Start Booking" ?></a>
