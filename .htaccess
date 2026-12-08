@@ -122,3 +122,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <FilesMatch "^(marketing-seo-core\\.php|crownstun-search-console\\.json)$">
  Require all denied
 </FilesMatch>
+
+<Files "marketing-seo-cli.php">
+ Require all denied
+</Files>
