@@ -34,7 +34,7 @@ RewriteCond %{HTTP_HOST} ^skillsincubator\.crownstun\.com$ [NC]
 RewriteRule !^(skills-incubator\.html|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^candle\.crownstun\.com$ [NC]
-RewriteRule !^(candle-class\.html|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.(webp|png))|privacy\.php)$ - [F,L]
+RewriteRule !^(candle-class\.html|assets/(crownstun-marketing-partner\.svg|crownstun-official-horizontal\.(webp|png)|crownstun-official-horizontal-transparent\.png)|privacy\.php)$ - [F,L]
 
 Options -Indexes
 DirectoryIndex index.php
