@@ -14,7 +14,7 @@ function ms_detail_rows(array $rows):array{
  $labels=['date_start','date_stop','campaign_id','campaign_name','adset_id','adset_name','ad_id','ad_name','age','gender','publisher_platform','platform_position','device_platform','impression_device','region','country'];
  $numbers=['spend','impressions','reach','clicks','inline_link_clicks','unique_inline_link_clicks','inline_link_click_ctr','cost_per_inline_link_click','frequency','cpm','ctr','cpc'];
  foreach($rows as $r){
-  $row=[];foreach($labels as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=mb_substr((string)$r[$k],0,180);
+  $row=[];foreach($labels as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=(function_exists('mb_substr')?mb_substr((string)$r[$k],0,180):substr((string)$r[$k],0,180));
   foreach($numbers as $k)if(isset($r[$k])&&is_numeric($r[$k])&&is_finite((float)$r[$k])&&(float)$r[$k]>=0)$row[$k]=(float)$r[$k];
   foreach(['actions','cost_per_action_type'] as $group){$vals=[];if(is_array($r[$group]??null))foreach($r[$group] as $act){if(!is_array($act))continue;$type=$act['action_type']??null;$n=$act['value']??null;if(!is_string($type)||!in_array($type,['onsite_conversion.messaging_conversation_started_7d','landing_page_view','link_click','post_reaction','comment','post','post_engagement','lead'],true)||!is_numeric($n)||!is_finite((float)$n)||(float)$n<0)continue;if(array_key_exists($type,$vals))$vals[$type]=null;else $vals[$type]=(float)$n;}$row[$group]=$vals;}
   $out[]=$row;
@@ -44,6 +44,7 @@ function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmut
    if($daily)$params['time_increment']=1;if($breakdown!=='')$params['breakdowns']=$breakdown;
    if($key==='lifetime'){unset($params['time_range']);$params['date_preset']='maximum';}
    try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$params['fields']=$basic.$extra;$raw=ms_meta_pages($get,$base.'/insights',$params);}
+   if($key==='lifetime'&&count($raw)===1){$rf=$raw[0]['date_start']??null;$rt=$raw[0]['date_stop']??null;if(is_string($rf)&&is_string($rt)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$rf)&&preg_match('/^\d{4}-\d{2}-\d{2}$/D',$rt)&&$rf<=$rt){$from=$rf;$to=$rt;}}
    ms_detail_save($d,$a,$key,$from,$to,ms_detail_rows($raw));$result[$key]=count($raw).' rows';
   }catch(Throwable $e){
    $result[$key]='unavailable';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error','Provider or database rejected dataset; previous snapshot retained',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key]);
