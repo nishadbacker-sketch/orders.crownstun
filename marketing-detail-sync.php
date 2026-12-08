@@ -1,0 +1,68 @@
+<?php
+declare(strict_types=1);
+if(!defined('CROWN_MARKETING_SUITE')){http_response_code(403);exit;}
+/* Independent, replace-on-success aggregate datasets. No customer-level data. */
+function ms_detail_tables(PDO $d):void{
+ $d->exec("CREATE TABLE IF NOT EXISTS marketing_detail_snapshots(account_id BIGINT UNSIGNED NOT NULL,dataset VARCHAR(32) NOT NULL,period_start DATE NOT NULL,period_end DATE NOT NULL,payload MEDIUMTEXT NOT NULL,fetched_at DATETIME NOT NULL,PRIMARY KEY(account_id,dataset,period_start,period_end),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+ $d->exec("CREATE TABLE IF NOT EXISTS marketing_detail_health(account_id BIGINT UNSIGNED NOT NULL,dataset VARCHAR(32) NOT NULL,state VARCHAR(20) NOT NULL,detail VARCHAR(180) NOT NULL,attempted_at DATETIME NOT NULL,PRIMARY KEY(account_id,dataset),FOREIGN KEY(account_id) REFERENCES marketing_accounts(id) ON DELETE RESTRICT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function ms_detail_catalog():array{
+ return ['links'=>'Link traffic','campaign'=>'Campaign performance','adset'=>'Ad set performance','ad'=>'Individual ad performance','age_gender'=>'Age and gender','placement'=>'Platform and placement','device'=>'Device performance','region'=>'Geographical delivery','targeting'=>'Configured targeting','account_budget'=>'Account billing fields','week_current'=>'Last seven completed days','week_prior'=>'Previous seven days','month'=>'Month to date (completed days)','year'=>'Year to date (completed days)','lifetime'=>'Lifetime account performance'];
+}
+function ms_detail_rows(array $rows):array{
+ $out=[];
+ $labels=['date_start','date_stop','campaign_id','campaign_name','adset_id','adset_name','ad_id','ad_name','age','gender','publisher_platform','platform_position','device_platform','impression_device','region','country'];
+ $numbers=['spend','impressions','reach','clicks','inline_link_clicks','unique_inline_link_clicks','inline_link_click_ctr','cost_per_inline_link_click','frequency','cpm','ctr','cpc'];
+ foreach($rows as $r){
+  $row=[];foreach($labels as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=mb_substr((string)$r[$k],0,180);
+  foreach($numbers as $k)if(isset($r[$k])&&is_numeric($r[$k])&&is_finite((float)$r[$k])&&(float)$r[$k]>=0)$row[$k]=(float)$r[$k];
+  foreach(['actions','cost_per_action_type'] as $group){$vals=[];if(is_array($r[$group]??null))foreach($r[$group] as $act){if(!is_array($act))continue;$type=$act['action_type']??null;$n=$act['value']??null;if(!is_string($type)||!in_array($type,['onsite_conversion.messaging_conversation_started_7d','landing_page_view','link_click','post_reaction','comment','post','post_engagement','lead'],true)||!is_numeric($n)||!is_finite((float)$n)||(float)$n<0)continue;if(array_key_exists($type,$vals))$vals[$type]=null;else $vals[$type]=(float)$n;}$row[$group]=$vals;}
+  $out[]=$row;
+ }
+ return $out;
+}
+function ms_detail_save(PDO $d,array $a,string $key,string $from,string $to,array $rows):void{
+ $json=json_encode($rows,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);if(strlen($json)>4000000)throw new RuntimeException('Dataset exceeds safe storage limit');
+ $d->beginTransaction();try{
+  $q=$d->prepare("SELECT a.id FROM marketing_accounts a JOIN marketing_clients c ON c.id=a.client_id WHERE a.id=? AND a.client_id=? AND a.provider='meta' AND a.external_id=? AND a.sync_requested=1 AND c.archived=0 FOR UPDATE");$q->execute([$a['id'],$a['client_id'],$a['external_id']]);if(!$q->fetchColumn())throw new RuntimeException('Account mapping changed');
+  $q=$d->prepare("INSERT INTO marketing_detail_snapshots(account_id,dataset,period_start,period_end,payload,fetched_at) VALUES(?,?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE payload=VALUES(payload),fetched_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key,$from,$to,$json]);
+  $q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key,$rows?'available':'empty',count($rows).' provider rows returned']);
+  $d->commit();
+ }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
+}
+function ms_detail_sync(PDO $d,array $a,callable $get,string $base,DateTimeImmutable $now,bool $full=true):array{
+ ms_detail_tables($d);$today=$now->format('Y-m-d');$y=$now->modify('-1 day')->format('Y-m-d');$last7=$now->modify('-7 days')->format('Y-m-d');
+ $fields='date_start,date_stop,spend,impressions,reach,clicks,inline_link_clicks,unique_inline_link_clicks,inline_link_click_ctr,cost_per_inline_link_click,frequency,cpm,ctr,cpc,actions,cost_per_action_type';
+ $basic='date_start,date_stop,spend,impressions,reach,clicks';
+ $sets=['links'=>['account','', $last7,$today, true], 'campaign'=>['campaign','',$last7,$today,true], 'adset'=>['adset','',$last7,$today,true], 'ad'=>['ad','',$last7,$today,true], 'age_gender'=>['account','age,gender',$y,$y,false], 'placement'=>['account','publisher_platform,platform_position',$y,$y,false], 'device'=>['account','impression_device',$y,$y,false], 'region'=>['account','region',$y,$y,false], 'week_current'=>['account','',$last7,$y,false], 'week_prior'=>['account','',$now->modify('-14 days')->format('Y-m-d'),$now->modify('-8 days')->format('Y-m-d'),false], 'month'=>['account','',$now->modify('-1 day')->format('Y-m-01'),$y,false], 'year'=>['account','',$now->modify('-1 day')->format('Y-01-01'),$y,false], 'lifetime'=>['account','',$today,$today,false]];
+ if(!$full)$sets=array_intersect_key($sets,array_flip(['links','campaign']));
+ $result=[];
+ foreach($sets as $key=>[$level,$breakdown,$from,$to,$daily]){
+  try{
+   $extra=$level==='campaign'?',campaign_id,campaign_name':($level==='adset'?',campaign_id,campaign_name,adset_id,adset_name':($level==='ad'?',campaign_id,campaign_name,adset_id,adset_name,ad_id,ad_name':''));
+   $params=['level'=>$level,'fields'=>$fields.$extra,'time_range'=>json_encode(['since'=>$from,'until'=>$to],JSON_THROW_ON_ERROR),'limit'=>100];
+   if($daily)$params['time_increment']=1;if($breakdown!=='')$params['breakdowns']=$breakdown;
+   if($key==='lifetime'){unset($params['time_range']);$params['date_preset']='maximum';}
+   try{$raw=ms_meta_pages($get,$base.'/insights',$params);}catch(MsMetaRequestException $e){$params['fields']=$basic.$extra;$raw=ms_meta_pages($get,$base.'/insights',$params);}
+   ms_detail_save($d,$a,$key,$from,$to,ms_detail_rows($raw));$result[$key]=count($raw).' rows';
+  }catch(Throwable $e){
+   $result[$key]='unavailable';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error','Provider or database rejected dataset; previous snapshot retained',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key]);
+  }
+ }
+ if($full){
+  foreach(['targeting','account_budget'] as $key){
+   try{
+    $rows=[];
+    if($key==='targeting'){
+     $raw=ms_meta_pages($get,$base.'/adsets',['fields'=>'id,name,campaign_id,daily_budget,lifetime_budget,bid_strategy,bid_amount,targeting','limit'=>100]);
+     foreach($raw as $r){$t=is_array($r['targeting']??null)?$r['targeting']:[];$geo=is_array($t['geo_locations']??null)?$t['geo_locations']:[];$locations=[];
+      foreach(['cities','regions','custom_locations','countries'] as $kind)foreach((array)($geo[$kind]??[]) as $g){if(is_string($g)){$locations[]=['type'=>$kind,'name'=>substr($g,0,100)];continue;}if(!is_array($g))continue;$v=['type'=>$kind];foreach(['name','radius','distance_unit','latitude','longitude'] as $k)if(isset($g[$k])&&is_scalar($g[$k]))$v[$k]=$g[$k];$locations[]=$v;}
+      $row=[];foreach(['id','name','campaign_id','daily_budget','lifetime_budget','bid_strategy','bid_amount'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$row['locations']=$locations;foreach(['age_min','age_max','genders'] as $k)if(isset($t[$k]))$row[$k]=$t[$k];$rows[]=$row;
+     }
+    }else{$r=$get($base,['fields'=>'account_id,currency,balance,amount_spent,spend_cap']);$row=[];foreach(['account_id','currency','balance','amount_spent','spend_cap'] as $k)if(isset($r[$k])&&is_scalar($r[$k]))$row[$k]=$r[$k];$rows[]=$row;}
+    ms_detail_save($d,$a,$key,$today,$today,$rows);$result[$key]=count($rows).' rows';
+   }catch(Throwable $e){$result[$key]='unavailable';$q=$d->prepare("INSERT INTO marketing_detail_health(account_id,dataset,state,detail,attempted_at) VALUES(?,?,'error','Provider or database rejected dataset; previous snapshot retained',UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE state=VALUES(state),detail=VALUES(detail),attempted_at=UTC_TIMESTAMP()");$q->execute([$a['id'],$key]);}
+  }
+ }
+ return $result;
+}
