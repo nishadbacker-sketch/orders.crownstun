@@ -25,3 +25,6 @@ jobs:
 
       - name: Public SEO canonical and crawler checks
         run: php tests/seo-crawl-unit.php
+
+      - name: Sitemap write permission isolation
+        run: php tests/seo-sitemap-write-unit.php

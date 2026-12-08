@@ -176,3 +176,7 @@ RedirectMatch 404 "(^|/)\.git(/|$)"
 <Files "seo-crawl-unit.php">
  Require all denied
 </Files>
+
+<FilesMatch "^(marketing-seo-sitemaps\.php|seo-sitemap-write-unit\.php|crownstun-google-sitemap-token\.json(\..*)?)$">
+ Require all denied
+</FilesMatch>
