@@ -19,11 +19,13 @@ try{
   $action=$_POST['action']??'';
   if($action==='refresh_meta'&&$tab==='overview'){
    $account=ms_id($_POST['account']??null);$mode=($_POST['period']??'')==='yesterday'?'yesterday':'today';
-   $key='meta_refresh_'.$account;$last=(int)($_SESSION[$key]??0);
+   $dataset=is_string($_POST['dataset']??null)&&$_POST['dataset']!==''?$_POST['dataset']:null;
+   if($dataset!==null){require_once __DIR__.'/marketing-detail-sync.php';if(!array_key_exists($dataset,ms_detail_catalog()))throw new DomainException('Invalid data category.');}
+   $key='meta_refresh_'.$account.'_'.($dataset??'core');$last=(int)($_SESSION[$key]??0);
    if(time()-$last<60){$_SESSION['ms_notice']='Please allow at least one minute between manual Meta sync requests.';}
    else{
     $_SESSION[$key]=time();require_once __DIR__.'/marketing-meta-core.php';
-    try{$_SESSION['ms_notice']=ms_meta_refresh_insights($d,$id,$account);}catch(DomainException $e){$_SESSION['ms_notice']=$e->getMessage();}catch(Throwable $e){$_SESSION['ms_notice']='Meta sync unavailable; check server configuration and Connections. Existing data retained.';}
+    try{$_SESSION['ms_notice']=ms_meta_refresh_insights($d,$id,$account,$dataset);}catch(DomainException $e){$_SESSION['ms_notice']=$e->getMessage();}catch(Throwable $e){$_SESSION['ms_notice']='Meta sync unavailable; check server configuration and Connections. Existing data retained.';}
    }
    header('Location: marketing-suite.php?'.http_build_query(['client'=>$id,'tab'=>'overview','account'=>$account,'period'=>$mode]),true,303);exit;
   }
