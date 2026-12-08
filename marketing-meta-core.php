@@ -85,3 +85,31 @@ function ms_meta_apply(PDO $d,array $account,array $meta,array $objects,array $i
   $d->commit();
  }catch(Throwable $e){if($d->inTransaction())$d->rollBack();throw $e;}
 }
+
+/** On-demand account insights only. No campaign writes, no credential disclosure. */
+function ms_meta_refresh_insights(PDO $d,int $client,int $accountId):string{
+ $q=$d->prepare("SELECT a.* FROM marketing_accounts a JOIN marketing_clients c ON c.id=a.client_id WHERE a.id=? AND a.client_id=? AND a.provider='meta' AND a.sync_requested=1 AND c.archived=0");
+ $q->execute([$accountId,$client]);$a=$q->fetch();if(!$a)throw new DomainException('Enable sync for the selected Meta account in Connections first.');
+ $path=dirname(__DIR__).'/crownstun-marketing-platforms.php';
+ if(!is_readable($path))throw new DomainException('Private Meta platform configuration is not installed on the server.');
+ $cfg=require $path;
+ if(!is_array($cfg)||($cfg['enabled']??false)!==true)throw new DomainException('Server Meta synchronization is disabled.');
+ $version=$cfg['meta_version']??null;$b=$cfg['meta_accounts'][$a['external_id']]??null;
+ if(!is_string($version)||!is_array($b)||($b['client_id']??null)!==(int)$a['client_id']||!is_string($b['token']??null)||$b['token']==='')throw new DomainException('Selected account requires a valid private server credential binding.');
+ if((int)$d->query("SELECT GET_LOCK('crownstun_meta_sync_v1',0)")->fetchColumn()!==1)return 'A synchronization is already running. Reload the dashboard after it completes.';
+ try{
+  $get=static fn(string $p,array $params):array=>ms_meta_get($version,$p,$params,$b['token']);$base='act_'.$a['external_id'];
+  $meta=$get($base,['fields'=>'account_id,currency,timezone_name']);
+  $zone=$meta['timezone_name']??null;
+  if(!is_string($zone)||!in_array($zone,DateTimeZone::listIdentifiers(),true))throw new RuntimeException('Unverified timezone.');
+  $now=new DateTimeImmutable('now',new DateTimeZone($zone));$range=['since'=>$now->modify('-7 days')->format('Y-m-d'),'until'=>$now->format('Y-m-d')];
+  $insights=ms_meta_pages($get,$base.'/insights',['level'=>'account','fields'=>'date_start,date_stop,spend,impressions,reach,clicks','time_range'=>json_encode($range,JSON_THROW_ON_ERROR),'time_increment'=>1,'limit'=>100]);
+  ms_meta_apply($d,$a,$meta,[],$insights);
+  return 'Meta account insights synchronized. '.count($insights).' daily rows returned. Missing dates remain unavailable; campaign discovery uses the scheduled worker.';
+ }catch(Throwable $e){
+  $detail=$e instanceof MsMetaRequestException&&preg_match('/^HTTP [0-9]{1,3}(?:; (?:cURL error|Meta code|Meta error_subcode) [0-9]{1,10})*$/D',$e->getMessage())?$e->getMessage():'Provider access or data validation failed';
+  $d->prepare("UPDATE marketing_accounts SET sync_state='error' WHERE id=? AND client_id=? AND sync_requested=1")->execute([$a['id'],$client]);
+  $d->prepare("INSERT INTO marketing_sync_events(account_id,event_type,detail,created_at) VALUES(?,'sync_error',?,UTC_TIMESTAMP())")->execute([$a['id'],$detail.'; previous snapshots retained']);
+  throw new DomainException('Meta refresh failed: '.$detail.'. Previous observations retained. Check Connections.');
+ }finally{$d->query("SELECT RELEASE_LOCK('crownstun_meta_sync_v1')");}
+}
