@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 /** Central transactional notification rule catalogue. No credentials or network calls. */
+/** Dedicated sender designation only; gateway must be separately authenticated. */
+function cw_notification_sender():array{
+ return ['number'=>'971586960088','display'=>'+971 58 696 0088','support'=>'+91 90720 75455','gateway_connected'=>false,'automatic_delivery'=>false];
+}
 function cw_notification_catalog():array{
  return [
  'website'=>['Website & CRM','/admin.php#orders',[
