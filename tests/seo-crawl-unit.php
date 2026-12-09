@@ -21,7 +21,11 @@ foreach($pages as $sub=>$file){
  seo_assert(str_contains($page,'rel="canonical" href="'.$canonical.'"'),'Canonical mismatch: '.$sub);
  seo_assert(str_contains($page,'property="og:url" content="'.$canonical.'"'),'OG mismatch: '.$sub);
  $xml=seo_endpoint($root,'public-sitemap.php',$host);
- seo_assert(substr_count($xml,'<loc>')===1&&str_contains($xml,'<loc>'.$canonical.'</loc>'),'Sitemap mismatch: '.$sub);
+ $expected=[$canonical];
+ if($sub==='website')foreach(['ecommerce','crm'] as $slug)$expected[]=$canonical.$slug;
+ preg_match_all('~<loc>([^<]+)</loc>~',$xml,$matches);
+ $actual=$matches[1];sort($expected);sort($actual);
+ seo_assert($actual===$expected,'Sitemap mismatch: '.$sub);
  $robots=seo_endpoint($root,'public-robots.php',$host);
  seo_assert(str_contains($robots,'Sitemap: https://'.$host.'/sitemap.xml'),'Robots sitemap mismatch: '.$sub);
  foreach(['/admin.php','/workspace.php','/google-seo-callback.php','/seo-mcp.php','/fusion-fresh-microgreens/checkout.php'] as $private)seo_assert(str_contains($robots,'Disallow: '.$private."\n"),'Private route missing from robots: '.$sub.' '.$private);
