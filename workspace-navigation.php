@@ -8,6 +8,7 @@ function crown_module_sidebar(string $active):void{
  'crm'=>['/admin.php#overview','Website & CRM','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
  'marketing'=>['/marketing-suite.php','Marketing','M3 3v18h18 M7 16v-4 M12 16V8 M17 16V4'],
  'training'=>['/fusion-fresh-microgreens/admin.php','Training Courses','M2 9l10-5 10 5-10 5-10-5z M6 11v5c3.5 3 8.5 3 12 0v-5 M22 9v7'],
+ 'events'=>['/event-management.php','Event Management','M4 4h16v16H4z M4 9h16 M8 2v4 M16 2v4 M8 13h3 M13 13h3 M8 17h3 M13 17h3'],
  'finance'=>['/finance.php','Finance','M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h4']
  ];
  $theme=($_COOKIE['CROWNSTUN_WORKSPACE_THEME']??'light')==='dark'?'dark':'light';
