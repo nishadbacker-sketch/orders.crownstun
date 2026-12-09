@@ -16,7 +16,7 @@ try{
  if($_SERVER['REQUEST_METHOD']!=='POST')out(['error'=>'Method not allowed.'],405);
  $raw=file_get_contents('php://input',false,null,0,8193);if(strlen($raw)>8192)out(['error'=>'Request too large.'],413);
  $p=json_decode($raw,true,16,JSON_THROW_ON_ERROR);if(!is_array($p)||!is_string($p['csrf']??null)||!verify_csrf($p['csrf']))out(['error'=>'Refresh this page and try again.'],403);
- $pilot=ff_checkout_access();$unit=($pilot['workshop_public']??false)===true?FF_PRICE:CROWN_FUSION_WORKSHOP_TEST_PAISE;if(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'))>=new DateTimeImmutable('2026-12-20 10:00:00',new DateTimeZone('Asia/Kolkata')))throw new DomainException('Workshop booking is closed.');
+ $pilot=ff_checkout_access();$unit=($pilot['workshop_public']??false)===true?FF_PRICE:CROWN_FUSION_WORKSHOP_TEST_PAISE;if(new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'))>=new DateTimeImmutable('2026-12-19 10:00:00',new DateTimeZone('Asia/Kolkata')))throw new DomainException('Workshop booking is closed.');
  if(!rate('ff-workshop',8))out(['error'=>'Too many requests. Contact support.'],429);
  $name=trim(is_string($p['name']??null)?$p['name']:'');$phone=preg_replace('/\D/','',is_string($p['phone']??null)?$p['phone']:'');if(strlen($phone)===12&&str_starts_with($phone,'91'))$phone=substr($phone,2);
  $email=trim(is_string($p['email']??null)?$p['email']:'');$locality=trim(is_string($p['locality']??null)?$p['locality']:'');$n=$p['seats']??null;$key=$p['request_key']??'';
