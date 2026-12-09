@@ -237,7 +237,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 
             <nav aria-label="Digital solution categories" class="flex flex-wrap justify-center gap-3 mb-6"><a class="pricing-button" href="#business-packages">Business Websites</a><a class="pricing-button" href="/ecommerce">E-commerce Platforms</a><a class="pricing-button" href="/crm">CRM &amp; Web Applications</a></nav><div id="business-packages" class="pricing-grid mb-8" aria-label="Website package comparison">
                 <?php foreach(crown_packages() as $key=>$plan):?>
-                <article class="pricing-card">
+                <article class="pricing-card <?= $key==='professional'?'pricing-featured':'' ?>">
                     <div class="pricing-kicker"><?= $key==='professional'?'Best value':'Website package' ?></div>
                     <h3 class="pricing-name"><?=h($plan['label'])?></h3>
                     <div class="pricing-price-row"><div class="pricing-amount">₹<?=h(number_format($offer["open"]?$plan["price"]:$plan["regular_price"]))?></div><?php if($offer["open"]):?><del class="pricing-original" aria-label="Regular price">₹<?=h(number_format($plan['regular_price']))?></del><?php endif;?></div>
