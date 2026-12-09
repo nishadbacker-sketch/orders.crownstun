@@ -26,6 +26,9 @@ function wa_csrf():void{echo '<input type="hidden" name="csrf" value="'.h(csrf()
 function wa_messages(PDO $d,array $b,DateTimeImmutable $now):array{
  if(!wa_paid($b))return [];
  $seats=ff_seats($d,(int)$b['id']);if(count($seats)!==(int)$b['seats']||!$seats)return [];
+ return wa_render_messages($b,$seats,$now);
+}
+function wa_render_messages(array $b,array $seats,DateTimeImmutable $now):array{
  $name=trim((string)$b['name']);$numbers=implode(', ',array_map(static fn($n)=>sprintf('%02d',$n),$seats));
  $start=new DateTimeImmutable('2026-12-19 10:00:00',new DateTimeZone('Asia/Kolkata'));
  $end=new DateTimeImmutable('2026-12-19 15:30:00',new DateTimeZone('Asia/Kolkata'));
@@ -46,6 +49,28 @@ function wa_messages(PDO $d,array $b,DateTimeImmutable $now):array{
  $m['follow_up']=['Post-event feedback',$intro."Thank you for registering for the NutriGrow workshop. We welcome your feedback; please reply to this message with your suggestions.".$footer];
  }
  return $m;
+}
+function wa_selftest():array{
+ $tz=new DateTimeZone('Asia/Kolkata');
+ $b=['name'=>'TEST PARTICIPANT','state'=>'paid','txn_id'=>'TEST-ONLY','receipt'=>'TEST-RECEIPT','verified_at'=>'2026-12-09 00:00:00','amount_paise'=>2*FF_PRICE,'seats'=>2,'reference'=>'TEST-NOT-A-BOOKING'];
+ $at=static fn(string $s)=>new DateTimeImmutable($s,$tz);
+ $before=wa_render_messages($b,[1,2],$at('2026-12-17 10:00:00'));
+ $reminder=wa_render_messages($b,[1,2],$at('2026-12-18 10:00:00'));
+ $day=wa_render_messages($b,[1,2],$at('2026-12-19 08:00:00'));
+ $after=wa_render_messages($b,[1,2],$at('2026-12-19 15:30:00'));
+ $closed=wa_render_messages($b,[1,2],$at('2026-12-26 15:30:00'));
+ $unpaid=$b;$unpaid['state']='open';$test=$b;$test['amount_paise']=1;
+ $msg=$before['confirmation'][1]??'';
+ return ['checks'=>[
+ 'Verified commercial booking eligibility'=>wa_paid($b)&&!wa_paid($unpaid)&&!wa_paid($test),
+ 'Indian mobile normalization and rejection'=>wa_phone('+91 90000 00000')==='919000000000'&&wa_phone('9000000000')==='919000000000'&&wa_phone('12345')===null,
+ 'Confirmation before event'=>array_keys($before)===['confirmation'],
+ '24-hour reminder window'=>array_keys($reminder)===['confirmation','reminder'],
+ 'Event-day reminder window'=>array_keys($day)===['confirmation','reminder','event_day'],
+ 'Post-event feedback and expiry'=>array_keys($after)===['follow_up']&&$closed===[],
+ 'Personalization and corrected venue'=>str_contains($msg,'TEST PARTICIPANT')&&str_contains($msg,'01, 02')&&str_contains($msg,'Old Pattalam Rd')&&str_contains($msg,'TEST-RECEIPT'),
+ 'URL message encoding'=>rawurldecode(rawurlencode($msg))===$msg
+ ],'preview'=>$msg];
 }
 $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Kolkata'));
 $notice=$_SESSION['cw_wa_notice']??'';unset($_SESSION['cw_wa_notice']);$error='';$ready=false;$known=false;$bookings=[];$consents=[];$logs=[];
@@ -105,5 +130,6 @@ foreach($bookings as $b){$p=$b['wa_phone'];if(!$p){$invalid++;continue;}$state=$
 <?php foreach($b['wa_messages'] as $kind=>[$label,$msg]):$l=$logs[$b['id'].':'.$p.':'.$kind]??null;?><div class="wa-msg"><strong><?=h($label)?></strong> · <?=h($l?'Operator-reported sent':($ready&&$state==='allowed'?'Ready to send':'Blocked until permission recorded'))?><?php if($l):?> (<?=h($l['sent_at'])?> UTC)<?php endif;?><details><summary>Preview message</summary><pre><?=h($msg)?></pre></details>
 <?php if($ready&&$p&&$state==='allowed'&&!$l):?><div class="wa-actions"><a class="wa-action" href="<?=h('https://wa.me/'.$p.'?text='.rawurlencode($msg))?>" target="_blank" rel="noopener noreferrer">Open WhatsApp ↗</a><form method="post" class="wa-confirm"><?php wa_csrf();?><input type="hidden" name="action" value="sent"><input type="hidden" name="ref" value="<?=h($b['reference'])?>"><input type="hidden" name="kind" value="<?=h($kind)?>"><label><input type="checkbox" name="confirm" value="yes" required> I actually sent this message</label><button>Mark sent</button></form></div><?php endif;?></div><?php endforeach;?></article><?php endforeach;?>
 <?php if($ready):?><section class="wa-box"><h2>Notification history</h2><p class="wa-muted">Operator-reported sends, including notifications whose reminder window has closed. Not WhatsApp delivery or read confirmations.</p><?php if(!$logs):?><p>No sends recorded.</p><?php else:?><div class="scroll"><table><thead><tr><th>Booking ID</th><th>Recipient</th><th>Notification</th><th>Recorded sent (IST)</th></tr></thead><tbody><?php $history=array_values($logs);usort($history,static fn($a,$b)=>strcmp($b['sent_at'],$a['sent_at']));foreach($history as $l):?><tr><td><?=h($l['booking_id'])?></td><td><?=h('+'.$l['phone'])?></td><td><?=h(str_replace('_',' ',$l['kind']))?></td><td><?=h((new DateTimeImmutable($l['sent_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Kolkata'))->format('d M Y, H:i'))?></td></tr><?php endforeach;?></tbody></table></div><?php endif;?></section><?php endif;?>
+<section class="wa-box"><h2>Readiness &amp; safe test</h2><p class="wa-muted">Runs template and schedule checks on synthetic data only. Does not send a WhatsApp message, change consent, create bookings or add send-history entries.</p><p>Live booking read: <strong><?=$known?'Available':'Unavailable'?></strong> · Notification tables: <strong><?=$ready?'Available':'Not initialized / unavailable'?></strong></p><p><a class="cw-outline-btn" href="/notifications.php?selftest=1#safe-test">Run safe self-test</a></p><div id="safe-test"><?php if(($_GET['selftest']??'')==='1'):$testResult=wa_selftest();$pass=count(array_filter($testResult['checks']));?><p><strong><?=h($pass)?> / <?=h(count($testResult['checks']))?> synthetic checks passed.</strong></p><div class="scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><?php foreach($testResult['checks'] as $label=>$ok):?><tr><td><?=h($label)?></td><td><?=$ok?'PASS':'FAIL'?></td></tr><?php endforeach;?></tbody></table></div><details><summary>Sample confirmation (not a real booking)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere"><?=h($testResult['preview'])?></pre></details><p class="wa-muted">Manual WhatsApp delivery, real consent and database write behavior are not validated by this synthetic test.</p><?php endif;?></div></section>
 <section class="wa-box"><h2>Other Crownstun divisions</h2><p class="wa-muted">Website &amp; CRM, Digital Marketing, Roselle, CV Mate and Skills Incubator can be added after their contact and consent sources are reviewed. No other division is connected yet. Automatic email, QR tickets and message delivery reports are not included in this release.</p></section>
 </main></div></body></html>
