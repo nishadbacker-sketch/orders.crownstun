@@ -88,6 +88,15 @@ RewriteRule ^cv-mate\.html$ https://cv.crownstun.com/ [R=302,L]
 RewriteCond %{HTTP_HOST} ^cv\.crownstun\.com$ [NC]
 RewriteRule !^(cv-mate\.html|cv-ai\.php|cv-api\.php|cv-profile\.php|cv-pdf-import\.php|public-robots\.php|public-sitemap\.php|assets/crownstun-favicon\.(svg|png))$ - [F,L]
 
+# Dedicated website solution pages (public GET/HEAD only).
+RewriteCond %{HTTP_HOST} ^website\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^(ecommerce|crm)/?$ $1-solutions.html [L]
+RewriteCond %{HTTP_HOST} ^website\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+(ecommerce|crm)-solutions\.html[?\s] [NC]
+RewriteRule ^(ecommerce|crm)-solutions\.html$ /$1 [R=301,L]
+
 # Isolate public aliases to the intended service and existing public assets.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
 RewriteRule !^(public-robots\.php|public-sitemap\.php|fusion-fresh-microgreens(/(index\.html|checkout\.php|status\.php)?)?|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
@@ -96,7 +105,7 @@ RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
 RewriteRule !^(public-robots\.php|public-sitemap\.php|marketing-landing\.html|marketing-client\.php|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^website\.crownstun\.com$ [NC]
-RewriteRule !^(public-robots\.php|public-sitemap\.php|(index\.php|check-domain\.php|save-order\.php|booking-status\.php|booking-terms\.php|privacy\.php|robots\.txt|sitemap\.xml|favicon\.ico)?|assets/[^?]+\.(css|js|svg|png|jpe?g|webp|ico|woff2?))$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|(ecommerce-solutions\.html|crm-solutions\.html|index\.php|check-domain\.php|save-order\.php|booking-status\.php|booking-terms\.php|privacy\.php|robots\.txt|sitemap\.xml|favicon\.ico)?|assets/[^?]+\.(css|js|svg|png|jpe?g|webp|ico|woff2?))$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^skillsincubator\.crownstun\.com$ [NC]
 RewriteRule !^(public-robots\.php|public-sitemap\.php|skills-incubator\.html|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
