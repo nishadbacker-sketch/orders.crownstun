@@ -1006,16 +1006,13 @@ footer .grid>div:first-child>div{flex-wrap:wrap}
                         </p>
                     </div>
 
-                    <!-- Live seat availability and selected workshop fee -->
+                    <!-- Seat Availability Tracker -->
                     <div class="bg-forest-950/75 rounded-2xl p-4 border border-forest-700/70 space-y-3">
-                        <div class="text-sm">
-                            <p class="text-forest-200 font-medium">Available Seats (Dec 19):</p>
-                            <p id="seatAvailability" role="status" class="font-extrabold text-emerald-300 text-sm mt-1">Checking availability…</p>
+                        <div class="flex items-center justify-between gap-3 flex-wrap text-sm">
+                            <span class="text-forest-200 font-medium">Available Seats (Dec 19):</span>
+                            <span id="seatAvailability" role="status" class="font-extrabold text-emerald-400 text-sm text-right">Checking availability…</span>
                         </div>
-                        <div class="border-t border-forest-700/70 pt-3">
-                            <p id="workshopTotal" class="text-2xl font-extrabold text-white">₹1,000</p>
-                            <p class="text-xs text-forest-200 mt-1">Full workshop fee. Optional starter kit not included; enquire separately.</p>
-                        </div>
+                        <div id="workshopSeatProgress" class="w-full bg-forest-800 rounded-full h-2.5 overflow-hidden" role="progressbar" aria-label="Confirmed workshop seats" aria-valuemin="0" aria-valuemax="20" aria-valuetext="Checking availability"><div id="workshopSeatFill" class="h-full rounded-full bg-emerald-400" style="width:0%"></div></div>
                         <p class="text-[11px] text-forest-200/85">
                             <i class="fa-solid fa-circle-info mr-1 text-emerald-400"></i> Exact Thrissur town venue pin & schedule will be sent to your WhatsApp immediately after registration.
                         </p>
@@ -1050,6 +1047,17 @@ footer .grid>div:first-child>div{flex-wrap:wrap}
                             <div>
                                 <div class="font-bold text-white">Location</div>
                                 <div class="text-forest-200">Thrissur, Kerala</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-forest-800 flex items-center justify-center text-emerald-300 shrink-0 mt-0.5">
+                                <i class="fa-solid fa-indian-rupee-sign"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white">Workshop Fee</div>
+                                <div id="workshopTotal" class="font-extrabold text-emerald-300 text-base">₹1,000</div>
+                                <p class="text-xs text-forest-200 mt-1">Full workshop fee. Optional starter kit not included; enquire separately.</p>
                             </div>
                         </div>
 
@@ -1623,7 +1631,7 @@ let ffSession=null,ffBusy=false;
 const ffForm=document.getElementById('bookingForm'),ffPay=document.getElementById('workshopPay'),ffCount=document.getElementById('seatCount'),ffAvail=document.getElementById('seatAvailability'),ffError=document.getElementById('workshopError');
 function ffTotal(){if(ffSession?.existing_status_url)return;const total=(ffSession?.unit_price_paise||100000)*Number(ffCount.value||1)/100;const label='₹'+total.toLocaleString('en-IN');document.getElementById('workshopTotal').textContent=label;document.getElementById('workshopPayLabel').textContent='Pay & Book – '+label;}
 ffCount.addEventListener('change',ffTotal);
-async function ffLoad(){try{const res=await fetch('/fusion-fresh-microgreens/checkout.php',{credentials:'same-origin',cache:'no-store'});const d=await res.json();if(!res.ok||!Number.isInteger(d.available)||!Number.isSafeInteger(d.unit_price_paise)||d.unit_price_paise<=0)throw Error();ffSession=d;document.getElementById('workshopUnitPrice').textContent='₹'+(d.unit_price_paise/100).toLocaleString('en-IN');if(d.existing_status_url){const resume=document.createElement('a');resume.href=d.existing_status_url;resume.className='block underline font-semibold mt-2';resume.textContent=d.existing_payment_state==='paid'?'View confirmed booking / receipt':'Check previous payment request';ffAvail.after(resume);ffAvail.textContent=d.existing_payment_state==='paid'?'Payment verified. Booking confirmed.':'Previous payment request is unresolved. No booking or seat is confirmed. If not charged, check its status; unpaid requests can be closed only after safe gateway reconciliation.';ffPay.disabled=true;if(Number.isSafeInteger(d.existing_amount_paise)&&d.existing_amount_paise>0){document.getElementById('workshopTotal').textContent='₹'+(d.existing_amount_paise/100).toLocaleString('en-IN');}document.getElementById('workshopPayLabel').textContent='Check existing payment status';return;}ffAvail.textContent=d.confirmed_seats+' of 20 seats confirmed · '+d.available+' available for checkout'+(d.private_test?' · PRIVATE ₹10 LIVE PAYMENT TEST':(d.enabled?'':' · Online checkout not yet enabled'));ffCount.innerHTML='';for(let n=1;n<=Math.min(d.available,d.private_test?1:20);n++){const opt=document.createElement('option');opt.value=n;opt.textContent=n+' seat'+(n===1?'':'s');ffCount.append(opt);}ffPay.disabled=!d.enabled||d.available===0;ffTotal();}catch(e){ffAvail.textContent='Live seat availability unavailable. Contact Crownstun.';ffPay.disabled=true;}}
+async function ffLoad(){try{const res=await fetch('/fusion-fresh-microgreens/checkout.php',{credentials:'same-origin',cache:'no-store'});const d=await res.json();if(!res.ok||!Number.isInteger(d.available)||!Number.isSafeInteger(d.unit_price_paise)||d.unit_price_paise<=0)throw Error();ffSession=d;if(Number.isInteger(d.confirmed_seats)&&d.confirmed_seats>=0&&d.confirmed_seats<=20){const meter=document.getElementById('workshopSeatProgress');meter.setAttribute('aria-valuenow',String(d.confirmed_seats));meter.setAttribute('aria-valuetext',d.confirmed_seats+' of 20 seats confirmed');document.getElementById('workshopSeatFill').style.width=(d.confirmed_seats*5)+'%';}document.getElementById('workshopUnitPrice').textContent='₹'+(d.unit_price_paise/100).toLocaleString('en-IN');if(d.existing_status_url){const resume=document.createElement('a');resume.href=d.existing_status_url;resume.className='block underline font-semibold mt-2';resume.textContent=d.existing_payment_state==='paid'?'View confirmed booking / receipt':'Check previous payment request';ffAvail.after(resume);ffAvail.textContent=d.existing_payment_state==='paid'?'Payment verified. Booking confirmed.':'Previous payment request is unresolved. No booking or seat is confirmed. If not charged, check its status; unpaid requests can be closed only after safe gateway reconciliation.';ffPay.disabled=true;if(Number.isSafeInteger(d.existing_amount_paise)&&d.existing_amount_paise>0){document.getElementById('workshopTotal').textContent='₹'+(d.existing_amount_paise/100).toLocaleString('en-IN');}document.getElementById('workshopPayLabel').textContent='Check existing payment status';return;}ffAvail.textContent=d.confirmed_seats+' of 20 seats confirmed · '+d.available+' available for checkout'+(d.private_test?' · PRIVATE ₹10 LIVE PAYMENT TEST':(d.enabled?'':' · Online checkout not yet enabled'));ffCount.innerHTML='';for(let n=1;n<=Math.min(d.available,d.private_test?1:20);n++){const opt=document.createElement('option');opt.value=n;opt.textContent=n+' seat'+(n===1?'':'s');ffCount.append(opt);}ffPay.disabled=!d.enabled||d.available===0;ffTotal();}catch(e){ffAvail.textContent='Live seat availability unavailable. Contact Crownstun.';ffPay.disabled=true;}}
 async function ffSubmit(event){event.preventDefault();if(ffBusy||!ffSession||!ffSession.enabled||!ffForm.reportValidity())return;ffBusy=true;ffPay.disabled=true;ffError.textContent='Preparing payment request… No booking is confirmed yet.';try{const body={csrf:ffSession.csrf,request_key:ffSession.request_key,name:document.getElementById('fullName').value,phone:document.getElementById('phone').value,email:document.getElementById('email').value,locality:document.getElementById('locality').value,seats:Number(ffCount.value),displayed_total_paise:ffSession.unit_price_paise*Number(ffCount.value),consent:document.getElementById('workshopConsent').checked};const res=await fetch('/fusion-fresh-microgreens/checkout.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await res.json();if(!res.ok||!d.status_url)throw Error(d.error||'Booking unavailable.');location.assign(d.status_url);}catch(e){ffError.textContent=e.message||'Checkout unavailable. Contact Crownstun.';ffBusy=false;ffPay.disabled=false;}}
 ffLoad();
 </script></body>
