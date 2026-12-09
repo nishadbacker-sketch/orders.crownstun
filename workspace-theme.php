@@ -13,7 +13,7 @@ $target='/workspace.php';
 $raw=$_POST['return_to']??'';
 if(is_string($raw)&&strlen($raw)<=1600&&!preg_match('/[\x00-\x20\x7f\\\\]/',$raw)){
  $parts=parse_url($raw);
- $allowed=['/workspace.php','/admin.php','/marketing-suite.php','/marketing-seo.php','/marketing.php','/finance.php','/fusion-fresh-microgreens/admin.php','/event-management.php','/notifications.php','/notification-rules.php'];
+ $allowed=['/workspace.php','/admin.php','/marketing-suite.php','/marketing-seo.php','/marketing.php','/finance.php','/fusion-fresh-microgreens/admin.php','/event-management.php','/notifications.php','/notification-rules.php','/android-gateway.php'];
  if(is_array($parts)&&!isset($parts['scheme'],$parts['host'])&&!isset($parts['scheme'])&&!isset($parts['host'])&&!isset($parts['user'])&&in_array($parts['path']??'',$allowed,true)){
   $target=$parts['path'];if(isset($parts['query']))$target.='?'.$parts['query'];
  }
