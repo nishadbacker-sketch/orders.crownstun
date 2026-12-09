@@ -99,7 +99,7 @@ function ff_admin_action(string $action,string $label):void{?><form method="post
 <?php
 require_once dirname(__DIR__).'/gateway-estimates.php';
 // Read-only commercial collections: exclude both active and archived pilot receipts.
-$commercial=array_values(array_filter($paid,static fn($b)=>!empty($b['txn_id'])&&!empty($b['receipt'])&&!empty($b['verified_at'])&&!((int)$b['amount_paise']===CROWN_FUSION_WORKSHOP_TEST_PAISE&&(int)$b['seats']===1)));
+$commercial=$commercialPaid;
 $grossPaise=(int)array_sum(array_column($commercial,'amount_paise'));
 $commercialSeats=(int)array_sum(array_column($commercial,'seats'));
 $liveTests=array_values(array_filter($paid,static fn($b)=>(int)$b['amount_paise']===CROWN_FUSION_WORKSHOP_TEST_PAISE&&(int)$b['seats']===1&&!empty($b['txn_id'])&&!empty($b['receipt'])&&!empty($b['verified_at'])));
