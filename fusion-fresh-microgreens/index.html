@@ -1006,14 +1006,15 @@ footer .grid>div:first-child>div{flex-wrap:wrap}
                         </p>
                     </div>
 
-                    <!-- Seat Availability Tracker -->
+                    <!-- Live seat availability and selected workshop fee -->
                     <div class="bg-forest-950/75 rounded-2xl p-4 border border-forest-700/70 space-y-3">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="text-forest-200 font-medium">Available Seats (Dec 19):</span>
-                            <span class="font-extrabold text-emerald-400 text-base">Contact organizer for availability</span>
+                        <div class="text-sm">
+                            <p class="text-forest-200 font-medium">Available Seats (Dec 19):</p>
+                            <p id="seatAvailability" role="status" class="font-extrabold text-emerald-300 text-sm mt-1">Checking availability…</p>
                         </div>
-                        <div class="w-full bg-forest-800 rounded-full h-2.5 overflow-hidden">
-                            
+                        <div class="border-t border-forest-700/70 pt-3">
+                            <p id="workshopTotal" class="text-2xl font-extrabold text-white">₹1,000</p>
+                            <p class="text-xs text-forest-200 mt-1">Full workshop fee. Optional starter kit not included; enquire separately.</p>
                         </div>
                         <p class="text-[11px] text-forest-200/85">
                             <i class="fa-solid fa-circle-info mr-1 text-emerald-400"></i> Exact Thrissur town venue pin & schedule will be sent to your WhatsApp immediately after registration.
@@ -1168,7 +1169,7 @@ footer .grid>div:first-child>div{flex-wrap:wrap}
                             </div>
                         </div>
 
-                        <div class="p-4 rounded-2xl bg-forest-50 border border-forest-200"><p class="text-sm font-semibold" id="seatAvailability" role="status">Checking availability…</p><p class="text-xl font-bold mt-2" id="workshopTotal">₹1,000</p><p class="text-xs text-gray-600">Full workshop fee. Optional starter kit not included; enquire separately.</p></div>
+                        
 <label class="flex items-start gap-2 text-sm text-gray-700"><input id="workshopConsent" type="checkbox" required class="mt-1"><span>I consent to Crownstun storing my booking details, sharing necessary details with the workshop organizer and PayU for booking and payment processing, and contacting me about this event. I understand seats are confirmed only after payment verification. <a class="underline" href="/privacy.php" target="_blank" rel="noopener">Privacy notice</a>. Contact Crownstun for cancellation or refund terms before payment.</span></label>
 <p id="workshopError" class="text-sm text-rose-700" role="alert"></p>
 <!-- Submit Button -->
