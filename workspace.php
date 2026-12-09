@@ -36,6 +36,7 @@ $sites=[
 ['Training profitability','/fusion-fresh-microgreens/admin.php?tab=profitability','Batch collections and estimated profit'],
 ['Workshop reconciliation','/fusion-fresh-microgreens/admin.php?tab=reconciliation','NutriGrow verified transactions'],
 ['Event management','/event-management.php','Seat allocation, attendance, sponsors and event operations'],
+['WhatsApp Notifications','/notifications.php','Free personalized WhatsApp messages, consent and send history'],
 ['Domain renewals','/admin.php#renewals','Registration dates and renewals'],
 ['Hosting & infrastructure','/admin.php#hosting','Hosting allocations and snapshots'],
 ['Payment & email settings','/admin.php#settings','PayU, mail, readiness and pricing']
