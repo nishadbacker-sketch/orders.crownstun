@@ -11,7 +11,7 @@ $divisions=[
  ['05','CV Mate','Career accounts, AI credits, verified payments and order reporting.','/cv-admin.php','CV Mate workspace',['Orders & revenue'=>'/cv-admin.php','Public website'=>'https://cv.crownstun.com/'],'#eaf0fa'],
  ['01','Website & CRM','Website enquiries, customers, commercial bookings, projects and delivery.','/admin.php#overview','Manage website orders',['Enquiries'=>'/admin.php#orders','Customers'=>'/admin.php#customers','Projects'=>'/admin.php#portfolio'],'#eaf0fa'],
  ['02','Digital Marketing','Client campaigns, advertising performance, budgets, reporting and optimisation.','/marketing-suite.php','Marketing workspace',['Campaigns'=>'/marketing-suite.php?tab=campaigns','Reports & clients'=>'/marketing.php','Analytics'=>'/marketing-suite.php?tab=analytics'],'#eaf3ef'],
- ['03','Training & Workshops','Course catalogue, participant records, verified payments and reconciliation.','/fusion-fresh-microgreens/admin.php?tab=courses','Training workspace',['Courses'=>'/fusion-fresh-microgreens/admin.php?tab=courses','NutriGrow participants'=>'/fusion-fresh-microgreens/admin.php?tab=participants','NutriGrow payments'=>'/fusion-fresh-microgreens/admin.php?tab=payments','Profitability'=>'/fusion-fresh-microgreens/admin.php?tab=profitability'],'#faf0df'],
+ ['03','Training & Events','Course catalogue, participant records, verified payments, event preparation, seating and attendance.','/fusion-fresh-microgreens/admin.php?tab=overview','Training & events workspace',['Courses'=>'/fusion-fresh-microgreens/admin.php?tab=courses','NutriGrow participants'=>'/fusion-fresh-microgreens/admin.php?tab=participants','NutriGrow payments'=>'/fusion-fresh-microgreens/admin.php?tab=payments','Event operations'=>'/event-management.php','Seats & attendance'=>'/event-management.php#event-seating','Profitability'=>'/fusion-fresh-microgreens/admin.php?tab=profitability'],'#faf0df'],
  ['04','Skills Incubator','Activity-based learning and vocational programme website. Dedicated learner administration is not yet available.','https://skillsincubator.crownstun.com/','View public programme site',['Website & enquiries'=>'https://skillsincubator.crownstun.com/#enquiry'],'#f3edf8']
 ];
 $sites=[
@@ -35,7 +35,6 @@ $sites=[
 ['Marketing budget & funding','/marketing-suite.php?tab=budget','Client advertising budgets'],
 ['Training profitability','/fusion-fresh-microgreens/admin.php?tab=profitability','Batch collections and estimated profit'],
 ['Workshop reconciliation','/fusion-fresh-microgreens/admin.php?tab=reconciliation','NutriGrow verified transactions'],
-['Event management','/event-management.php','Seat allocation, attendance, sponsors and event operations'],
 ['WhatsApp Notifications','/notifications.php','Free personalized WhatsApp messages, consent and send history'],
 ['Domain renewals','/admin.php#renewals','Registration dates and renewals'],
 ['Hosting & infrastructure','/admin.php#hosting','Hosting allocations and snapshots'],
