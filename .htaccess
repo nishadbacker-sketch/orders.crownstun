@@ -99,7 +99,7 @@ RewriteRule ^(ecommerce|crm)-solutions\.html$ /$1 [R=301,L]
 
 # Isolate public aliases to the intended service and existing public assets.
 RewriteCond %{HTTP_HOST} ^microgreens\.crownstun\.com$ [NC]
-RewriteRule !^(public-robots\.php|public-sitemap\.php|fusion-fresh-microgreens(/(index\.html|checkout\.php|status\.php)?)?|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|fusion-fresh-microgreens(/(index\.html|checkout\.php|status\.php)?)?|assets/(nutrigrow-vijo-paulson\.webp|crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^marketing\.crownstun\.com$ [NC]
 RewriteRule !^(public-robots\.php|public-sitemap\.php|marketing-landing\.html|marketing-client\.php|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
