@@ -2,6 +2,43 @@
 # Add all three aliases to this same document root and enable SSL in hPanel first.
 RewriteEngine On
 
+# CSR review website: dedicated host routing on the shared document root.
+# No commercial app routes or payment endpoints are exposed through the CSR alias.
+RewriteCond %{HTTP_HOST} !^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteRule ^csr(?:/|$) - [F,L,NC]
+
+RewriteCond %{HTTP_HOST} ^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+RewriteRule ^ - [F,L]
+
+# A partial deployment must not serve the Orders application on the CSR domain.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteCond %{DOCUMENT_ROOT}/csr/index.html !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/release-ready.txt !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/shade.css !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/tailwind.css !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/sponsorship.js !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/original.js !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/building.js !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/shade-logo.webp !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/dialysis-logo.webp !-f [OR]
+RewriteCond %{DOCUMENT_ROOT}/csr/assets/building-proposal.webp !-f
+RewriteRule ^ - [R=503,L]
+
+RewriteCond %{HTTP_HOST} ^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteRule ^(?:index\.html|shade-review\.html)?$ csr/index.html [L]
+
+RewriteCond %{HTTP_HOST} ^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteRule ^assets/(building-proposal\.webp|building\.js|dialysis-building\.webp|dialysis-logo\.webp|equipment-ch-fallback\.webp|equipment-ec-fallback\.svg|equipment-el-fallback\.webp|equipment-ha-fallback\.webp|equipment-ho-fallback\.webp|equipment-ne-fallback\.svg|equipment-se-fallback\.webp|equipment-su-fallback\.svg|equipment-tm-fallback\.svg|equipment-us-fallback\.webp|equipment-xr-fallback\.svg|original\.js|shade-logo\.webp|shade\.css|sponsorship\.js|tailwind\.css)$ csr/assets/$1 [L]
+
+RewriteCond %{HTTP_HOST} ^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteRule ^robots\.txt$ csr/robots.txt [L]
+
+# Permit only the review document and its explicitly named static assets.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
+RewriteRule !^csr/(?:index\.html|robots\.txt|assets/(?:building-proposal\.webp|building\.js|dialysis-building\.webp|dialysis-logo\.webp|equipment-ch-fallback\.webp|equipment-ec-fallback\.svg|equipment-el-fallback\.webp|equipment-ha-fallback\.webp|equipment-ho-fallback\.webp|equipment-ne-fallback\.svg|equipment-se-fallback\.webp|equipment-su-fallback\.svg|equipment-tm-fallback\.svg|equipment-us-fallback\.webp|equipment-xr-fallback\.svg|original\.js|shade-logo\.webp|shade\.css|sponsorship\.js|tailwind\.css))$ - [F,L]
+
+
 # Private read-only Search Console MCP; fixed host and OAuth discovery paths.
 RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
 RewriteRule ^(\.well-known/oauth-(protected-resource(/seo-mcp\.php)?|authorization-server)|seo-mcp-(register|authorize|token))$ seo-mcp.php [L]

@@ -1,0 +1,9 @@
+# SHADE Charity Cell — Crownstun CSR
+
+Refined review website for csr.crownstun.com and www.csr.crownstun.com. Uses the existing Orders document root and dedicated csr/ source directory. The root URL and /shade-review.html serve the same review page; assets are host-specific. Existing commercial website routing is otherwise unchanged.
+
+Approved visual refinement: consistent cards and image frames, compiled CSS, local WebP images, original SHADE logos, original design, responsive layout and Malayalam interface improvements. Five equipment photos still use external references with local fallback graphics. Exact ECG and X-ray models and current quoted prices require supplier confirmation. See image-sources.json.
+
+REVIEW ONLY: proposed equipment collection INR 8,489,000 from historical quotations; actual donor records are not connected. Equipment reservations and verification are browser-local simulations. Building fund has a separate ledger, no reservations, INR 2,500 per square foot, and no confirmed collection target. GCC options excluded. Do not enable actual payments or use demonstration receipts until a central database, server-side reservations, bank reconciliation, approval and security tests are complete. Public review is noindex; do not submit for indexing.
+
+Deployment: deploy the main branch to the existing Orders public_html through Hostinger's configured Git integration. Ensure both CSR host aliases share this document root and have valid SSL. Back up the pre-deployment document root. Check / and /shade-review.html, representative /assets/ files, English/Malayalam, mobile widths, and demo funding logic; verify /admin.php is forbidden on CSR and other Crownstun domains still work. Revert this commit to roll back the CSR routing and files; do not overwrite the Orders application's configuration or database.
