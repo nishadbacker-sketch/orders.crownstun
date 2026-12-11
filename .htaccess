@@ -2,6 +2,18 @@
 # Add all three aliases to this same document root and enable SSL in hPanel first.
 RewriteEngine On
 
+# SHADE temporary review path on Orders; only GET/HEAD and explicitly public assets.
+RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^shade$ /shade/ [R=302,L]
+RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^shade/(?:index\.html)?$ csr/index.html [END]
+RewriteCond %{HTTP_HOST} ^orders\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^shade/assets/(building-proposal\.webp|building\.js|dialysis-building\.webp|dialysis-logo\.webp|equipment-ch-fallback\.webp|equipment-ec-fallback\.svg|equipment-el-fallback\.webp|equipment-ha-fallback\.webp|equipment-ho-fallback\.webp|equipment-ne-fallback\.svg|equipment-se-fallback\.webp|equipment-su-fallback\.svg|equipment-tm-fallback\.svg|equipment-us-fallback\.webp|equipment-xr-fallback\.svg|original\.js|shade-logo\.webp|shade\.css|sponsorship\.js|tailwind\.css)$ csr/assets/$1 [END]
+RewriteRule ^shade(?:/|$) - [F,L,NC]
+
 # CSR review website: dedicated host routing on the shared document root.
 # No commercial app routes or payment endpoints are exposed through the CSR alias.
 RewriteCond %{HTTP_HOST} !^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
