@@ -34,3 +34,6 @@ echo "No live API, email or payment request performed.\n";
 $err=ms_meta_error(400,0,['error'=>['code'=>190,'error_subcode'=>463,'message'=>'synthetic-secret-should-not-be-printed']]);
 ok($err->getMessage()==='HTTP 400; Meta code 190; Meta error_subcode 463','safe API diagnostic omits raw error body');
 $err=ms_meta_error(0,60,['error'=>['code'=>'secret-token']]);ok($err->getMessage()==='HTTP 0; cURL error 60','network diagnostics omit nonnumeric data');
+
+// Exercise cross-division invoices in the same disposable database as the client records.
+require __DIR__.'/tests/finance-mysql.php';

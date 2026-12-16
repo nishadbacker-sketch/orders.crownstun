@@ -15,7 +15,6 @@ $divisions=['website'=>'Website & CRM','marketing'=>'Digital Marketing','nutrigr
 $tabs=['overview'=>'Overview','payments'=>'Payments','expenses'=>'Expenses','profitability'=>'Profitability','reports'=>'Reports','settlements'=>'Settlements'];
 $tab=is_string($_GET['tab']??null)?$_GET['tab']:'overview';if(!isset($tabs[$tab]))$tab='overview';
 $tz=new DateTimeZone('Asia/Kolkata');$today=new DateTimeImmutable('today',$tz);
-function fin_date($v):string{if(!is_string($v)||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$v))throw new DomainException('Invalid date.');$d=DateTimeImmutable::createFromFormat('!Y-m-d',$v);if(!$d||$d->format('Y-m-d')!==$v||$v<'2000-01-01'||$v>'2199-12-31')throw new DomainException('Invalid date.');return $v;}
 require_once __DIR__.'/finance-values.php';
 function fin_money(int $v):string{return '₹'.number_format($v/100,2);}
 function fin_url(string $tab,array $extra=[]):string{global $period,$anchor;return '/finance.php?'.http_build_query(['tab'=>$tab,'period'=>$period,'date'=>$anchor]+$extra);}
