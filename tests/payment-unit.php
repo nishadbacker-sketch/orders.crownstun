@@ -23,3 +23,24 @@ check(crown_package_selection(['package'=>'basic','product_count'=>0,'video'=>tr
 check(crown_package_selection(['package'=>'growth','storage_mb'=>'250'])['custom'],'Storage requires quote');
 check(crown_package_by_price(19999)['limit']===50,'Premium mapping');
 echo "Pure payment and package checks passed.\n";
+
+if(PHP_SAPI!=='cli')exit;
+require dirname(__DIR__).'/finance-values.php';
+require dirname(__DIR__).'/finance-ledger.php';
+[$items,$value,$off]=book_items([
+    ['name'=>'Service','value'=>'750','off'=>'562.50'],
+    ['name'=>'Setup','value'=>'600','off'=>'600'],
+    ['name'=>'','value'=>'','off'=>'']
+]);
+check(count($items)===2 && $items[1][3]===0 && $value-$off===18750,'Paise and free items');
+foreach([['name'=>'A','value'=>'1','off'=>'2'],['name'=>'','value'=>'1'],['name'=>'B','value'=>'-2']] as $bad){
+    try{book_items([$bad]);throw new RuntimeException('Invalid line accepted');}catch(DomainException $e){}
+}
+$row=['net_paise'=>18750,'paid'=>0,'overdue'=>0,'due'=>'2026-12-16'];
+check(book_status($row,'2026-12-16')==='Unpaid','Due today');
+$row['paid']=1;
+check(book_status($row,'2026-12-16')==='Part paid','Part payment');
+check(book_status($row,'2026-12-17')==='Overdue','Past due');
+$row['paid']=18750;
+check(book_status($row,'2026-12-17')==='Paid','Paid overrides overdue');
+echo "Ledger checks passed.\n";
