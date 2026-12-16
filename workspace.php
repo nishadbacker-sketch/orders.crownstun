@@ -30,6 +30,7 @@ $sites=[
 <section class="hub-hero"><div><p class="cw-eyebrow">Agency control centre</p><h2>Manage your divisions in one place.</h2><p>Choose a workspace to manage records in its existing system. Finance consolidates recorded payments and expenses while original records remain in their respective modules.</p></div><a class="hub-button" href="/admin.php#orders">View website enquiries →</a></section>
 <div class="hub-heading"><h2>Business divisions</h2><small>Workspaces and programme sites</small></div><div class="hub-divisions"><?php foreach($divisions as [$n,$title,$desc,$url,$cta,$links,$color]):?><article class="hub-card"><div class="hub-card-head"><span class="hub-num" style="background:<?=h($color)?>"><?=h($n)?></span><h3><?=h($title)?></h3></div><p><?=h($desc)?></p><a class="hub-button" href="<?=h($url)?>"><?=h($cta)?> →</a><div class="hub-links"><?php foreach($links as $label=>$href):?><a href="<?=h($href)?>"><?=h($label)?></a><?php endforeach;?></div></article><?php endforeach;?></div>
 <div class="hub-heading"><h2>Finance & operations</h2><small>Direct access to existing tools</small></div><div class="hub-ops"><?php foreach([
+['Invoices & payables','/finance.php?tab=accounts','Customer invoices, supplier bills and account statements across divisions'],
 ['Finance centre','/finance.php','Consolidated payments, expenses, profitability, reports and settlements'],
 ['Website bookings & payments','/admin.php#bookings','Commercial collections and receipts'],
 ['Marketing budget & funding','/marketing-suite.php?tab=budget','Client advertising budgets'],
