@@ -1,0 +1,38 @@
+name: Macrame workshop validation
+on:
+  pull_request:
+    paths:
+      - 'macrame-workshop/**'
+      - '.github/workflows/macrame-workshop-validation.yml'
+      - '.htaccess'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: |
+          for file in macrame-workshop/*.php fusion-fresh-microgreens/admin.php; do php -l "$file" || exit 1; done
+      - name: Inventory, price and JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('macrame-workshop')
+          html=(p/'index.html').read_text()
+          assert 'data:image/webp;base64,' in html
+          assert '/macrame-workshop/checkout.php' in html
+          assert '₹800' in html and '919249056889' in html
+          assert '2026-12-24 14:30:00' in (p/'checkout.php').read_text()
+          assert 'MC_PRICE=80000' in (p/'core.php').read_text()
+          assert 'macrame_public' in (p/'checkout.php').read_text()
+          assert not any('ff_workshop_' in q.read_text() for q in p.glob('*.php'))
+          schema=(p/'schema.sql').read_text()
+          assert re.findall(r'\((\d+)\)',schema.split('INSERT IGNORE')[-1])==list(map(str,range(1,21)))
+          scripts=re.findall(r'<script(?: [^>]*)?>([\s\S]*?)</script>',html)
+          Path('/tmp/macrame-check.js').write_text('\n'.join(scripts))
+          PY
+          node --check /tmp/macrame-check.js
