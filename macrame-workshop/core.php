@@ -13,14 +13,23 @@ function mc_config():array{
  if(($c['workshop_enabled']??false)!==true||($c['mode']??'')!=='live')throw new DomainException('Workshop checkout is not enabled. Contact Crownstun.');
  return $c;
 }
+function mc_public_enabled(PDO $d):bool{
+ return (int)$d->query('SELECT public_enabled FROM mc_workshop_settings WHERE id=1')->fetchColumn()===1;
+}
+function mc_assert_inventory(PDO $d):void{
+ $rows=$d->query('SELECT seat_no FROM mc_workshop_seats ORDER BY seat_no')->fetchAll(PDO::FETCH_COLUMN);
+ if(array_map('intval',$rows)!==range(1,20))throw new DomainException('Macramé seat inventory is not initialized.');
+}
+function mc_initialize(PDO $d):void{
+ $sql=file_get_contents(__DIR__.'/schema.sql');
+ if($sql===false)throw new DomainException('Workshop schema is missing.');
+ foreach(explode(';',$sql) as $statement){if(trim($statement)!=='')$d->exec($statement);}
+ mc_assert_inventory($d);mc_public_enabled($d);
+}
 function mc_checkout_access():array{
  $c=mc_config();
- if(($c['macrame_public']??false)===true)return $c;
- $pilot=$_COOKIE['CROWNSTUN_MC_PILOT']??'';
- $adminSid=$_COOKIE['CROWNSTUN_WEBSITE_ORDER']??'';
- if(!is_string($pilot)||!is_string($adminSid)||$adminSid===''||!preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D',$pilot,$m)||(int)$m[1]<time()||(int)$m[1]>time()+900||!hash_equals(hash_hmac('sha256','mc-pilot-v1|'.$m[1].'|'.$adminSid,config()['rate_secret']),$m[2]))throw new DomainException('Workshop checkout is not open to the public. Start a private test in Workshop Admin.');
-
- return $c;
+ if(!mc_public_enabled(db()))throw new DomainException('Macramé checkout is not open yet. Contact the organizer.');
+ $c['macrame_public']=true;return $c;
 }
 function mc_available(PDO $d):int{
  $q=$d->query("SELECT COALESCE(SUM(seats),0) FROM mc_workshop_bookings WHERE state IN ('reserved','open','paid')");return max(0,20-(int)$q->fetchColumn());
