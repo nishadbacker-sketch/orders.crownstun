@@ -22,3 +22,10 @@ CREATE TABLE IF NOT EXISTS mc_workshop_seats (
  CONSTRAINT mc_seat_booking FOREIGN KEY(booking_id) REFERENCES mc_workshop_bookings(id)
 ) ENGINE=InnoDB;
 INSERT IGNORE INTO mc_workshop_seats(seat_no) VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13),(14),(15),(16),(17),(18),(19),(20);
+
+CREATE TABLE IF NOT EXISTS mc_workshop_settings (
+ id TINYINT UNSIGNED PRIMARY KEY,
+ public_enabled TINYINT UNSIGNED NOT NULL DEFAULT 0,
+ changed_at DATETIME NULL
+) ENGINE=InnoDB;
+INSERT IGNORE INTO mc_workshop_settings (id,public_enabled) VALUES (1,0);
