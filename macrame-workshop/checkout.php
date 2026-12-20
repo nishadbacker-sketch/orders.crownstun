@@ -24,6 +24,7 @@ try{
  if(isset($p['displayed_total_paise'])&&(!is_int($p['displayed_total_paise'])||$p['displayed_total_paise']!==crown_price_total($unit,$n)))throw new DomainException('Workshop price has changed. Refresh before booking.');
  $key=hash_hmac('sha256',session_id().'|'.$key,config()['rate_secret']);
  $d->beginTransaction();try{
+ if((int)$d->query('SELECT public_enabled FROM mc_workshop_settings WHERE id=1 FOR UPDATE')->fetchColumn()!==1)throw new DomainException('Macramé checkout is paused.');
  // Lock capacity inventory; no seat numbers assigned until payment verification.
  $all=$d->query('SELECT seat_no,booking_id FROM mc_workshop_seats WHERE seat_no BETWEEN 1 AND 20 ORDER BY seat_no FOR UPDATE')->fetchAll();
  if(count($all)!==20)throw new DomainException('Seat inventory unavailable.');
