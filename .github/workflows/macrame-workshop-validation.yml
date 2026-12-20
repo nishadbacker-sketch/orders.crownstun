@@ -11,6 +11,15 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: macrame_ci_password
+          MYSQL_DATABASE: macrame_ci
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - name: PHP syntax
@@ -31,8 +40,33 @@ jobs:
           assert 'macrame_public' in (p/'checkout.php').read_text()
           assert not any('ff_workshop_' in q.read_text() for q in p.glob('*.php'))
           schema=(p/'schema.sql').read_text()
-          assert re.findall(r'\((\d+)\)',schema.split('INSERT IGNORE')[-1])==list(map(str,range(1,21)))
+          assert re.findall(r'\((\d+)\)',schema.split('INSERT IGNORE INTO mc_workshop_seats(seat_no) VALUES ')[1].split(';')[0])==list(map(str,range(1,21)))
           scripts=re.findall(r'<script(?: [^>]*)?>([\s\S]*?)</script>',html)
           Path('/tmp/macrame-check.js').write_text('\n'.join(scripts))
           PY
           node --check /tmp/macrame-check.js
+      - name: Disposable database inventory and payment identity tests
+        run: |
+          php <<'PHP'
+          <?php
+          define('MC_WORKSHOP',true);
+          require 'macrame-workshop/core.php';
+          function check($v,$m){if(!$v)throw new RuntimeException($m);}
+          $d=new PDO('mysql:host=127.0.0.1;dbname=macrame_ci;charset=utf8mb4','root','macrame_ci_password',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+          mc_initialize($d);check(mc_available($d)===20,'capacity');check(!mc_public_enabled($d),'default disabled');
+          $ref='MC-'.str_repeat('A',24);$invoice='MW'.str_repeat('B',22);
+          $d->prepare("INSERT INTO mc_workshop_bookings(reference,request_key,name,phone,email,locality,seats,amount_paise,invoice) VALUES (?,?,?,?,?,?,?,?,?)")->execute([$ref,str_repeat('a',64),'CI only','9000000000','','CI',2,160000,$invoice]);
+          $b=mc_get($d,$ref);
+          check(mc_available($d)===18,'reserved capacity');check(mc_paid_count($d)===0,'unverified not paid');
+          check(mc_seats($d,(int)$b['id'])===[],'unverified no assigned seats');
+          mc_initialize($d);check(mc_available($d)===18,'reinitialization preserves booking');check(!mc_public_enabled($d),'reinitialization preserves gate');
+          mc_check(['invoiceNumber'=>$invoice,'totalAmount'=>1600,'isPartialPaymentAllowed'=>false],$b);
+          try {mc_check(['invoiceNumber'=>$invoice,'totalAmount'=>800,'isPartialPaymentAllowed'=>false],$b);throw new RuntimeException('accepted wrong amount');}catch(DomainException $e){}
+          $d->exec("UPDATE mc_workshop_settings SET public_enabled=1 WHERE id=1");
+          mc_initialize($d);check(mc_public_enabled($d),'reinitialization preserves enabled flag');
+          $d->exec("UPDATE mc_workshop_settings SET public_enabled=0 WHERE id=1");
+          check(!mc_public_enabled($d),'pause');
+          $d->exec("UPDATE mc_workshop_bookings SET state='released' WHERE id=".(int)$b['id']);
+          check(mc_available($d)===20,'released capacity');
+          echo "Macrame isolated inventory, gating, price and idempotency tests passed\n";
+          PHP
