@@ -2,6 +2,11 @@
 # Add all three aliases to this same document root and enable SSL in hPanel first.
 RewriteEngine On
 
+# Macramé workshop on the existing candle host; preserve the Roselle homepage.
+RewriteCond %{HTTP_HOST} ^(?:orders|candle)\.crownstun\.com$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^macrame-workshop/?$ macrame-workshop/index.html [L]
+
 # CSR review website: dedicated host routing on the shared document root.
 # No commercial app routes or payment endpoints are exposed through the CSR alias.
 RewriteCond %{HTTP_HOST} !^(?:www\.)?csr\.crownstun\.com(?::[0-9]+)?$ [NC]
@@ -148,7 +153,7 @@ RewriteCond %{HTTP_HOST} ^skillsincubator\.crownstun\.com$ [NC]
 RewriteRule !^(public-robots\.php|public-sitemap\.php|skills-incubator\.html|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.webp)|privacy\.php)$ - [F,L]
 
 RewriteCond %{HTTP_HOST} ^candle\.crownstun\.com$ [NC]
-RewriteRule !^(public-robots\.php|public-sitemap\.php|candle-class\.html|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.(webp|png)|crownstun-official-horizontal-transparent\.png)|privacy\.php)$ - [F,L]
+RewriteRule !^(public-robots\.php|public-sitemap\.php|candle-class\.html|macrame-workshop(/(index\.html|checkout\.php|status\.php)?)?|assets/(crownstun-favicon\.(svg|png)|crownstun-marketing-partner\.svg|crownstun-official-horizontal\.(webp|png)|crownstun-official-horizontal-transparent\.png)|privacy\.php)$ - [F,L]
 
 Options -Indexes
 DirectoryIndex index.php
