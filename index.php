@@ -1,4 +1,30 @@
 <?php require __DIR__."/bootstrap.php"; start_session(); define("CROWNSTUN_ADMIN_CONTROLLER",true); require __DIR__."/payu-auth.php"; require __DIR__."/payu-links.php"; require __DIR__."/mail-auth.php"; require __DIR__."/public-booking.php"; require_once __DIR__."/package-catalog.php"; $offer=crown_offer_snapshot(); $publicBooking=$offer["open"]&&$offer["known"]&&agency_public_enabled(); require __DIR__."/project-showcase.php"; ?>
+<?php
+// Image-only catalogue of publisher-provided free-template previews; no theme code is distributed.
+$templateCatalogue = [
+    ['id'=>'CST-01', 'name'=>'Foody', 'category'=>'E-commerce & Natural Products', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/organic-food-website-template/', 'path'=>'assets/template-previews/cst-01.jpg', 'description'=>'Organic food and natural-product catalogue', 'aspect'=>'740/463'],
+    ['id'=>'CST-02', 'name'=>'Fruitables', 'category'=>'E-commerce & Natural Products', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/vegetable-website-template/', 'path'=>'assets/template-previews/cst-02.jpg', 'description'=>'Fresh groceries and produce retail', 'aspect'=>'740/463'],
+    ['id'=>'CST-03', 'name'=>'Electro', 'category'=>'E-commerce & Natural Products', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/electronics-website-template/', 'path'=>'assets/template-previews/cst-03.jpg', 'description'=>'Electronics and retail catalogue', 'aspect'=>'740/463'],
+    ['id'=>'CST-04', 'name'=>'Baker', 'category'=>'Bakery & Restaurants', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/bakery-website-template/', 'path'=>'assets/template-previews/cst-04.jpg', 'description'=>'Artisan bakery and patisserie', 'aspect'=>'740/463'],
+    ['id'=>'CST-05', 'name'=>'Restoran', 'category'=>'Bakery & Restaurants', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/bootstrap-restaurant-template/', 'path'=>'assets/template-previews/cst-05.jpg', 'description'=>'Restaurant and hospitality', 'aspect'=>'740/463'],
+    ['id'=>'CST-06', 'name'=>'KOPPEE', 'category'=>'Bakery & Restaurants', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/coffee-shop-html-template/', 'path'=>'assets/template-previews/cst-06.jpg', 'description'=>'Café and coffee shop', 'aspect'=>'740/463'],
+    ['id'=>'CST-07', 'name'=>'Kider', 'category'=>'Education & Healthcare', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/preschool-website-template/', 'path'=>'assets/template-previews/cst-07.jpg', 'description'=>'Preschool and early learning', 'aspect'=>'740/463'],
+    ['id'=>'CST-08', 'name'=>'eLEARNING', 'category'=>'Education & Healthcare', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/elearning-html-template/', 'path'=>'assets/template-previews/cst-08.jpg', 'description'=>'Courses and training institute', 'aspect'=>'740/463'],
+    ['id'=>'CST-09', 'name'=>'Klinik', 'category'=>'Education & Healthcare', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/clinic-website-template/', 'path'=>'assets/template-previews/cst-09.jpg', 'description'=>'Clinic and healthcare practice', 'aspect'=>'740/463'],
+    ['id'=>'CST-10', 'name'=>'GrowMark', 'category'=>'Corporate & Consulting', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/digital-marketing-html-template/', 'path'=>'assets/template-previews/cst-10.jpg', 'description'=>'Marketing and business services', 'aspect'=>'740/463'],
+    ['id'=>'CST-11', 'name'=>'DGital', 'category'=>'Corporate & Consulting', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/digital-agency-html-template/', 'path'=>'assets/template-previews/cst-11.jpg', 'description'=>'Digital agency and technology', 'aspect'=>'740/463'],
+    ['id'=>'CST-12', 'name'=>'Finanza', 'category'=>'Corporate & Consulting', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/financial-services-website-template/', 'path'=>'assets/template-previews/cst-12.jpg', 'description'=>'Finance and professional consulting', 'aspect'=>'740/463'],
+    ['id'=>'CST-13', 'name'=>'ChariTeam', 'category'=>'NGO & Charity', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/free-nonprofit-website-template/', 'path'=>'assets/template-previews/cst-13.jpg', 'description'=>'Nonprofit programmes and outreach', 'aspect'=>'740/463'],
+    ['id'=>'CST-14', 'name'=>'Charitize', 'category'=>'NGO & Charity', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/charity-organization-website-template/', 'path'=>'assets/template-previews/cst-14.jpg', 'description'=>'Charity and community initiatives', 'aspect'=>'740/463'],
+    ['id'=>'CST-15', 'name'=>'Plumberz', 'category'=>'Home & Professional Services', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/free-plumbing-website-template/', 'path'=>'assets/template-previews/cst-15.jpg', 'description'=>'Plumbing and home maintenance', 'aspect'=>'740/463'],
+    ['id'=>'CST-16', 'name'=>'CarServ', 'category'=>'Home & Professional Services', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/car-repair-html-template/', 'path'=>'assets/template-previews/cst-16.jpg', 'description'=>'Vehicle workshop and automotive services', 'aspect'=>'740/463'],
+    ['id'=>'CST-17', 'name'=>'Makaan', 'category'=>'Real Estate & Architecture', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/real-estate-html-template-free/', 'path'=>'assets/template-previews/cst-17.jpg', 'description'=>'Property listings and brokerage', 'aspect'=>'740/463'],
+    ['id'=>'CST-18', 'name'=>'Arkitektur', 'category'=>'Real Estate & Architecture', 'publisher'=>'HTML Codex', 'source'=>'https://htmlcodex.com/architecture-html-template/', 'path'=>'assets/template-previews/cst-18.jpg', 'description'=>'Architecture and interior design', 'aspect'=>'740/463'],
+    ['id'=>'CST-19', 'name'=>'Story', 'category'=>'Interactive Storytelling', 'publisher'=>'HTML5 UP', 'source'=>'https://html5up.net/story', 'path'=>'assets/template-previews/cst-19.jpg', 'description'=>'Long-form immersive brand narrative', 'aspect'=>'1200/365'],
+    ['id'=>'CST-20', 'name'=>'Dimension', 'category'=>'Interactive Storytelling', 'publisher'=>'HTML5 UP', 'source'=>'https://html5up.net/dimension', 'path'=>'assets/template-previews/cst-20.jpg', 'description'=>'Minimal interactive brand presentation', 'aspect'=>'1200/365']
+];
+$templateCategories = array_values(array_unique(array_column($templateCatalogue,'category')));
+?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head><link rel="icon" type="image/png" sizes="120x120" href="/assets/crownstun-favicon.png?v=2">
@@ -146,6 +172,42 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 <style id="crownstun-network-style">.crownstun-network{box-sizing:border-box;background:#0e2247;color:#e5ecf7;border-top:1px solid #30466c;padding:18px clamp(16px,4vw,48px);font:500 13px/1.5 system-ui,sans-serif}.crownstun-network-inner{max-width:1200px;margin:auto;display:flex;gap:12px 28px;align-items:center;justify-content:space-between;flex-wrap:wrap}.crownstun-network-label{color:#f1d18c;font-weight:700;letter-spacing:.04em;font-size:11px;text-transform:uppercase}.crownstun-network-links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}.crownstun-network a{color:#e5ecf7;text-decoration:none;padding:6px 0;display:inline-block}.crownstun-network a:hover,.crownstun-network a:focus-visible{color:#f1d18c;text-decoration:underline}.crownstun-network a:focus-visible{outline:2px solid #f1d18c;outline-offset:4px}.crownstun-network a[aria-current=page]{color:#f1d18c;text-decoration:underline;text-underline-offset:5px}@media(max-width:600px){.crownstun-network-inner{display:block}.crownstun-network-links{margin-top:8px;gap:2px 16px}.crownstun-network a{padding:9px 0}}</style>
 <meta property="og:title" content="Affordable Website Design in Kerala for MSMEs | Crownstun"><meta property="og:description" content="Affordable website development for small businesses, MSMEs and organisations in Kerala. Compare catalogue packages, domain options and real projects; request a quote."><meta property="og:type" content="website"><meta property="og:url" content="https://website.crownstun.com/"><meta property="og:image" content="https://orders.crownstun.com/assets/crownstun-official-horizontal.webp"><meta property="og:image:alt" content="Crownstun Strategy Group"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Crownstun Website Solutions","url":"https://website.crownstun.com/","publisher":{"@type":"Organization","@id":"https://www.crownstun.com/#organization","name":"Crownstun Strategy Group","url":"https://www.crownstun.com/","logo":"https://orders.crownstun.com/assets/crownstun-official-horizontal.webp"}}</script><style id="cw-phase1-brand">.crownstun-network{box-sizing:border-box;background:#0e2247;color:#e5ecf7;border-top:1px solid #30466c;padding:14px clamp(14px,4vw,48px);font:500 13px/1.5 system-ui,sans-serif}.crownstun-network-inner{max-width:1200px;margin:auto;display:flex;gap:8px 22px;align-items:center;justify-content:space-between;flex-wrap:wrap}.crownstun-network-label{color:#f1d18c;font-weight:700;letter-spacing:.04em;font-size:11px;text-transform:uppercase}.crownstun-network-links{display:flex;align-items:center;flex-wrap:wrap;gap:3px 16px}.crownstun-network a{color:#e5ecf7;text-decoration:none;padding:6px 0;display:inline-block}.crownstun-network a:hover,.crownstun-network a:focus-visible,.crownstun-network a[aria-current=page]{color:#f1d18c;text-decoration:underline;text-underline-offset:4px}.crownstun-network a:focus-visible{outline:2px solid #f1d18c;outline-offset:3px}.cw-footer-brand-img{width:160px;max-width:100%;height:auto;display:block;margin-bottom:8px}.cw-group-contact{font-size:12px;line-height:1.6}.cw-group-contact a{text-decoration:underline;overflow-wrap:anywhere}@media(max-width:620px){.crownstun-network-inner{display:block}.crownstun-network-links{margin-top:6px;gap:2px 14px}.crownstun-network a{padding:8px 0}}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://website.crownstun.com/#webpage","url":"https://website.crownstun.com/","name":"Affordable Website Design in Kerala for MSMEs | Crownstun","description":"Affordable website development for small businesses, MSMEs and organisations in Kerala. Compare catalogue packages, domain options and real projects; request a quote.","isPartOf":{"@type":"WebSite","url":"https://website.crownstun.com/"},"publisher":{"@id":"https://www.crownstun.com/#organization"},"about":{"@type":"Thing","name":"Business website design"}}</script>
 <style id="cw-home-advanced-cards">.home-advanced-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home-advanced-grid .pricing-desc{min-height:42px}.home-advanced-grid .pricing-amount{font-size:clamp(26px,3vw,40px)}@media(max-width:767px){.home-advanced-grid{grid-template-columns:1fr}}</style>
+<style id="cw-template-catalogue-style">
+#templates{background:#f5f8fd;border-top:1px solid #d9e3f2;padding:clamp(36px,5vw,67px) 0}
+.cw-template-wrap{max-width:1240px;margin:auto;padding:0 24px}
+.cw-template-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}
+.cw-template-heading h2{font-family:'Plus Jakarta Sans',sans-serif;color:#0e2247;font-size:clamp(27px,3.5vw,43px);font-weight:800;letter-spacing:-.045em;line-height:1.13;margin:0 0 8px}
+.cw-template-heading p{color:#435977;font-size:14px;line-height:1.6;max-width:650px}
+.cw-template-tools{display:flex;gap:12px;align-items:end;margin:0 0 14px;flex-wrap:wrap}
+.cw-template-field{display:grid;gap:5px;flex:1;min-width:210px;max-width:370px}
+.cw-template-field label{font-size:12px;font-weight:700;color:#1a3a73}
+.cw-template-field input,.cw-template-field select{width:100%;font:inherit;font-size:13px;padding:10px 13px;background:#fff;border:1px solid #c8d7ec;border-radius:9px;color:#0e2247;min-height:43px}
+.cw-template-count{font-size:13px;font-weight:600;color:#435977;margin-left:auto;padding:7px 0}
+.cw-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
+.cw-template-card{min-width:0;display:flex;flex-direction:column;border-radius:13px;overflow:hidden;background:#fff;border:1px solid #d5e1f1;box-shadow:0 4px 20px rgba(14,34,71,.045)}
+.cw-template-card[hidden]{display:none!important}
+.cw-template-preview{position:relative;display:block;background:#eaf0f8;aspect-ratio:740/463;overflow:hidden}
+.cw-template-preview img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .24s ease}
+.cw-template-preview:hover img{transform:scale(1.025)}
+.cw-template-zoom{position:absolute;right:8px;bottom:8px;background:rgba(14,34,71,.9);color:white;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700}
+.cw-template-content{padding:14px;display:flex;flex-direction:column;flex:1;gap:7px}
+.cw-template-meta{font-size:10px;font-weight:750;color:#856018;text-transform:uppercase;letter-spacing:.04em;line-height:1.35}
+.cw-template-content h3{font-family:'Plus Jakarta Sans',sans-serif;font-size:19px;font-weight:800;color:#0e2247;line-height:1.2;margin:0}
+.cw-template-desc{font-size:12px;line-height:1.5;color:#435977;margin-bottom:4px}
+.cw-template-credit{font-size:10px;color:#52647d;margin-top:auto}
+.cw-template-credit a{text-decoration:underline;text-underline-offset:2px}
+.cw-template-choose{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#1a3a73;color:#fff;border-radius:8px;padding:10px 12px;font-size:12px;font-weight:750;min-height:42px;text-decoration:none}
+.cw-template-choose:hover{background:#0e2247}
+.cw-template-empty,.cw-template-foot{font-size:12px;line-height:1.6;color:#435977;margin-top:14px}
+.cw-template-more{display:flex;justify-content:center;margin-top:18px}
+.cw-template-more button{border:1px solid #a9bddb;border-radius:10px;color:#1a3a73;background:#fff;padding:11px 22px;font-size:13px;font-weight:750}
+.cw-template-more button:hover{background:#e9f0fc}
+.cw-template-more button[hidden],.cw-template-empty[hidden]{display:none!important}
+@media(max-width:1024px){.cw-template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.cw-template-wrap{padding:0 16px}.cw-template-heading{display:block}.cw-template-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cw-template-content{padding:12px}.cw-template-field{min-width:140px;max-width:none}.cw-template-count{margin-left:0;width:100%;padding:0}.cw-template-meta{font-size:9px}.cw-template-content h3{font-size:16px}.cw-template-zoom{font-size:10px;padding:5px 7px}}
+@media(max-width:390px){.cw-template-grid{grid-template-columns:1fr}.cw-template-field{min-width:100%}}
+@media(prefers-reduced-motion:reduce){.cw-template-preview img{transition:none}}
+</style>
 </head>
 <body class="bg-crown-ice text-crown-deep antialiased selection:bg-crown-navy selection:text-white overflow-x-hidden">
 
@@ -160,6 +222,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             </a>
             <nav class="cw-web-nav" aria-label="Main navigation">
                 <a href="#offer">Exclusive Offer</a>
+                <a href="#templates">Templates</a>
                 <a href="#package">Website Packages</a>
                 <a href="#recent-projects">Recent Projects</a>
                 <a href="https://cv.crownstun.com/">CV Mate</a>
@@ -202,6 +265,39 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
    <div class="stage-dots"><?php foreach($publicProjects as $i=>$p):?><button type="button" data-project-index="<?=$i?>" aria-label="<?=h('Show '.$p['name'])?>" aria-pressed="<?= $i===0?'true':'false' ?>" data-name="<?=h($p['name'])?>" data-category="<?=h($p['category'])?>"></button><?php endforeach;?></div>
    <p class="stage-caption">Project-inspired device previews · explore the live websites below.</p>
   </div>
+ </div>
+</section>
+<section id="templates" aria-labelledby="cw-template-title">
+ <div class="cw-template-wrap">
+  <div class="cw-template-heading">
+   <div><h2 id="cw-template-title">Find your website design.</h2>
+   <p>Browse 20 professionally designed templates across eight industries. Choose a design, select your website package and book with the applicable advance.</p></div>
+   <?php if($offer["open"]):?><a href="#package" class="cw-web-button cw-web-outline">Compare packages <span aria-hidden="true">→</span></a><?php endif;?>
+  </div>
+  <div class="cw-template-tools" aria-label="Filter website templates">
+   <div class="cw-template-field"><label for="cwTemplateCategory">Industry</label><select id="cwTemplateCategory"><option value="">All industries</option><?php foreach($templateCategories as $cat):?><option value="<?=h($cat)?>"><?=h($cat)?></option><?php endforeach;?></select></div>
+   <div class="cw-template-field"><label for="cwTemplateSearch">Search designs</label><input type="search" id="cwTemplateSearch" placeholder="Search by name or industry" autocomplete="off"></div>
+   <p id="cwTemplateCount" class="cw-template-count" role="status" aria-live="polite">20 designs</p>
+  </div>
+  <div class="cw-template-grid" id="cwTemplateGrid">
+   <?php foreach($templateCatalogue as $t):?>
+   <article class="cw-template-card" data-template-id="<?=h($t['id'])?>" data-template-category="<?=h($t['category'])?>">
+    <a class="cw-template-preview" href="/<?=h($t['path'])?>" target="_blank" rel="noopener noreferrer" aria-label="<?=h('View full '.$t['name'].' preview (opens in a new tab)')?>">
+     <img src="/<?=h($t['path'])?>" alt="<?=h($t['name'].' website template preview')?>" width="<?= $t['publisher']==='HTML Codex'?740:1200 ?>" height="<?= $t['publisher']==='HTML Codex'?463:365 ?>" loading="lazy" decoding="async"><span class="cw-template-zoom" aria-hidden="true">Preview ↗</span>
+    </a>
+    <div class="cw-template-content">
+     <div class="cw-template-meta"><?=h($t['category'])?></div>
+     <h3><?=h($t['name'])?></h3>
+     <p class="cw-template-desc"><?=h($t['description'])?></p>
+     <p class="cw-template-credit"><?=h($t['id'])?> · <a href="<?=h($t['source'])?>" target="_blank" rel="noopener noreferrer"><?=h($t['publisher'])?></a></p>
+     <a class="cw-template-choose" data-choose-template="<?=h($t['id'])?>" href="<?= $offer['open']?'#order-builder':'https://wa.me/919072075455?text='.rawurlencode('Hello Crownstun, I am interested in website design '.$t['id'].' — '.$t['name'].'. Please confirm the current package and advance.') ?>"><?= $offer['open']?'Choose design':'Enquire about design' ?> <span aria-hidden="true">→</span></a>
+    </div>
+   </article>
+   <?php endforeach;?>
+  </div>
+  <p id="cwTemplateEmpty" class="cw-template-empty" hidden>No designs match your search. Try another industry or keyword.</p>
+  <div class="cw-template-more"><button type="button" id="cwTemplateMore" hidden>Show all 20 designs</button></div>
+  <p class="cw-template-foot">Publisher previews of free themes; the free edition may differ. Crownstun charges for website design, setup and customisation, not the free theme itself. E-commerce checkout, booking systems, donations, advanced animation and other custom features require a separate quotation. Themes and third-party assets remain subject to their applicable licences.</p>
  </div>
 </section>
 <div class="premium-trust"><span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Secure PayU payments</span><span><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Verified payment receipts</span><span><i class="fa-solid fa-check-double" aria-hidden="true"></i> Preview approval before final payment</span></div>
@@ -300,6 +396,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                         </div>
 
                         <div class="rounded-2xl border border-crown-iceBorder bg-crown-ice p-4 space-y-3">
+                                                        <label for="templateChoice" class="block text-xs font-bold uppercase tracking-wider text-crown-navy">Preferred website design</label>
+                            <select id="templateChoice" class="w-full p-3 rounded-xl bg-white border border-crown-iceBorder text-sm" aria-describedby="templateChoiceHelp"><option value="">Choose later / custom reference</option><?php foreach($templateCatalogue as $t):?><option value="<?=h($t['id'])?>"><?=h($t['id'].' · '.$t['name'].' · '.$t['publisher'])?></option><?php endforeach;?></select>
+                            <p id="templateChoiceHelp" class="text-xs text-crown-slate">Your chosen design is recorded with the booking. The selected package determines the advance and included scope. <a class="underline" href="#templates">Browse designs</a>.</p>
                             <label for="packageChoice" class="block text-xs font-bold uppercase tracking-wider text-crown-navy">Website package</label>
                             <select id="packageChoice" class="w-full p-3 rounded-xl bg-white border border-crown-iceBorder text-sm">
                                 <?php foreach(crown_packages() as $key=>$plan):?><option value="<?=h($key)?>"><?=h($plan['label'].' · ₹'.number_format($plan['price']).' · Up to '.$plan['limit'].' products')?></option><?php endforeach;?>
@@ -448,7 +547,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                                 </button>
                             </div>
                             <textarea
-                                id="orderNotes" maxlength="2000"
+                                id="orderNotes" maxlength="1900"
                                 rows="3"
                                 placeholder="Tell us about your brand colours, reference links, or any special requests..."
                                 class="w-full px-4 py-3 rounded-xl bg-crown-ice border border-crown-iceBorder focus:border-crown-lightNavy focus:ring-2 focus:ring-crown-lightNavy/20 text-crown-deep placeholder-slate-400 text-sm outline-none transition"
@@ -813,6 +912,35 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
             const categorySelect = document.getElementById('businessCategory');
             const domainInput = document.getElementById('preferredDomain');
             const notesInput = document.getElementById('orderNotes');
+            const templateChoice = document.getElementById('templateChoice');
+            const templateCards = Array.from(document.querySelectorAll('.cw-template-card'));
+            const templateCategory = document.getElementById('cwTemplateCategory');
+            const templateSearch = document.getElementById('cwTemplateSearch');
+            const templateMore = document.getElementById('cwTemplateMore');
+            let showAllTemplates = false;
+            // Show a balanced selection of industries until the visitor expands the full catalogue.
+            const featuredTemplates = new Set(['CST-01','CST-04','CST-07','CST-10','CST-13','CST-15','CST-17','CST-19']);
+            function filterTemplates(){
+                const category=templateCategory.value, query=templateSearch.value.trim().toLowerCase();
+                const matches=templateCards.filter(card=>(!category||card.dataset.templateCategory===category)&&(!query||card.textContent.toLowerCase().includes(query)));
+                const compact=!category&&!query&&!showAllTemplates;
+                const visible=matches.filter(card=>!compact||featuredTemplates.has(card.dataset.templateId));
+                templateCards.forEach(card=>{card.hidden=!visible.includes(card);});
+                document.getElementById('cwTemplateCount').textContent=visible.length===matches.length?matches.length+' designs':visible.length+' of '+matches.length+' designs';
+                document.getElementById('cwTemplateEmpty').hidden=matches.length!==0;
+                templateMore.hidden=!compact||matches.length<=visible.length;
+            }
+            templateCategory.addEventListener('change',filterTemplates);templateSearch.addEventListener('input',filterTemplates);
+            templateMore.addEventListener('click',()=>{showAllTemplates=true;filterTemplates();});
+            filterTemplates();
+            function selectTemplate(id){if(templateChoice && [...templateChoice.options].some(option=>option.value===id)){templateChoice.value=id;templateChoice.dispatchEvent(new Event('change',{bubbles:true}));}}
+            document.querySelectorAll('[data-choose-template]').forEach(link=>link.addEventListener('click',()=>{if(link.getAttribute('href')==='#order-builder')selectTemplate(link.dataset.chooseTemplate);}));
+            function bookingNotes(){
+                const choice=templateChoice?.selectedOptions[0];
+                const selected=choice&&choice.value?'Preferred website design: '+choice.textContent.trim():'';
+                return [selected,notesInput.value.trim()].filter(Boolean).join('\n');
+            }
+
 
             const summaryOwner = document.getElementById('summaryOwner');
             const summaryBusiness = document.getElementById('summaryBusiness');
@@ -981,7 +1109,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 const category = categorySelect.value;
                 const rawDomain = formatDomainValue(domainInput.value);
                 const domain = rawDomain ? (rawDomain.includes('.') ? rawDomain : `${rawDomain}.com`) : 'Need domain suggestion';
-                const p=selectedPackage(); const notes = notesInput.value.trim() || 'Standard package scope';
+                const p=selectedPackage(); const notes = bookingNotes() || 'Standard package scope';
 
                 return [
                     `*NEW WEBSITE ORDER — CROWNSTUN* 👑`,
@@ -1050,8 +1178,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
                 if (domain && !domain.includes('.')) domain += '.com';
                 if (!ownerInput.value.trim() || !businessInput.value.trim() || !/^[+0-9 ()-]{7,24}$/.test(phone) || phone.replace(/\D/g,'').length < 7 || phone.replace(/\D/g,'').length > 15 || !email || !document.getElementById('customerEmail').validity.valid || !document.getElementById('customerConsent').checked) {showOrderError('Enter your name, business, valid mobile number, a valid email address, and accept the agreement.'); return;}
                 if (domain && !supportedDomain.test(domain)) {showOrderError('Enter a valid .com, .in or .org domain, or leave it blank for a domain suggestion.'); return;}
+                if(bookingNotes().length>2000){showOrderError('Please shorten your brand notes before booking.');return;}
                 const assistance=!book&&!openWhatsApp&&!directCheckoutAvailable&&!mediaSelection();
-                const data = {booking_assistance:assistance,displayed_payable_paise:book?p.payable_advance*100:null,package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:notesInput.value.trim(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
+                const data = {booking_assistance:assistance,displayed_payable_paise:book?p.payable_advance*100:null,package:packageChoice.value, product_count:count, video:requestVideo.checked, animation:requestAnimation.checked, custom_quote:requestCustom.checked, storage_mb:storageMB.value, owner:ownerInput.value.trim(), business:businessInput.value.trim(), category:categorySelect.value, phone,email, location:document.getElementById('customerLocation').value.trim(), domain, notes:bookingNotes(), consent:true, book, booking_terms:book, fax:document.getElementById('companyFax').value};
                 const fingerprint = JSON.stringify(data);
                 if (!requestId || lastPayload !== fingerprint) {requestId = crypto.randomUUID(); lastPayload = fingerprint;}
                 data.request_id = requestId;
